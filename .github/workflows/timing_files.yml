@@ -76,8 +76,14 @@ jobs:
             grep -rhiE 'chparam|Parameter \\?HAS_VPU|HAS_VPU' "$OUT/results"/synth_*.log "$OUT"/work_*/logs 2>/dev/null | sort -u | head -40 || true
           } > "$f"
           if [[ -n "$TOP_PARAMS" ]]; then
-            # applied = Yosys ran its CHPARAM pass (the config line alone proves nothing)
-            if grep -rqi 'CHPARAM' "$OUT/results"/synth_*.log "$OUT"/work_*/logs 2>/dev/null; then echo "PARAMS: APPLIED (Yosys CHPARAM pass ran)" >> "$f"; else echo "PARAMS: NOT SEEN IN LOGS (result may be for the default parameters)" >> "$f"; fi
+            # applied = the top is re-elaborated with the new values BEFORE the HIERARCHY pass ("derive mode ... for module `\<top>'"
+            # directly followed by "Executing HIERARCHY"); without top parameters Yosys goes straight to HIERARCHY. This Yosys does
+            # not print the word CHPARAM, and the config line alone proves nothing.
+            if awk -v top="$MODULES" 'prev ~ ("derive mode using pre-parsed AST for module `\\\\" top "'"'"'") && /Executing HIERARCHY pass/ {ok=1} {prev=$0} END {exit !ok}' "$OUT"/results/synth_*.log; then
+              echo "PARAMS: APPLIED (top re-elaborated with the new values before HIERARCHY)" >> "$f"
+            else
+              echo "PARAMS: NOT SEEN IN LOGS (result may be for the default parameters)" >> "$f"
+            fi
           fi
           cat "$f"
           rm -rf "$OUT"/work_*
