@@ -1,0 +1,14 @@
+BOOT test: FIX=0, program 4096 bytes (32 XMODEM blocks) to 0x0000000000020000, ROM 0x0000000000010000, UART 0x0000000010001000, L2_LATENCY 7
+STEP 1 banner on UART: "BOOTROM v7 -- send .bin\r\n"
+STEP 2 XMODEM download of 32 blocks
+PERF t=0 run_cycles=99990 loads=3525/3526 fast=24 slow=3501 lat_sum=90909 lat_max=83 stores=1714/1714 l2_reads=32 l2_writes=38 l2_nc=3501 l2_lat=32/24/80/1015 pf_train=5240 pf_hints=54 frozen=0
+PERF t=0 run_cycles=199990 loads=7047/7048 fast=24 slow=7023 lat_sum=182155 lat_max=83 stores=3429/3429 l2_reads=58 l2_writes=51 l2_nc=7022 l2_lat=58/24/80/1761 pf_train=10476 pf_hints=106 frozen=0
+STEP 2 done: 4096 bytes stored; RAM line write-backs on AXI so far: 0
+STEP 3 read-back through the D-cache: correct (a CRC check here passes)
+IFETCH at the jump: 4085 of 4096 bytes (64 of 64 lines) in RAM are NOT the program; first at 0x0000000000020000: RAM 00, program 93
+REPRODUCED: the CPU fetches stale RAM (zeros = illegal instruction -> trap -> hang)
+IFETCH 50000 cycles later: 4085 of 4096 bytes (64 of 64 lines) in RAM are NOT the program; first at 0x0000000000020000: RAM 00, program 93
+REPRODUCED: still stale 50000 cycles later: the program stays in the D-cache for ever
+RESULT issued 13199, answered 13199, receive reads 4225 of 4225
+TEST PASSED (FIX=0 behaves as expected)
+tb/tests/tb_v7_boot_xmodem.v:424: $finish called at 2927290000 (1ps)
