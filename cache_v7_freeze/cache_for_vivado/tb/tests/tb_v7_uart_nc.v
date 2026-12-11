@@ -457,7 +457,7 @@ module tb_v7_uart_nc;
     integer tx_char;                                     // running character of part E
     task mixed_traffic;
         input integer nops;
-        reg wr; reg [1:0] size; reg [WDW-1:0] wd;
+        reg wr; reg [1:0] size; reg [WDW-1:0] wd; reg [7:0] tx_byte;
         integer goal, r;
         begin
             goal = issued + nops;
@@ -468,7 +468,8 @@ module tb_v7_uart_nc;
                 if (n_out < NIDX && !stop && ({$random(seed)} % 100) < 60) begin
                     r = {$random(seed)} % 100;
                     if (r < 15) begin
-                        issue_uart(1'b1, 2'd0, OFF_THR, {56'd0, 8'h20 + (tx_char % 95)});
+                        tx_byte = 8'h20 + (tx_char % 95);
+                        issue_uart(1'b1, 2'd0, OFF_THR, {56'd0, tx_byte});
                         tx_char = tx_char + 1;
                     end else begin
                         wr = (({$random(seed)} % 100) < 45); size = {$random(seed)} % 4; wd = {$random(seed), $random(seed)};
