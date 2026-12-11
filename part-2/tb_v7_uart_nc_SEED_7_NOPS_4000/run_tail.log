@@ -1,0 +1,13 @@
+UART test: base 0000000010001000, L2_MODEL 0, L2_LATENCY 7, SEED 7
+PART A: UART init (byte and word stores), LSR loads
+PART B: print with LSR polling
+PART C: 24 characters stored back to back
+PART D: 12 receive-register loads back to back
+PART E: fill the cacheable pool, then 4000 mixed cacheable / UART operations
+PART F: clean
+CHECK memory equals the reference after the clean
+UART TEXT ON AXI: "Hello, UART!\n0123456789ABCDEFGHIJKLMN\n !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~ !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~ !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~ !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~ !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~ !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~ !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`\n"  (674 characters)
+CHECK all 709 UART accesses reached AXI in program order with the right size and data
+RESULT issued 4522, answered 4522; UART: 709 accesses (28 loads), AXI AR 28 / AW 681
+TEST PASSED
+tb/tests/tb_v7_uart_nc.v:618: $finish called at 159070000 (1ps)
