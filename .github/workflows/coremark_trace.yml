@@ -24,22 +24,24 @@ jobs:
       - name: tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq device-tree-compiler gcc-riscv64-unknown-elf binutils-riscv64-unknown-elf > /dev/null
+          sudo apt-get install -y -qq device-tree-compiler libboost-regex-dev libboost-system-dev gcc-riscv64-unknown-elf binutils-riscv64-unknown-elf > /dev/null
           riscv64-unknown-elf-gcc --version | head -1
       - name: cache the ISA simulator build
         id: spike_cache
         uses: actions/cache@v4
         with:
           path: ~/spike
-          key: spike-master-v1
+          key: spike-master-v2
       - name: build the ISA simulator (Spike)
         if: steps.spike_cache.outputs.cache-hit != 'true'
         shell: bash
         run: |
-          git clone --depth 1 https://github.com/riscv-software-src/riscv-isa-sim.git /tmp/spike-src
+          mkdir -p $GITHUB_WORKSPACE/coremark_trace/out
+          LOG=$GITHUB_WORKSPACE/coremark_trace/out/spike_build.log
+          git clone --depth 1 https://github.com/riscv-software-src/riscv-isa-sim.git /tmp/spike-src > $LOG 2>&1
           mkdir /tmp/spike-src/build && cd /tmp/spike-src/build
-          ../configure --prefix=$HOME/spike > /dev/null
-          make -j4 > /dev/null && make install > /dev/null
+          ( ../configure --prefix=$HOME/spike && make -j4 && make install ) >> $LOG 2>&1 || { tail -60 $LOG; exit 1; }
+          tail -3 $LOG
       - name: build CoreMark, run it on Spike, make the trace
         shell: bash
         working-directory: coremark_trace
@@ -54,6 +56,7 @@ jobs:
           cp port/build/rom_image.hex port/build/coremark.dump port/build/coremark_commit.txt out/ || true
           cp trace.txt port/build/rom_image.hex /tmp/
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: trace
           path: |
