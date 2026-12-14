@@ -31,14 +31,14 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/spike
-          key: spike-master-v2
+          key: spike-master-v3
       - name: build the ISA simulator (Spike)
         if: steps.spike_cache.outputs.cache-hit != 'true'
         shell: bash
         run: |
           mkdir -p $GITHUB_WORKSPACE/coremark_trace/out
           LOG=$GITHUB_WORKSPACE/coremark_trace/out/spike_build.log
-          git clone --depth 1 https://github.com/riscv-software-src/riscv-isa-sim.git /tmp/spike-src > $LOG 2>&1
+          git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/riscv-software-src/riscv-isa-sim.git /tmp/spike-src > $LOG 2>&1
           mkdir /tmp/spike-src/build && cd /tmp/spike-src/build
           ( ../configure --prefix=$HOME/spike && make -j4 && make install ) >> $LOG 2>&1 || { tail -60 $LOG; exit 1; }
           tail -3 $LOG
