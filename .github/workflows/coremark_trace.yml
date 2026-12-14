@@ -71,12 +71,18 @@ jobs:
       fail-fast: false
       matrix:
         pf: [0, 1]
+        tool: [verilator, icarus]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: trace, path: coremark_trace }
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq verilator > /dev/null && verilator --version
-      - name: build and run the replay (prefetcher ${{ matrix.pf }})
+      - name: tools and swap (the Verilator build of the whole cache needs a lot of memory)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq verilator iverilog > /dev/null
+          verilator --version; iverilog -V 2>&1 | head -1
+          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 > /dev/null && sudo swapon /swapfile2
+          free -g
+      - name: build and run the replay (${{ matrix.tool }}, prefetcher ${{ matrix.pf }})
         shell: bash
         working-directory: coremark_trace
         run: |
@@ -84,30 +90,40 @@ jobs:
           FILES=$(grep -E '^\.\./(rtl|dummy_l2|wrapper)/' ../cache_v7_freeze/cache_for_vivado/files_sim.f | sed 's#^\.\./#../cache_v7_freeze/#' | tr '\n' ' ')
           echo "$(echo $FILES | wc -w) cache files" | tee res/build_info.txt
           set +e
-          verilator --binary --timing -j 4 -Wno-fatal -Wno-lint -Wno-style -Wno-UNOPTFLAT -Wno-MULTIDRIVEN -Wno-BLKANDNBLK \
+          if [ "${{ matrix.tool }}" = "verilator" ]; then
+          verilator --binary --timing -j 2 --build-jobs 2 --output-split 20000 -CFLAGS -O1 -Wno-fatal -Wno-lint -Wno-style -Wno-UNOPTFLAT -Wno-MULTIDRIVEN -Wno-BLKANDNBLK \
               -I../cache_v7_freeze/rtl/include -I../cache_v7_freeze/cache_for_vivado/tb/common \
               +define+HITMON_NO_STOP +define+PF=${{ matrix.pf }} --top-module tb_coremark_trace -Mdir obj_dir \
               $FILES ../cache_v7_freeze/cache_for_vivado/tb/common/axi_mem_model.v tb/l1d_hit_monitor.v tb/tb_coremark_trace.v \
               > res/verilator_build.log 2>&1
           BUILD_RC=$?
+          SIM_CMD="../obj_dir/Vtb_coremark_trace"
+          else
+          iverilog -g2012 -I../cache_v7_freeze/rtl/include -I../cache_v7_freeze/cache_for_vivado/tb/common -DHITMON_NO_STOP -DPF=${{ matrix.pf }} \
+              -s tb_coremark_trace -o tb.vvp $FILES ../cache_v7_freeze/cache_for_vivado/tb/common/axi_mem_model.v tb/l1d_hit_monitor.v tb/tb_coremark_trace.v \
+              > res/verilator_build.log 2>&1
+          BUILD_RC=$?
+          SIM_CMD="vvp -n ../tb.vvp"
+          fi
+          free -g > res/memory_after_build.txt
           tail -40 res/verilator_build.log
-          if [ $BUILD_RC -ne 0 ]; then echo "FAIL pf=${{ matrix.pf }} (verilator build, rc $BUILD_RC)" > res/result.txt; grep -m40 -E "%Error" res/verilator_build.log >> res/result.txt; cat res/result.txt; exit 0; fi
+          if [ $BUILD_RC -ne 0 ]; then echo "FAIL ${{ matrix.tool }} pf=${{ matrix.pf }} (build, rc $BUILD_RC)" > res/result.txt; grep -m40 -E "%Error" res/verilator_build.log >> res/result.txt; cat res/result.txt; exit 0; fi
           cp trace.txt port/build/rom_image.hex run/
           cd run
-          timeout 14000 ../obj_dir/Vtb_coremark_trace > ../res/run.log 2>&1
+          timeout 14000 $SIM_CMD > ../res/run.log 2>&1
           echo "run exit code $?" >> ../res/run.log
           cd ..
           grep -E "ERROR|L1D-HITMON|TEST PASSED|TEST FAILED|summary|progress" res/run.log | head -200 > res/key_lines.txt
           tail -80 res/run.log > res/run_tail.txt
           cp run/v8_hit_miss_report.txt res/ 2>/dev/null || echo "no hit monitor report" > res/v8_hit_miss_report.txt
-          if grep -q "TEST PASSED" res/run.log; then echo "PASS pf=${{ matrix.pf }}" > res/result.txt
-          else echo "FAIL pf=${{ matrix.pf }}: $(grep -m1 -E 'ERROR|TEST FAILED' res/run.log | cut -c1-240)" > res/result.txt; fi
+          if grep -q "TEST PASSED" res/run.log; then echo "PASS ${{ matrix.tool }} pf=${{ matrix.pf }}" > res/result.txt
+          else echo "FAIL ${{ matrix.tool }} pf=${{ matrix.pf }}: $(grep -m1 -E 'ERROR|TEST FAILED' res/run.log | cut -c1-240)" > res/result.txt; fi
           cat res/result.txt; cat res/v8_hit_miss_report.txt
           rm -f res/run.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sim-pf${{ matrix.pf }}
+          name: sim-${{ matrix.tool }}-pf${{ matrix.pf }}
           path: coremark_trace/res
   publish:
     needs: [trace, sim]
@@ -121,10 +137,10 @@ jobs:
       - shell: bash
         run: |
           mkdir -p /tmp/res; git rev-parse HEAD > /tmp/res/commit.txt
-          cp -r artifacts/sim-pf* /tmp/res/ 2>/dev/null || true
+          cp -r artifacts/sim-* /tmp/res/ 2>/dev/null || true
           mkdir -p /tmp/res/trace; cp -r artifacts/trace/out/* /tmp/res/trace/ 2>/dev/null || true
           rm -f /tmp/res/trace/rom_image.hex
-          cat /tmp/res/sim-pf*/result.txt 2>/dev/null | tee /tmp/res/summary_all.txt || echo "no results" > /tmp/res/summary_all.txt
+          cat /tmp/res/sim-*/result.txt 2>/dev/null | tee /tmp/res/summary_all.txt || echo "no results" > /tmp/res/summary_all.txt
           git config user.name tester; git config user.email tester@users.noreply.github.com
           git checkout --orphan results-coremark; git rm -rq --cached . ; git clean -fdq
           cp -r /tmp/res/* .; git add -A; git commit -qm "coremark trace results"; git push -f origin results-coremark
