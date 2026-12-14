@@ -1,0 +1,127 @@
+name: coremark_trace
+# CoreMark data-access trace replayed into the D-cache SoC wrapper (cache_v7_freeze/{rtl,dummy_l2,wrapper}) with Verilator.
+# 1. build CoreMark (bare metal RV64IM, coremark_trace/port), 2. run it on the Spike ISA simulator with the commit log,
+# 3. turn the log into a load/store trace, 4. replay it with tb_coremark_trace (every answer checked: idx, kind, load data
+# against Spike) for prefetcher OFF and ON, 5. publish logs, summaries and hit / miss reports to branch results-coremark.
+on:
+  push:
+    paths:
+      - 'coremark_trace/**'
+      - '.github/workflows/coremark_trace.yml'
+  workflow_dispatch:
+    inputs:
+      iterations:
+        description: 'CoreMark iterations'
+        default: '1'
+permissions:
+  contents: write
+jobs:
+  trace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq device-tree-compiler gcc-riscv64-unknown-elf binutils-riscv64-unknown-elf > /dev/null
+          riscv64-unknown-elf-gcc --version | head -1
+      - name: cache the ISA simulator build
+        id: spike_cache
+        uses: actions/cache@v4
+        with:
+          path: ~/spike
+          key: spike-master-v1
+      - name: build the ISA simulator (Spike)
+        if: steps.spike_cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          git clone --depth 1 https://github.com/riscv-software-src/riscv-isa-sim.git /tmp/spike-src
+          mkdir /tmp/spike-src/build && cd /tmp/spike-src/build
+          ../configure --prefix=$HOME/spike > /dev/null
+          make -j4 > /dev/null && make install > /dev/null
+      - name: build CoreMark, run it on Spike, make the trace
+        shell: bash
+        working-directory: coremark_trace
+        run: |
+          mkdir -p out
+          ITERATIONS=${{ github.event.inputs.iterations || '1' }} bash port/build.sh 2>&1 | tee out/build.log
+          timeout 900 $HOME/spike/bin/spike --isa=rv64im_zicsr -m0x10000:0x8000,0x20000:0x20000,0x10001000:0x1000 \
+              --pc=0x10000 --log-commits --log=spike.log port/build/coremark.elf > out/spike_console.txt 2>&1 || echo "spike exit code $?" | tee -a out/spike_console.txt
+          head -5 spike.log > out/spike_log_head.txt; tail -5 spike.log > out/spike_log_tail.txt; wc -l spike.log | tee -a out/spike_console.txt
+          perl tools/spike2trace.pl spike.log trace.txt | tee out/trace_summary.txt
+          head -40 trace.txt > out/trace_head.txt
+          cp port/build/rom_image.hex port/build/coremark.dump port/build/coremark_commit.txt out/ || true
+          cp trace.txt port/build/rom_image.hex /tmp/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trace
+          path: |
+            coremark_trace/trace.txt
+            coremark_trace/port/build/rom_image.hex
+            coremark_trace/out
+  sim:
+    needs: trace
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        pf: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: trace, path: coremark_trace }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq verilator > /dev/null && verilator --version
+      - name: build and run the replay (prefetcher ${{ matrix.pf }})
+        shell: bash
+        working-directory: coremark_trace
+        run: |
+          mkdir -p run res
+          FILES=$(grep -E '^\.\./(rtl|dummy_l2|wrapper)/' ../cache_v7_freeze/cache_for_vivado/files_sim.f | sed 's#^\.\./#../cache_v7_freeze/#' | tr '\n' ' ')
+          echo "$(echo $FILES | wc -w) cache files" | tee res/build_info.txt
+          set +e
+          verilator --binary --timing -j 4 -Wno-fatal -Wno-lint -Wno-style -Wno-UNOPTFLAT -Wno-MULTIDRIVEN -Wno-BLKANDNBLK \
+              -I../cache_v7_freeze/rtl/include -I../cache_v7_freeze/cache_for_vivado/tb/common \
+              +define+HITMON_NO_STOP +define+PF=${{ matrix.pf }} --top-module tb_coremark_trace -Mdir obj_dir \
+              $FILES ../cache_v7_freeze/cache_for_vivado/tb/common/axi_mem_model.v tb/l1d_hit_monitor.v tb/tb_coremark_trace.v \
+              > res/verilator_build.log 2>&1
+          BUILD_RC=$?
+          tail -40 res/verilator_build.log
+          if [ $BUILD_RC -ne 0 ]; then echo "FAIL pf=${{ matrix.pf }} (verilator build, rc $BUILD_RC)" > res/result.txt; grep -m40 -E "%Error" res/verilator_build.log >> res/result.txt; cat res/result.txt; exit 0; fi
+          cp trace.txt port/build/rom_image.hex run/
+          cd run
+          timeout 14000 ../obj_dir/Vtb_coremark_trace > ../res/run.log 2>&1
+          echo "run exit code $?" >> ../res/run.log
+          cd ..
+          grep -E "ERROR|L1D-HITMON|TEST PASSED|TEST FAILED|summary|progress" res/run.log | head -200 > res/key_lines.txt
+          tail -80 res/run.log > res/run_tail.txt
+          cp run/v8_hit_miss_report.txt res/ 2>/dev/null || echo "no hit monitor report" > res/v8_hit_miss_report.txt
+          if grep -q "TEST PASSED" res/run.log; then echo "PASS pf=${{ matrix.pf }}" > res/result.txt
+          else echo "FAIL pf=${{ matrix.pf }}: $(grep -m1 -E 'ERROR|TEST FAILED' res/run.log | cut -c1-240)" > res/result.txt; fi
+          cat res/result.txt; cat res/v8_hit_miss_report.txt
+          rm -f res/run.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sim-pf${{ matrix.pf }}
+          path: coremark_trace/res
+  publish:
+    needs: [trace, sim]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts }
+        continue-on-error: true
+      - shell: bash
+        run: |
+          mkdir -p /tmp/res; git rev-parse HEAD > /tmp/res/commit.txt
+          cp -r artifacts/sim-pf* /tmp/res/ 2>/dev/null || true
+          mkdir -p /tmp/res/trace; cp -r artifacts/trace/out/* /tmp/res/trace/ 2>/dev/null || true
+          rm -f /tmp/res/trace/rom_image.hex
+          cat /tmp/res/sim-pf*/result.txt 2>/dev/null | tee /tmp/res/summary_all.txt || echo "no results" > /tmp/res/summary_all.txt
+          git config user.name tester; git config user.email tester@users.noreply.github.com
+          git checkout --orphan results-coremark; git rm -rq --cached . ; git clean -fdq
+          cp -r /tmp/res/* .; git add -A; git commit -qm "coremark trace results"; git push -f origin results-coremark
