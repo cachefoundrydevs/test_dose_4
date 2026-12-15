@@ -1,0 +1,130 @@
+# ============================================================================
+# cva6_coremark.yml  -  CoreMark on the open-source CVA6 core (Verilator TestHarness), as a reference for D-cache numbers
+# ============================================================================
+# Step 1 (this file): CVA6's own CoreMark recipe on target profile_perf64_axi (RV64, AXI, write-back HPDcache: 32 KB,
+# 8-way, 16-byte lines), built and run with CVA6's own flow (cook.py) and the tool setup of CVA6's own CI
+# (.github/cook/setup: Verilator 5.050, Spike libraries). Goal: a clean "*** SUCCESS *** (tohost = 0)" and the cycle
+# count of the timed window. D-cache counters come in the next step.
+# Two builds: the target's own ISA (rv64imafdc + bitmanip, lp64d) and rv64im (lp64), the ISA of the reference program.
+# The compiler is the xPack riscv-none-elf-gcc (RV64 multilibs with newlib); the RISC-V gcc of CVA6's CI is 32-bit only.
+# Results: artifact cva6-coremark and branch results-cva6.
+# ============================================================================
+name: cva6 coremark
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cva6_coremark.yml']
+permissions:
+  contents: write
+concurrency:
+  group: cva6-coremark
+  cancel-in-progress: false
+env:
+  CVA6_COMMIT: 2b5dbdfc09603647e343838f62ab70252d72af1b   # openhwgroup/cva6, read 2026-12-15
+  TARGET: profile_perf64_axi
+  XPACK_GCC: 14.2.0-3
+  NUM_JOBS: '4'
+  NO_COLOR: '1'
+  TERM: dumb
+jobs:
+  coremark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - name: CVA6 sources (pinned, with submodules)
+        uses: actions/checkout@v4
+        with:
+          repository: openhwgroup/cva6
+          ref: ${{ env.CVA6_COMMIT }}
+          submodules: recursive
+          persist-credentials: false
+      - name: this repository (for publishing the results)
+        uses: actions/checkout@v4
+        with:
+          path: td4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: cook.py dependencies
+        run: |
+          mkdir -p out
+          python3 -m pip install -c .github/cook/constraints.txt -r flows/requirements.txt > out/pip.log 2>&1 || { tail -40 out/pip.log; exit 1; }
+      - name: verification dependencies and submodule patches (CVA6 CI step)
+        run: |
+          set -o pipefail
+          python3 cook.py git-dependencies 2>&1 | tee out/git-dependencies.log
+      - name: tools (CVA6 CI setup action: Verilator 5.050, Spike libraries)
+        uses: ./.github/cook/setup
+        with:
+          verilator-version: '5.050'
+      - name: RV64 compiler (xPack riscv-none-elf-gcc)
+        run: |
+          set -eo pipefail
+          mkdir -p "$RUNNER_TEMP/xpack"
+          curl --fail --location --retry 3 --max-time 600 -o "$RUNNER_TEMP/xpack.tgz" \
+            "https://github.com/xpack-dev-tools/riscv-none-elf-gcc-xpack/releases/download/v${XPACK_GCC}/xpack-riscv-none-elf-gcc-${XPACK_GCC}-linux-x64.tar.gz"
+          tar -xzf "$RUNNER_TEMP/xpack.tgz" --strip-components=1 -C "$RUNNER_TEMP/xpack"
+          "$RUNNER_TEMP/xpack/bin/riscv-none-elf-gcc" --version | head -1 | tee out/gcc_version.txt
+          "$RUNNER_TEMP/xpack/bin/riscv-none-elf-gcc" -print-multi-lib > out/gcc_multilib.txt
+          # cook's toolchain entry (prepare_toolchains.py) reads RISCV and CV_SW_PREFIX
+          echo "RISCV=$RUNNER_TEMP/xpack" >> "$GITHUB_ENV"
+          echo "CV_SW_PREFIX=riscv-none-elf-" >> "$GITHUB_ENV"
+      - name: cook configuration
+        run: |
+          python3 .github/cook/prepare_toolchains.py --output-dir "$GITHUB_WORKSPACE/out/cook-config"
+          echo "CONFIG_DIR=$GITHUB_WORKSPACE/out/cook-config" >> "$GITHUB_ENV"
+      - name: build the Verilator TestHarness of the target
+        run: |
+          set -o pipefail
+          python3 cook.py verilator-testharness-comp -t "$TARGET" --trace-mode notrace -j "$NUM_JOBS" 2>&1 | tee out/testharness_comp.log | tail -40
+      - name: CoreMark, target ISA (default march)
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          V=out/run_default; mkdir -p $V
+          python3 cook.py coremark -t "$TARGET" -c github_actions_gcc 2>&1 | tee $V/compile.log | tail -20
+          timeout 3600 python3 cook.py verilator-testharness-run -t "$TARGET" -n coremark --run-name coremark_default --sim-timeout 3000 --trace-mode notrace 2>&1 | tee $V/run.log | tail -40
+          cp -r "build/$TARGET/compile/coremark" $V/compile_dir || true
+          cp -r "build/$TARGET/simulation/sim_rtl_verilator_testharness/coremark_default" $V/sim_dir || true
+          grep -h "SUCCESS\|FAILED" $V/sim_dir/testharness.log | tee $V/verdict.txt
+      - name: CoreMark, rv64im (the ISA of the reference program)
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          V=out/run_rv64im; mkdir -p $V
+          rm -rf "build/$TARGET/compile/coremark"
+          python3 cook.py coremark -t "$TARGET" -c github_actions_gcc --march rv64im_zicsr_zifencei --mabi lp64 2>&1 | tee $V/compile.log | tail -20
+          timeout 3600 python3 cook.py verilator-testharness-run -t "$TARGET" -n coremark --run-name coremark_rv64im --sim-timeout 3000 --trace-mode notrace 2>&1 | tee $V/run.log | tail -40
+          cp -r "build/$TARGET/compile/coremark" $V/compile_dir || true
+          cp -r "build/$TARGET/simulation/sim_rtl_verilator_testharness/coremark_rv64im" $V/sim_dir || true
+          grep -h "SUCCESS\|FAILED" $V/sim_dir/testharness.log | tee $V/verdict.txt
+      - name: summary
+        if: always()
+        run: |
+          {
+            echo "cva6 $CVA6_COMMIT target $TARGET, gcc $(cat out/gcc_version.txt 2>/dev/null)"
+            for V in run_default run_rv64im; do
+              echo "== $V: $(cat out/$V/verdict.txt 2>/dev/null | tr '\n' ' ')"
+              find out/$V/sim_dir -name cook_report.yml -exec grep -h -A2 -i "label\|cycle\|score" {} \; 2>/dev/null | head -20
+            done
+          } | tee out/summary.txt
+          cp -r build/$TARGET/elab/sim_rtl_verilator_testharness/compilation.* out/ 2>/dev/null || true
+          rm -rf out/run_*/compile_dir/*.o 2>/dev/null || true
+      - name: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cva6-coremark
+          path: out
+          retention-days: 14
+      - name: publish to branch results-cva6
+        if: always()
+        working-directory: td4
+        run: |
+          mkdir -p /tmp/res && cp -r ../out/. /tmp/res/
+          find /tmp/res -size +20M -delete
+          echo "$CVA6_COMMIT" > /tmp/res/cva6_commit.txt; git rev-parse HEAD > /tmp/res/commit.txt
+          git config user.name tester; git config user.email tester@users.noreply.github.com
+          git checkout --orphan results-cva6; git rm -rq --cached . ; git clean -fdq
+          cp -r /tmp/res/. .; git add -A; git commit -qm "cva6 coremark results"; git push -f origin results-cva6
