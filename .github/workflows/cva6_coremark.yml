@@ -21,6 +21,8 @@
 # Step 3: real loads. HPDCACHE-LOADS splits the load requests at the cache (sent, killed by the core in the tag cycle,
 # cacheable, uncached, responses), COMMIT-COUNTS counts instructions, loads and stores that really commit (commit_stage:
 # acked, not dropped, no exception), to compare with the committed-only Spike trace. Earlier results: results-cva6 1b23f41.
+# Step 4: the rv64im ELF and its loadable image are hashed and compared with the ELF replayed into our cache
+# (results-cva6-trace elf/coremark.elf): "ELF identical" / "loadable image identical". Step-3 results: results-cva6 23f1de2.
 # Results: artifacts cva6-<cache> and branch results-cva6.
 # ============================================================================
 name: cva6 coremark
@@ -236,6 +238,23 @@ jobs:
           python3 cook.py coremark -t "$TARGET" -c github_actions_gcc --march rv64im_zicsr_zifencei --mabi lp64 2>&1 | tee $V/compile.log | tail -20
           timeout 3600 python3 cook.py verilator-testharness-run -t "$TARGET" -n coremark --run-name coremark_rv64im --sim-timeout 3000 --trace-mode notrace 2>&1 | tee $V/run.log | tail -40
           cp -r "build/$TARGET/simulation/sim_rtl_verilator_testharness/coremark_rv64im" $V/sim_dir || true
+          # same binary? hash this ELF and its loadable image, compare with the ELF replayed into our cache (results-cva6-trace)
+          E="build/$TARGET/compile/coremark/coremark.elf"
+          if [ -f "$E" ]; then
+            cp "$E" $V/coremark.elf
+            curl -sfL -o $V/trace_coremark.elf "https://raw.githubusercontent.com/${GITHUB_REPOSITORY_OWNER}/test_dose_4/results-cva6-trace/elf/coremark.elf" || true
+            "$RISCV/bin/riscv-none-elf-objcopy" -O binary $V/coremark.elf $V/image.bin
+            [ -f $V/trace_coremark.elf ] && "$RISCV/bin/riscv-none-elf-objcopy" -O binary $V/trace_coremark.elf $V/trace_image.bin
+            {
+              echo "this run   ELF $(sha256sum < $V/coremark.elf | cut -c1-64)  image $(sha256sum < $V/image.bin | cut -c1-64)"
+              if [ -f $V/trace_image.bin ]; then
+                echo "trace run  ELF $(sha256sum < $V/trace_coremark.elf | cut -c1-64)  image $(sha256sum < $V/trace_image.bin | cut -c1-64)"
+                cmp -s $V/coremark.elf $V/trace_coremark.elf && echo "ELF identical: yes" || echo "ELF identical: no"
+                cmp -s $V/image.bin $V/trace_image.bin && echo "loadable image identical: yes" || echo "loadable image identical: no"
+              else echo "trace ELF not found"; fi
+            } | tee $V/elf_compare.txt
+            rm -f $V/trace_coremark.elf $V/image.bin $V/trace_image.bin
+          else echo "ELF not found at $E" | tee $V/elf_compare.txt; fi
           grep -h "SUCCESS\|FAILED" $V/sim_dir/testharness.log | tee $V/verdict.txt
           grep -h -E "HPDCACHE-COUNTS|HPDCACHE-LOADS|COMMIT-COUNTS" $V/sim_dir/testharness.log $V/run.log 2>/dev/null | sort -u | tee $V/counts.txt | tail -3
       - name: summary
@@ -247,6 +266,7 @@ jobs:
             for V in run_default run_rv64im; do
               echo "== $V: $(cat out/$V/verdict.txt 2>/dev/null | sed 's|.*coremark.elf ||' | tr '\n' ' ')"
               grep "final" out/$V/counts.txt 2>/dev/null || tail -3 out/$V/counts.txt 2>/dev/null
+              cat out/$V/elf_compare.txt 2>/dev/null
             done
           } | tee out/summary.txt
           find out -name "*.traces" -delete; find out -name "trace_rvfi*" -size +5M -delete
