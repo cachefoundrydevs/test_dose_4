@@ -18,6 +18,9 @@
 #   read_miss  a load allocated an MSHR (primary miss);  on_hold  a request parked in the replay table (secondary miss
 #   or another conflict);  write_req / write_miss  stores;  uncached  non-cacheable requests (UART ...)
 # The compiler is the xPack riscv-none-elf-gcc (RV64 multilibs with newlib); the RISC-V gcc of CVA6's CI is 32-bit only.
+# Step 3: real loads. HPDCACHE-LOADS splits the load requests at the cache (sent, killed by the core in the tag cycle,
+# cacheable, uncached, responses), COMMIT-COUNTS counts instructions, loads and stores that really commit (commit_stage:
+# acked, not dropped, no exception), to compare with the committed-only Spike trace. Earlier results: results-cva6 1b23f41.
 # Results: artifacts cva6-<cache> and branch results-cva6.
 # ============================================================================
 name: cva6 coremark
@@ -133,12 +136,76 @@ jobs:
                            m_cycles, m_read_req, m_read_miss, m_write_req, m_write_miss, m_on_hold, m_uncached, m_prefetch);
               end
             end
+            // ---- measurement only: load port of the core, split by what happened to each request ----
+            //   sent: accepted by the cache (valid & ready);  killed: aborted by the core in the tag cycle (two-phase)
+            //   cacheable / uncached: accepted and not killed, by PMA;  rsp_ok / rsp_aborted: responses to the core
+            logic m_ld_acc_q, m_ld_phys_q; longint unsigned m_ld_sent, m_ld_killed, m_ld_cacheable, m_ld_uncached, m_ld_rsp_ok, m_ld_rsp_aborted;
+            longint unsigned m_st_sent, m_st_uncached;
+            always_ff @(posedge clk_i or negedge rst_ni) begin
+              if (!rst_ni) begin
+                m_ld_acc_q <= 1'b0; m_ld_phys_q <= 1'b0; m_ld_sent <= 0; m_ld_killed <= 0; m_ld_cacheable <= 0; m_ld_uncached <= 0;
+                m_ld_rsp_ok <= 0; m_ld_rsp_aborted <= 0; m_st_sent <= 0; m_st_uncached <= 0;
+              end else begin
+                m_ld_acc_q  <= dcache_req_valid[LOAD_INDEX] & dcache_req_ready[LOAD_INDEX] & ~dcache_req[LOAD_INDEX].phys_indexed;
+                if (dcache_req_valid[LOAD_INDEX] & dcache_req_ready[LOAD_INDEX]) begin
+                  m_ld_sent <= m_ld_sent + 64'd1;
+                  if (dcache_req[LOAD_INDEX].phys_indexed) begin   // one-phase request: PMA comes with the request
+                    if (dcache_req[LOAD_INDEX].pma.uncacheable) m_ld_uncached <= m_ld_uncached + 64'd1;
+                    else m_ld_cacheable <= m_ld_cacheable + 64'd1;
+                  end
+                end
+                if (m_ld_acc_q) begin                               // two-phase request: tag, PMA and abort one cycle later
+                  if (dcache_req_abort[LOAD_INDEX]) m_ld_killed <= m_ld_killed + 64'd1;
+                  else if (dcache_req_pma[LOAD_INDEX].uncacheable) m_ld_uncached <= m_ld_uncached + 64'd1;
+                  else m_ld_cacheable <= m_ld_cacheable + 64'd1;
+                end
+                if (dcache_rsp_valid[LOAD_INDEX]) begin
+                  if (dcache_rsp[LOAD_INDEX].aborted) m_ld_rsp_aborted <= m_ld_rsp_aborted + 64'd1;
+                  else m_ld_rsp_ok <= m_ld_rsp_ok + 64'd1;
+                end
+                if (dcache_req_valid[STORE_AMO_INDEX] & dcache_req_ready[STORE_AMO_INDEX]) begin
+                  m_st_sent <= m_st_sent + 64'd1;
+                  if (dcache_req[STORE_AMO_INDEX].pma.uncacheable) m_st_uncached <= m_st_uncached + 64'd1;
+                end
+              end
+            end
+            final $display("HPDCACHE-LOADS final ld_sent=%0d ld_killed=%0d ld_cacheable=%0d ld_uncached=%0d ld_rsp_ok=%0d ld_rsp_aborted=%0d st_sent=%0d st_uncached=%0d",
+                           m_ld_sent, m_ld_killed, m_ld_cacheable, m_ld_uncached, m_ld_rsp_ok, m_ld_rsp_aborted, m_st_sent, m_st_uncached);
             final $display("HPDCACHE-COUNTS final cycles=%0d read_req=%0d read_miss=%0d write_req=%0d write_miss=%0d on_hold=%0d uncached=%0d prefetch=%0d",
                            m_cycles, m_read_req, m_read_miss, m_write_req, m_write_miss, m_on_hold, m_uncached, m_prefetch);
           '''
           end = "endmodule : cva6_hpdcache_wrapper"
           assert src.count(end) == 1
           src = src.replace(end, counters + end)
+          open(path, "w").write(src)
+          PY
+          C=core/commit_stage.sv
+          python3 - "$C" <<'PY'
+          import sys
+          path = sys.argv[1]
+          src = open(path).read()
+          counters = r'''
+            // ---- measurement only (test_dose_4 cva6_coremark.yml): instructions that really commit (not dropped, no exception) ----
+            longint unsigned m_commit_loads, m_commit_stores, m_commit_instr;
+            always_ff @(posedge clk_i or negedge rst_ni) begin
+              if (!rst_ni) begin m_commit_loads <= 0; m_commit_stores <= 0; m_commit_instr <= 0; end
+              else begin
+                automatic longint unsigned ld = 0, st = 0, ins = 0;
+                for (int p = 0; p < CVA6Cfg.NrCommitPorts; p++) begin
+                  if (commit_ack_o[p] && !commit_drop_i[p] && !commit_instr_i[p].ex.valid) begin
+                    ins = ins + 1;
+                    if (commit_instr_i[p].fu == LOAD)  ld = ld + 1;
+                    if (commit_instr_i[p].fu == STORE) st = st + 1;
+                  end
+                end
+                m_commit_loads <= m_commit_loads + ld; m_commit_stores <= m_commit_stores + st; m_commit_instr <= m_commit_instr + ins;
+              end
+            end
+            final $display("COMMIT-COUNTS final instr=%0d loads=%0d stores=%0d", m_commit_instr, m_commit_loads, m_commit_stores);
+          '''
+          i = src.rfind("endmodule")
+          assert i > 0 and src.count("endmodule") == 1
+          src = src[:i] + counters + src[i:]
           open(path, "w").write(src)
           PY
           H=corev_apu/tb/ariane_tb.cpp
@@ -159,7 +226,7 @@ jobs:
           timeout 3600 python3 cook.py verilator-testharness-run -t "$TARGET" -n coremark --run-name coremark_default --sim-timeout 3000 --trace-mode notrace 2>&1 | tee $V/run.log | tail -40
           cp -r "build/$TARGET/simulation/sim_rtl_verilator_testharness/coremark_default" $V/sim_dir || true
           grep -h "SUCCESS\|FAILED" $V/sim_dir/testharness.log | tee $V/verdict.txt
-          grep -h "HPDCACHE-COUNTS" $V/sim_dir/testharness.log $V/run.log 2>/dev/null | sort -u | tee $V/counts.txt | tail -3
+          grep -h -E "HPDCACHE-COUNTS|HPDCACHE-LOADS|COMMIT-COUNTS" $V/sim_dir/testharness.log $V/run.log 2>/dev/null | sort -u | tee $V/counts.txt | tail -3
       - name: CoreMark, rv64im (the ISA of the reference program)
         continue-on-error: true
         run: |
@@ -170,7 +237,7 @@ jobs:
           timeout 3600 python3 cook.py verilator-testharness-run -t "$TARGET" -n coremark --run-name coremark_rv64im --sim-timeout 3000 --trace-mode notrace 2>&1 | tee $V/run.log | tail -40
           cp -r "build/$TARGET/simulation/sim_rtl_verilator_testharness/coremark_rv64im" $V/sim_dir || true
           grep -h "SUCCESS\|FAILED" $V/sim_dir/testharness.log | tee $V/verdict.txt
-          grep -h "HPDCACHE-COUNTS" $V/sim_dir/testharness.log $V/run.log 2>/dev/null | sort -u | tee $V/counts.txt | tail -3
+          grep -h -E "HPDCACHE-COUNTS|HPDCACHE-LOADS|COMMIT-COUNTS" $V/sim_dir/testharness.log $V/run.log 2>/dev/null | sort -u | tee $V/counts.txt | tail -3
       - name: summary
         if: always()
         run: |
@@ -179,7 +246,7 @@ jobs:
             cat out/dcache_config.txt 2>/dev/null
             for V in run_default run_rv64im; do
               echo "== $V: $(cat out/$V/verdict.txt 2>/dev/null | sed 's|.*coremark.elf ||' | tr '\n' ' ')"
-              grep "final" out/$V/counts.txt 2>/dev/null || tail -1 out/$V/counts.txt 2>/dev/null
+              grep "final" out/$V/counts.txt 2>/dev/null || tail -3 out/$V/counts.txt 2>/dev/null
             done
           } | tee out/summary.txt
           find out -name "*.traces" -delete; find out -name "trace_rvfi*" -size +5M -delete
