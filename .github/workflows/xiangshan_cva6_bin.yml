@@ -1,0 +1,147 @@
+# ============================================================================
+# xiangshan_cva6_bin.yml  -  run the SAME CoreMark binary (built by cva6_binary_trace, branch results-cva6-trace,
+# elf/coremark.elf) on XiangShan (minimal core + DefaultConfig L1D shape 64 KB 4-way 64 B), read the D-cache counters.
+# ============================================================================
+# The ELF is checked against elf/elf_sha256.txt, turned into a flat image at 0x80000000 (PT_LOAD segments) and run
+# with --no-diff. The binary prints through a UART at 0x10000000, which XiangShan does not have (flash there), so after
+# the benchmark the core stops making progress in uncached accesses; the cycle limit ends the run and
+# --force-dump-result prints the performance counters. Built emu cached (key: XiangShan commit + config).
+# Results: artifact xiangshan-cva6-bin and branch results-xiangshan-cva6.
+# ============================================================================
+name: xiangshan cva6 binary
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['.github/workflows/xiangshan_cva6_bin.yml']
+permissions:
+  contents: write
+concurrency:
+  group: xiangshan-cva6-bin
+  cancel-in-progress: false
+env:
+  XS_COMMIT: ab701884f1d5605f18db29888a8f1bcfaba12080   # same as xiangshan_probe
+  XS_CONFIG: MinimalL1D64Config
+  MAX_CYCLES: '1500000'
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    container:
+      image: ghcr.io/openxiangshan/xs-env:ubuntu-24.04
+      volumes:
+        - /mnt:/mnt
+      options: --privileged
+    env:
+      COURSIER_CACHE: /github/home/.cache/coursier/v1
+    steps:
+      - name: this repository (binary from results-cva6-trace, publishing)
+        uses: actions/checkout@v4
+        with:
+          path: td4
+          fetch-depth: 0
+      - name: the CVA6 CoreMark binary, checked, flat image at 0x80000000
+        run: |
+          set -e
+          git config --global --add safe.directory '*'
+          mkdir -p out bin
+          cd td4 && git fetch -q origin results-cva6-trace && git show origin/results-cva6-trace:elf/coremark.elf > ../bin/coremark.elf
+          git show origin/results-cva6-trace:elf/elf_sha256.txt > ../out/elf_sha256_expected.txt
+          git rev-parse origin/results-cva6-trace > ../out/binary_source_commit.txt
+          cd ..
+          WANT=$(awk '{print $1}' out/elf_sha256_expected.txt); HAVE=$(sha256sum bin/coremark.elf | awk '{print $1}')
+          echo "expected $WANT have $HAVE" | tee out/elf_check.txt; [ "$WANT" = "$HAVE" ]
+          python3 - bin/coremark.elf bin/coremark.bin <<'EOF' | tee out/image_info.txt
+          import struct, sys
+          d = open(sys.argv[1], 'rb').read()
+          assert d[:4] == b'\x7fELF' and d[4] == 2, 'not ELF64'
+          phoff, = struct.unpack_from('<Q', d, 0x20); phentsize, phnum = struct.unpack_from('<HH', d, 0x36)
+          entry, = struct.unpack_from('<Q', d, 0x18); base = 0x80000000; img = bytearray()
+          for i in range(phnum):
+              p_type, flags, off, vaddr, paddr, filesz, memsz, align = struct.unpack_from('<IIQQQQQQ', d, phoff + i * phentsize)
+              if p_type != 1 or filesz == 0: continue
+              assert paddr >= base, hex(paddr)
+              o = paddr - base
+              if len(img) < o + filesz: img.extend(b'\0' * (o + filesz - len(img)))
+              img[o:o + filesz] = d[off:off + filesz]
+              print('PT_LOAD paddr 0x%x filesz 0x%x memsz 0x%x' % (paddr, filesz, memsz))
+          assert entry == base, 'entry 0x%x' % entry
+          open(sys.argv[2], 'wb').write(img); print('image %d bytes, entry 0x%x' % (len(img), entry))
+          EOF
+      - name: XiangShan sources (pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: OpenXiangShan/XiangShan
+          ref: ${{ env.XS_COMMIT }}
+          path: xs
+      - name: cached emu
+        id: emu_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: emu_cached
+          key: xs-emu-${{ env.XS_COMMIT }}-${{ env.XS_CONFIG }}-t1
+      - name: build the emu if not cached (same steps as xiangshan_probe)
+        if: steps.emu_cache.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          cd xs && make init-force > ../out/init.log 2>&1 || { tail -40 ../out/init.log; exit 1; }
+          cd ..
+          if [ -f /mnt/swapfile ]; then swapoff /mnt/swapfile || true; rm -f /mnt/swapfile; fi
+          fallocate -l 40G /mnt/xs-swapfile && chmod 600 /mnt/xs-swapfile && mkswap /mnt/xs-swapfile > /dev/null && swapon /mnt/xs-swapfile
+          C=xs/src/main/scala/top/Configs.scala
+          printf '\n// test_dose_4: the minimal core with the L1 D-cache shape of DefaultConfig (64 KB, 4-way, 64 B)\nclass MinimalL1D64Config(n: Int = 1) extends Config(\n  WithNKBL1D(64, ways = 4)\n    ++ new MinimalConfig(n)\n)\n' >> $C
+          cd xs && export NOOP_HOME=$PWD
+          set +e
+          /usr/bin/time -v -o ../out/build_time.txt make emu CONFIG=$XS_CONFIG EMU_THREADS=1 WITH_CHISELDB=0 WITH_CONSTANTIN=0 JVM_XMX=12g -j4 > ../out/build.log 2>&1
+          RC=$?; echo "make emu exit code $RC" | tee -a ../out/build_time.txt; tail -30 ../out/build.log
+          [ $RC -eq 0 ] || exit 1
+          mkdir -p ../emu_cached && cp -L build/emu ../emu_cached/emu && ls -la ../emu_cached
+      - name: save the emu in the cache
+        if: steps.emu_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: emu_cached
+          key: xs-emu-${{ env.XS_COMMIT }}-${{ env.XS_CONFIG }}-t1
+      - name: run the CVA6 binary on XiangShan
+        continue-on-error: true
+        run: |
+          echo "emu from cache: ${{ steps.emu_cache.outputs.cache-hit }}" | tee out/run_info.txt
+          timeout 18000 ./emu_cached/emu -i bin/coremark.bin --no-diff -C $MAX_CYCLES --force-dump-result > out/run.log 2>&1
+          echo "emu exit code $?" | tee -a out/run_info.txt
+          grep -v "^\[PERF" out/run.log | tail -30
+          grep "^\[PERF" out/run.log | sed -E 's/.*core_with_l2\.core\.//' > out/perf_core.txt || true
+          grep -E "memBlock\.inner\.(dcache|sbuffer|lsq)" out/perf_core.txt | awk -F, '$2+0!=0' > out/perf_dcache_nonzero.txt || true
+          wc -l out/run.log out/perf_core.txt out/perf_dcache_nonzero.txt
+      - name: summary
+        if: always()
+        run: |
+          P=out/perf_core.txt
+          sum() { grep -E "$1" $P 2>/dev/null | awk -F, '{s+=$2} END{print s+0}'; }
+          {
+            echo "XiangShan $XS_COMMIT config $XS_CONFIG, binary $(cat out/binary_source_commit.txt 2>/dev/null) elf/coremark.elf"
+            cat out/elf_check.txt out/run_info.txt 2>/dev/null
+            grep -E "instrCnt|GOOD TRAP|BAD TRAP|ABORT|cycleCnt" out/run.log 2>/dev/null | head -5
+            echo "load pipe requests (load_req, incl. replays): $(sum 'dcache\.ldu_[0-9]+: load_req,')"
+            echo "load pipe hits (load_hit):                     $(sum 'dcache\.ldu_[0-9]+: load_hit,')"
+            echo "load pipe misses (load_miss):                  $(sum 'dcache\.ldu_[0-9]+: load_miss,')"
+            echo "miss queue primary (line fills):               $(sum 'missQueue\.entries_[0-9]+: miss_req_primary,')"
+            echo "miss queue merged:                             $(sum 'missQueue\.entries_[0-9]+: miss_req_merged,')"
+            echo "store buffer stores in (sbuffer_req_fire):     $(sum 'inner\.sbuffer: sbuffer_req_fire,')"
+            echo "store buffer line writes to dcache:            $(sum 'inner\.sbuffer: dcache_req_fire,')"
+            echo "mainpipe store misses (mainpipe_s2_miss_req):  $(sum 'mainPipe: mainpipe_s2_miss_req,')"
+          } | tee out/summary.txt
+          find out -size +20M -delete
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xiangshan-cva6-bin
+          path: out
+      - name: publish to branch results-xiangshan-cva6
+        if: always()
+        working-directory: td4
+        run: |
+          if ! grep -q "emu exit code" ../out/summary.txt 2>/dev/null; then echo "no results: results branch not changed"; exit 0; fi
+          mkdir -p /tmp/res && cp -r ../out/. /tmp/res/ && echo "$XS_COMMIT" > /tmp/res/xs_commit.txt
+          git config user.name tester; git config user.email tester@users.noreply.github.com
+          git checkout --orphan results-xiangshan-cva6; git rm -rq --cached . ; git clean -fdq
+          cp -r /tmp/res/. .; git add -A; git commit -qm "xiangshan cva6 binary results"; git push -f origin results-xiangshan-cva6
