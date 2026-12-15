@@ -65,5 +65,6 @@ jobs:
           cp -r artifacts/* /tmp/res/ || true
           cat /tmp/res/part-*/summary.txt | tee /tmp/res/summary_all.txt
           git config user.name tester; git config user.email tester@users.noreply.github.com
+          if ! grep -qE "^(PASS|FAIL)" /tmp/res/summary_all.txt 2>/dev/null; then echo "no results: results branch not changed"; exit 0; fi
           git checkout --orphan results-compat; git rm -rq --cached . ; git clean -fdq
           cp -r /tmp/res/* .; git add -A; git commit -qm "whole-cache results"; git push -f origin results-compat

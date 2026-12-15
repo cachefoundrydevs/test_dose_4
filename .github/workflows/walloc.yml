@@ -27,5 +27,6 @@ jobs:
         shell: bash
         run: |
           git config user.name tester; git config user.email tester@users.noreply.github.com
+          ls out/* > /dev/null 2>&1 || { echo "no results: results branch not changed"; exit 0; }
           mkdir -p /tmp/res; cp out/* /tmp/res/; git checkout --orphan results-walloc; git rm -rq --cached . ; git clean -fdq
           cp /tmp/res/* .; git add -A; git commit -qm "walloc results"; git push -f origin results-walloc

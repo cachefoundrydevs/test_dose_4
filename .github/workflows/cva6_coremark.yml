@@ -206,5 +206,6 @@ jobs:
           cat /tmp/res/cva6-*/summary.txt > /tmp/res/summary_all.txt 2>/dev/null || echo "no summary" > /tmp/res/summary_all.txt
           echo "$CVA6_COMMIT" > /tmp/res/cva6_commit.txt; git rev-parse HEAD > /tmp/res/commit.txt
           git config user.name tester; git config user.email tester@users.noreply.github.com
+          if ! grep -qE "SUCCESS|FAILED|HPDCACHE" /tmp/res/summary_all.txt 2>/dev/null; then echo "no results: results branch not changed"; exit 0; fi
           git checkout --orphan results-cva6; git rm -rq --cached . ; git clean -fdq
           cp -r /tmp/res/. .; git add -A; git commit -qm "cva6 coremark results (vendor and ours cache shapes, HPDcache counts)"; git push -f origin results-cva6

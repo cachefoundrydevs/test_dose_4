@@ -142,5 +142,6 @@ jobs:
           rm -f /tmp/res/trace/rom_image.hex
           cat /tmp/res/sim-*/result.txt 2>/dev/null | tee /tmp/res/summary_all.txt || echo "no results" > /tmp/res/summary_all.txt
           git config user.name tester; git config user.email tester@users.noreply.github.com
+          if ! grep -qE "^(PASS|FAIL)" /tmp/res/summary_all.txt 2>/dev/null; then echo "no results: results branch not changed"; exit 0; fi
           git checkout --orphan results-coremark; git rm -rq --cached . ; git clean -fdq
           cp -r /tmp/res/* .; git add -A; git commit -qm "coremark trace results"; git push -f origin results-coremark
