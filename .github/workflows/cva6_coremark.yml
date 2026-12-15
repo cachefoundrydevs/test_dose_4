@@ -266,7 +266,7 @@ jobs:
             for V in run_default run_rv64im; do
               echo "== $V: $(cat out/$V/verdict.txt 2>/dev/null | sed 's|.*coremark.elf ||' | tr '\n' ' ')"
               grep "final" out/$V/counts.txt 2>/dev/null || tail -3 out/$V/counts.txt 2>/dev/null
-              cat out/$V/elf_compare.txt 2>/dev/null
+              cat out/$V/elf_compare.txt 2>/dev/null || true
             done
           } | tee out/summary.txt
           find out -name "*.traces" -delete; find out -name "trace_rvfi*" -size +5M -delete
