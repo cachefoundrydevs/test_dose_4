@@ -54,7 +54,7 @@ jobs:
         run: |
           set -o pipefail
           python3 cook.py git-dependencies 2>&1 | tee out/git-dependencies.log
-      - name: tools (CVA6 CI setup action: Verilator 5.050, Spike libraries)
+      - name: 'tools (CVA6 CI setup action - Verilator 5.050, Spike libraries)'
         uses: ./.github/cook/setup
         with:
           verilator-version: '5.050'
