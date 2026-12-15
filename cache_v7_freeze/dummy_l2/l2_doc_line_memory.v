@@ -5,8 +5,16 @@ module l2_doc_line_memory #(
     parameter L2_LATENCY        = 7,
     parameter ROM_BASE          = 64'h0000_0000_0001_0000,
     parameter ROM_BYTES         = 32768,
+`ifdef LINE_MEM_RAM_BASE
+    parameter RAM_BASE          = `LINE_MEM_RAM_BASE,
+`else
     parameter RAM_BASE          = 64'h0000_0000_0002_0000,
+`endif
+`ifdef LINE_MEM_RAM_BYTES
+    parameter RAM_BYTES         = `LINE_MEM_RAM_BYTES,
+`else
     parameter RAM_BYTES         = 131072,
+`endif
     parameter INIT_FILE         = "rom_image.hex",
     parameter QUEUE_DEPTH       = 64,
     parameter LINE_BYTES        = 64,
@@ -84,6 +92,9 @@ module l2_doc_line_memory #(
             ram_mem[init_idx] = {LINE_WIDTH{1'b0}};
         end
         $readmemh(INIT_FILE, rom_mem);
+`ifdef LINE_MEM_RAM_INIT
+        $readmemh(`LINE_MEM_RAM_INIT, ram_mem);
+`endif
     end
     assign request_ready  = (used_count < QUEUE_DEPTH);
     assign response_valid = (used_count != 0) && (cycle_count >= queue_due[head_ptr]);

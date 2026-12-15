@@ -1,0 +1,206 @@
+# ============================================================================
+# cva6_binary_trace.yml  -  the SAME CoreMark binary that CVA6 runs (cva6_coremark.yml), replayed through the D-cache
+# ============================================================================
+# 1. elf:   CVA6's own CoreMark (rv64im, lp64, 1 iteration, -O3) built exactly as in cva6_coremark.yml (CVA6 2b5dbdf,
+#           cook.py coremark, target profile_perf64_axi, xPack gcc 14.2.0-3).
+# 2. trace: the ELF on the Spike ISA simulator (--log-commits), tools/spike2trace.pl -> trace.txt; the ELF image (from
+#           0x8000_0000, CVA6's memory map) as 512-bit lines for the L2 line model (ram_image.hex); one marker store
+#           (data 3) appended so the hit monitor writes its report (one extra store, counted).
+# 3. sim:   tb_coremark_trace (every answer checked against Spike) with the L2 line model RAM window moved to
+#           0x8000_0000 (1 MB, preloaded with the image: defines LINE_MEM_RAM_*), Verilator and Icarus, prefetcher 0 / 1.
+# Results: branch results-cva6-trace. Compare with the HPDcache counts of the same binary on CVA6 (results-cva6).
+# ============================================================================
+name: cva6 binary trace
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cva6_binary_trace.yml']
+permissions:
+  contents: write
+concurrency:
+  group: cva6-binary-trace
+  cancel-in-progress: false
+env:
+  CVA6_COMMIT: 2b5dbdfc09603647e343838f62ab70252d72af1b
+  TARGET: profile_perf64_axi
+  XPACK_GCC: 14.2.0-3
+  RAM_BASE_HEX: '80000000'
+  RAM_BYTES: '1048576'
+  MARK_HEX: '800fffc0'
+jobs:
+  elf:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: CVA6 sources (pinned, with submodules)
+        uses: actions/checkout@v4
+        with:
+          repository: openhwgroup/cva6
+          ref: ${{ env.CVA6_COMMIT }}
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: cook.py dependencies
+        run: |
+          mkdir -p out
+          python3 -m pip install -c .github/cook/constraints.txt -r flows/requirements.txt > out/pip.log 2>&1 || { tail -40 out/pip.log; exit 1; }
+          python3 cook.py git-dependencies > out/git-dependencies.log 2>&1 || { tail -40 out/git-dependencies.log; exit 1; }
+      - name: 'tools (CVA6 CI setup action - cached Verilator and Spike, needed by the cook configuration)'
+        uses: ./.github/cook/setup
+        with:
+          verilator-version: '5.050'
+      - name: RV64 compiler (xPack riscv-none-elf-gcc) and cook configuration
+        run: |
+          set -eo pipefail
+          mkdir -p "$RUNNER_TEMP/xpack"
+          curl --fail --location --retry 3 --max-time 600 -o "$RUNNER_TEMP/xpack.tgz" \
+            "https://github.com/xpack-dev-tools/riscv-none-elf-gcc-xpack/releases/download/v${XPACK_GCC}/xpack-riscv-none-elf-gcc-${XPACK_GCC}-linux-x64.tar.gz"
+          tar -xzf "$RUNNER_TEMP/xpack.tgz" --strip-components=1 -C "$RUNNER_TEMP/xpack"
+          export RISCV="$RUNNER_TEMP/xpack" CV_SW_PREFIX=riscv-none-elf-
+          python3 .github/cook/prepare_toolchains.py --output-dir "$GITHUB_WORKSPACE/out/cook-config"
+          export CONFIG_DIR="$GITHUB_WORKSPACE/out/cook-config"
+          python3 cook.py coremark -t "$TARGET" -c github_actions_gcc --march rv64im_zicsr_zifencei --mabi lp64 2>&1 | tee out/compile.log | tail -20
+          mkdir -p elf
+          cp build/$TARGET/compile/coremark/coremark.elf elf/
+          "$RISCV/bin/riscv-none-elf-objdump" -d elf/coremark.elf > elf/coremark.dump
+          "$RISCV/bin/riscv-none-elf-objcopy" -O binary elf/coremark.elf elf/coremark.bin
+          "$RISCV/bin/riscv-none-elf-readelf" -lS elf/coremark.elf > elf/sections.txt
+          "$RISCV/bin/riscv-none-elf-nm" -n elf/coremark.elf > elf/symbols.txt
+          sha256sum elf/coremark.elf | tee elf/elf_sha256.txt
+          cat elf/sections.txt | head -60
+      - uses: actions/upload-artifact@v4
+        with: { name: elf, path: elf }
+  trace:
+    needs: elf
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: elf, path: elf }
+      - name: tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq device-tree-compiler libboost-regex-dev libboost-system-dev > /dev/null
+      - name: cache the ISA simulator build
+        id: spike_cache
+        uses: actions/cache@v4
+        with:
+          path: ~/spike
+          key: spike-master-v3
+      - name: build the ISA simulator (Spike)
+        if: steps.spike_cache.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/riscv-software-src/riscv-isa-sim.git /tmp/spike-src > /tmp/spike_build.log 2>&1
+          mkdir /tmp/spike-src/build && cd /tmp/spike-src/build
+          ( ../configure --prefix=$HOME/spike && make -j4 && make install ) >> /tmp/spike_build.log 2>&1 || { tail -60 /tmp/spike_build.log; exit 1; }
+      - name: run the binary on Spike, make the trace and the memory image
+        run: |
+          set -e
+          mkdir -p out
+          cp elf/*.txt out/
+          timeout 900 $HOME/spike/bin/spike --isa=rv64imafdc_zicsr_zifencei -m0x80000000:0x10000000 --log-commits --log=spike.log \
+              elf/coremark.elf > out/spike_console.txt 2>&1 || echo "spike exit code $?" | tee -a out/spike_console.txt
+          head -5 spike.log > out/spike_log_head.txt; tail -5 spike.log > out/spike_log_tail.txt; wc -l spike.log | tee -a out/spike_console.txt
+          perl coremark_trace/tools/spike2trace.pl spike.log trace.txt | tee out/trace_summary.txt
+          # every cacheable access must fall in the preloaded RAM window, else its data would come from the AXI pattern model
+          perl -ane 'next unless $F[5]; $a = hex $F[1]; $lo = $a if !defined $lo || $a < $lo; $hi = $a if !defined $hi || $a > $hi;
+                     END { printf "cacheable addresses 0x%x .. 0x%x\n", $lo, $hi; }' trace.txt | tee -a out/trace_summary.txt
+          perl -ane 'next unless $F[5]; $a = hex $F[1]; $o = $a - hex($ENV{RAM_BASE_HEX});
+                     $bad++ if $o < 0 || $o >= $ENV{RAM_BYTES}; END { print "outside the RAM window: ", ($bad // 0), "\n"; exit(($bad // 0) ? 1 : 0); }' trace.txt | tee -a out/trace_summary.txt
+          echo "S $MARK_HEX 3 0000000000000003 0 1 1" >> trace.txt     # END marker for the hit monitor report
+          perl coremark_trace/tools/bin2linehex.pl elf/coremark.bin ram_image.hex | tee -a out/trace_summary.txt
+          printf '%0128d\n' 0 > rom_image.hex                          # the ROM window is not used by this binary
+          head -20 trace.txt > out/trace_head.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trace
+          path: |
+            trace.txt
+            ram_image.hex
+            rom_image.hex
+            out
+  sim:
+    needs: trace
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        pf: [0, 1]
+        tool: [verilator, icarus]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: trace, path: coremark_trace/tracefiles }
+      - name: tools and swap (the Verilator build of the whole cache needs a lot of memory)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq verilator iverilog > /dev/null
+          verilator --version; iverilog -V 2>&1 | head -1
+          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 > /dev/null && sudo swapon /swapfile2
+      - name: build and run the replay (${{ matrix.tool }}, prefetcher ${{ matrix.pf }})
+        shell: bash
+        working-directory: coremark_trace
+        run: |
+          mkdir -p run res
+          FILES=$(grep -E '^\.\./(rtl|dummy_l2|wrapper)/' ../cache_v7_freeze/cache_for_vivado/files_sim.f | sed 's#^\.\./#../cache_v7_freeze/#' | tr '\n' ' ')
+          DEFS_V="+define+HITMON_NO_STOP +define+PF=${{ matrix.pf }} +define+LINE_MEM_RAM_BASE=64'h$RAM_BASE_HEX +define+LINE_MEM_RAM_BYTES=$RAM_BYTES +define+LINE_MEM_RAM_INIT=\"ram_image.hex\" +define+MON_MARK_ADDR=64'h$MARK_HEX"
+          DEFS_I="-DHITMON_NO_STOP -DPF=${{ matrix.pf }} -DLINE_MEM_RAM_BASE=64'h$RAM_BASE_HEX -DLINE_MEM_RAM_BYTES=$RAM_BYTES -DLINE_MEM_RAM_INIT=\"ram_image.hex\" -DMON_MARK_ADDR=64'h$MARK_HEX"
+          echo "$(echo $FILES | wc -w) cache files; defines: $DEFS_V" | tee res/build_info.txt
+          set +e
+          if [ "${{ matrix.tool }}" = "verilator" ]; then
+          verilator --binary --timing -j 2 --build-jobs 2 --output-split 20000 -CFLAGS -O1 -Wno-fatal -Wno-lint -Wno-style -Wno-UNOPTFLAT -Wno-MULTIDRIVEN -Wno-BLKANDNBLK \
+              -I../cache_v7_freeze/rtl/include -I../cache_v7_freeze/cache_for_vivado/tb/common \
+              $DEFS_V --top-module tb_coremark_trace -Mdir obj_dir \
+              $FILES ../cache_v7_freeze/cache_for_vivado/tb/common/axi_mem_model.v tb/l1d_hit_monitor.v tb/tb_coremark_trace.v \
+              > res/build.log 2>&1
+          BUILD_RC=$?
+          SIM_CMD="../obj_dir/Vtb_coremark_trace"
+          else
+          iverilog -g2012 -I../cache_v7_freeze/rtl/include -I../cache_v7_freeze/cache_for_vivado/tb/common $DEFS_I \
+              -s tb_coremark_trace -o tb.vvp $FILES ../cache_v7_freeze/cache_for_vivado/tb/common/axi_mem_model.v tb/l1d_hit_monitor.v tb/tb_coremark_trace.v \
+              > res/build.log 2>&1
+          BUILD_RC=$?
+          SIM_CMD="vvp -n ../tb.vvp"
+          fi
+          tail -30 res/build.log
+          if [ $BUILD_RC -ne 0 ]; then echo "FAIL ${{ matrix.tool }} pf=${{ matrix.pf }} (build, rc $BUILD_RC)" > res/result.txt; grep -m40 -E "%Error|error" res/build.log >> res/result.txt; cat res/result.txt; exit 0; fi
+          cp tracefiles/trace.txt tracefiles/ram_image.hex tracefiles/rom_image.hex run/
+          cd run
+          timeout 14000 $SIM_CMD > ../res/run.log 2>&1
+          echo "run exit code $?" >> ../res/run.log
+          cd ..
+          grep -E "ERROR|L1D-HITMON|TEST PASSED|TEST FAILED|summary|progress|WARNING" res/run.log | head -200 > res/key_lines.txt
+          tail -60 res/run.log > res/run_tail.txt
+          cp run/v8_hit_miss_report.txt res/ 2>/dev/null || echo "no hit monitor report" > res/v8_hit_miss_report.txt
+          if grep -q "TEST PASSED" res/run.log; then echo "PASS ${{ matrix.tool }} pf=${{ matrix.pf }}" > res/result.txt
+          else echo "FAIL ${{ matrix.tool }} pf=${{ matrix.pf }}: $(grep -m1 -E 'ERROR|TEST FAILED' res/run.log | cut -c1-240)" > res/result.txt; fi
+          cat res/result.txt; cat res/v8_hit_miss_report.txt
+          rm -f res/run.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sim-${{ matrix.tool }}-pf${{ matrix.pf }}
+          path: coremark_trace/res
+  publish:
+    needs: [elf, trace, sim]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts }
+        continue-on-error: true
+      - shell: bash
+        run: |
+          mkdir -p /tmp/res; git rev-parse HEAD > /tmp/res/commit.txt; echo "$CVA6_COMMIT" > /tmp/res/cva6_commit.txt
+          cp -r artifacts/sim-* /tmp/res/ 2>/dev/null || true
+          mkdir -p /tmp/res/trace; cp -r artifacts/trace/out/* /tmp/res/trace/ 2>/dev/null || true
+          mkdir -p /tmp/res/elf; cp artifacts/elf/*.txt artifacts/elf/coremark.elf /tmp/res/elf/ 2>/dev/null || true
+          cat /tmp/res/sim-*/result.txt 2>/dev/null | tee /tmp/res/summary_all.txt || echo "no results" > /tmp/res/summary_all.txt
+          git config user.name tester; git config user.email tester@users.noreply.github.com
+          git checkout --orphan results-cva6-trace; git rm -rq --cached . ; git clean -fdq
+          cp -r /tmp/res/* .; git add -A; git commit -qm "cva6 binary trace results"; git push -f origin results-cva6-trace

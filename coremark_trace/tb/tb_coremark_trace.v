@@ -131,6 +131,11 @@ module tb_coremark_trace;
 
     // ---- hit monitor: Stage 2 of the four banks (test-only view by hierarchical reference) ----
     localparam MON_BANKS = 4, MON_SEAT_W = 3, MON_ACT_W = 3;
+`ifdef MON_MARK_ADDR
+    localparam [63:0] MON_MARK = `MON_MARK_ADDR;    // marker word of the hit monitor (other memory map)
+`else
+    localparam [63:0] MON_MARK = 64'h0000_0000_0003_FFC0;
+`endif
     wire [MON_BANKS-1:0]            mon_live, mon_cacheable, mon_store, mon_hit, mon_mshr_hit, mon_vc_hit;
     wire [MON_BANKS-1:0]            mon_rsp_valid, mon_action_valid, mon_lsu_pf, mon_mshr_allocate;
     wire [MON_BANKS*MON_ACT_W-1:0]  mon_action_code;
@@ -152,7 +157,7 @@ module tb_coremark_trace;
             assign mon_mshr_allocate[mon_bank_idx] = dut.u_cache.u_dcache.g_bank[mon_bank_idx].u_bank.u_bank_s2.mshr_allocate;
         end
     endgenerate
-    l1d_hit_monitor #(.BANKS(MON_BANKS), .SEAT_W(MON_SEAT_W), .ACTION_W(MON_ACT_W), .IDX_W(IDX_W), .TRACE_LIMIT(0)) u_hit_monitor (
+    l1d_hit_monitor #(.BANKS(MON_BANKS), .SEAT_W(MON_SEAT_W), .ACTION_W(MON_ACT_W), .IDX_W(IDX_W), .TRACE_LIMIT(0), .MARK_ADDR(MON_MARK)) u_hit_monitor (
         .clk(clk), .rst(rst),
         .cpu_valid(valid_cpu), .cpu_is_store(rd_wr_cpu), .cpu_cacheable(cachable), .cpu_addr(PC_from_cpu), .cpu_data(data_from_cpu),
         .cpu_idx(idx_from_cpu), .cpu_pc(inst_pc), .rsp_valid(r_valid), .rsp_idx(r_idx),
