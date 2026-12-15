@@ -1,0 +1,28 @@
+schema_version: 1
+required_toolchain: github_actions_gcc
+toolchains:
+  github_actions_gcc:
+    version: riscv-none-elf-gcc (xPack GNU RISC-V Embedded GCC x86_64) 14.2.0
+    target_toolchain: riscv-none-elf
+    binaries:
+      gcc:
+        name: riscv-none-elf-gcc
+        sha256: d50d61d911dd4dd8a3c393d775aa8adf42be6c52869ba3a9a5358a65f9e5434c
+      objdump:
+        name: riscv-none-elf-objdump
+        sha256: 17991518cfc587375383e9a5d7d873610bb69ba4229a45650d5b1a1d1360cafd
+      nm:
+        name: riscv-none-elf-nm
+        sha256: 4149a6e348a56670ecbcaef3810092716a5fc2c54eb95cdf84ba198e9ecce627
+simulation_tools:
+  verilator:
+    version: Verilator 5.050 2026-07-01 rev v5.050
+    binary:
+      path: /home/runner/work/test_dose_4/test_dose_4/tools/verilator-5.050/bin/verilator
+      sha256: fb2cc573b1055cf096c90e1efc9966fe56bdb4b265c83590cf2a49f7a0defcdf
+trace_tools:
+  spike-dasm:
+    path: /home/runner/work/test_dose_4/test_dose_4/tools/spike/bin/spike-dasm
+    sha256: 183ff90127443504b5269c5619b9ad76a2c4ba5c989cfd5f091d700112cc0cff
+validation_mode: rtl-only
+reference_model: null

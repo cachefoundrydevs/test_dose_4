@@ -1,0 +1,60 @@
+category: null
+context:
+  comp_mode: rtl
+  interactive_gui: false
+  run_name: coremark_default
+  sim_timeout: 3000
+  target: profile_perf64_axi_ours
+  test_name: coremark
+  trace_mode: notrace
+fail_kind: null
+job_end_at: 1797337386
+job_id: null
+job_stage_name: null
+job_started_at: 1797337350
+job_url: null
+label: 503.75 kCycles
+metrics:
+- data:
+  - message: Prerequisites OK
+    status: pass
+    step: Check prerequisites
+  - message: 'coremark: TestHarness completed'
+    status: pass
+    step: Run coremark
+  kind: rows
+  name: Summary
+  status: pass
+- data:
+  - build/profile_perf64_axi_ours/simulation/sim_rtl_verilator_testharness/coremark_default/testharness.log
+  - build/profile_perf64_axi_ours/simulation/sim_rtl_verilator_testharness/coremark_default/trace_rvfi_hart_00.dasm
+  - build/profile_perf64_axi_ours/simulation/sim_rtl_verilator_testharness/coremark_default/spike_dasm.log
+  kind: log
+  name: Generated files
+  status: pass
+- data:
+  - '[Clean] create /home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi_ours/simulation/sim_rtl_verilator_testharness/coremark_default'
+  - '[LAUNCH SIMULATION] Set current working directory:'
+  - '[LAUNCH SIMULATION] /home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi_ours/simulation/sim_rtl_verilator_testharness/coremark_default'
+  - '[LAUNCH SIMULATION] Command launched:'
+  - '[LAUNCH SIMULATION] /home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi_ours/elab/sim_rtl_verilator_testharness/Variane_testharness
+    --seed 1 +debug_disable=1 /home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi_ours/compile/coremark/coremark.elf
+    +tb_performance_mode +UVM_VERBOSITY=UVM_NONE +elf_file=/home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi_ours/compile/coremark/coremark.elf
+    +core_name=cv64a6 +signature=signature_output +UVM_TESTNAME=uvmt_cva6_firmware_test_c
+    +report_file=testharness.log.yaml +tohost_addr=0000000080001000'
+  - '[LAUNCH SIMULATION] Stdin: Not used'
+  - '[Disassemble rvfi trace] Set current working directory:'
+  - '[Disassemble rvfi trace] /home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi_ours/simulation/sim_rtl_verilator_testharness/coremark_default'
+  - '[Disassemble rvfi trace] Command launched:'
+  - '[Disassemble rvfi trace] /home/runner/work/test_dose_4/test_dose_4/tools/spike/bin/spike-dasm
+    --isa=rv64imafdc_zicsr_zifencei_zba_zbb_zbs_zbc_zbkb'
+  - '[Disassemble rvfi trace] Stdin: Used'
+  - '[Disassemble rvfi trace] manifest written: /home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi_ours/simulation/sim_rtl_verilator_testharness/coremark_default/cook_manifest.yml'
+  - '[Generated files] > /home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi_ours/simulation/sim_rtl_verilator_testharness/coremark_default/testharness.log'
+  - '[Generated files] > /home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi_ours/simulation/sim_rtl_verilator_testharness/coremark_default/trace_rvfi_hart_00.dasm'
+  - '[Generated files] > /home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi_ours/simulation/sim_rtl_verilator_testharness/coremark_default/spike_dasm.log'
+  kind: log
+  name: Details
+  status: pass
+recipe: verilator-testharness-run
+status: pass

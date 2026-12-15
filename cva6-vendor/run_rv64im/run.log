@@ -1,0 +1,66 @@
+/home/runner/work/test_dose_4/test_dose_4/out/cook-config
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ VERILATOR TESTHARNESS RUN                                                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ─────────────────────────────╮
+│  target           profile_perf64_axi  │
+│  test_name        coremark            │
+│  comp_mode        rtl                 │
+│  trace_mode       notrace             │
+│  interactive_gui  False               │
+│  sim_timeout      3000                │
+│  run_name         coremark_rv64im     │
+╰───────────────────────────────────────╯
+───────────────────────────── Check prerequisites ──────────────────────────────
+[Prerequisites OK]
+──────────────────────────────────── Clean ─────────────────────────────────────
+create 
+/home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi/simulation/si
+m_rtl_verilator_testharness/coremark_rv64im
+────────────────────────────── LAUNCH SIMULATION ───────────────────────────────
+Set current working directory:
+  /home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi/simulatio  
+  n/sim_rtl_verilator_testharness/coremark_rv64im                               
+Command launched:
+  /home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi/elab/sim_  
+  rtl_verilator_testharness/Variane_testharness --seed 1 +debug_disable=1       
+  /home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi/compile/c  
+  oremark/coremark.elf +tb_performance_mode +UVM_VERBOSITY=UVM_NONE             
+  +elf_file=/home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi  
+  /compile/coremark/coremark.elf +core_name=cv64a6 +signature=signature_output  
+  +UVM_TESTNAME=uvmt_cva6_firmware_test_c +report_file=testharness.log.yaml     
+  +tohost_addr=0000000080001000                                                 
+Stdin: Not used
+[Begin]
+/home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi/compile/corem
+ark/coremark.elf *** SUCCESS *** (tohost = 0) after 556650 cycles
+[End]
+───────────────────────────────── Run coremark ─────────────────────────────────
+[coremark: TestHarness completed]
+──────────────────────────── Disassemble rvfi trace ────────────────────────────
+Set current working directory:
+  /home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi/simulatio  
+  n/sim_rtl_verilator_testharness/coremark_rv64im                               
+Command launched:
+  /home/runner/work/test_dose_4/test_dose_4/tools/spike/bin/spike-dasm          
+  --isa=rv64im_zicsr_zifencei                                                   
+Stdin: Used
+[Begin]
+[End]
+manifest written: 
+/home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi/simulation/si
+m_rtl_verilator_testharness/coremark_rv64im/cook_manifest.yml
+─────────────────────────────── Generated files ────────────────────────────────
+> 
+/home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi/simulation/si
+m_rtl_verilator_testharness/coremark_rv64im/testharness.log
+> 
+/home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi/simulation/si
+m_rtl_verilator_testharness/coremark_rv64im/trace_rvfi_hart_00.dasm
+> 
+/home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi/simulation/si
+m_rtl_verilator_testharness/coremark_rv64im/spike_dasm.log
+report written: 
+/home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi/simulation/si
+m_rtl_verilator_testharness/coremark_rv64im/cook_report.yml
+Completed

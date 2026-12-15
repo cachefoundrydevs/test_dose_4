@@ -1,0 +1,216 @@
+/home/runner/work/test_dose_4/test_dose_4/out/cook-config
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ Software compilation                                                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│  target                   profile_perf64_axi                                 │
+│  toolchain                github_actions_gcc                                 │
+│  test_name                coremark                                           │
+│  src_files                ['/home/runner/work/test_dose_4/test_dose_4/veri…  │
+│                           '/home/runner/work/test_dose_4/test_dose_4/verif…  │
+│                           '/home/runner/work/test_dose_4/test_dose_4/verif…  │
+│                           '/home/runner/work/test_dose_4/test_dose_4/verif…  │
+│                           '/home/runner/work/test_dose_4/test_dose_4/verif…  │
+│                           '/home/runner/work/test_dose_4/test_dose_4/verif…  │
+│                           '/home/runner/work/test_dose_4/test_dose_4/verif…  │
+│                           '/home/runner/work/test_dose_4/test_dose_4/verif…  │
+│                           '/home/runner/work/test_dose_4/test_dose_4/verif…  │
+│  inc_dirs                 ['/home/runner/work/test_dose_4/test_dose_4/veri…  │
+│                           '/home/runner/work/test_dose_4/test_dose_4/verif…  │
+│  linker_file              /home/runner/work/test_dose_4/test_dose_4/config…  │
+│  options                  ['std=gnu17', 'O3',                                │
+│                           'fno-tree-loop-distribute-patterns', 'g',          │
+│                           'static', 'mcmodel=medany', 'fvisibility=hidden',  │
+│                           'nostartfiles', 'funroll-all-loops',               │
+│                           'ffunction-sections', 'fdata-sections',            │
+│                           'Wl,-gc-sections', 'falign-functions=16',          │
+│                           'Wno-implicit-function-declaration',               │
+│                           'Wno-implicit-int']                                │
+│  march                    None                                               │
+│  mabi                     None                                               │
+│  preprocessor_directives  ['_LITTLE_ENDIAN_', 'NOPRINT', 'HAS_PRINTF=0',     │
+│                           'ITERATIONS=1', 'PERFORMANCE_RUN',                 │
+│                           'SKIP_TIME_CHECK']                                 │
+│  pk_dir                   None                                               │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Compiler parameters ─────────────────────────────╮
+│  TOOLS_PATH        /home/runner/work/_temp/xpack  │
+│  CLANG             None                           │
+│  GCC               riscv-none-elf-gcc             │
+│  OBJDUMP           riscv-none-elf-objdump         │
+│  NM                riscv-none-elf-nm              │
+│  TARGET_TOOLCHAIN  riscv-none-elf                 │
+╰───────────────────────────────────────────────────╯
+GCC mode
+──────────────────────────────────── Clean ─────────────────────────────────────
+create 
+/home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi/compile/corem
+ark
+────────────────────────────── Compiler selection ──────────────────────────────
+Set current working directory:
+  None                                                                          
+Command launched:
+  /home/runner/work/_temp/xpack/bin/riscv-none-elf-gcc --version                
+Stdin: Not used
+[Begin]
+[End]
+[riscv-none-elf-gcc (xPack GNU RISC-V Embedded GCC x86_64) 14.2.0]
+───────────────────────────── ISA string selection ─────────────────────────────
+╭─ ISA and Linker file ────────────────────────────────────────────────────────╮
+│  march        rv64imafdc_zicsr_zifencei_zba_zbb_zbs_zbc_zbkb                 │
+│  mabi         lp64d                                                          │
+│  linker_file  /home/runner/work/test_dose_4/test_dose_4/config/target/prof…  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[march: rv64imafdc_zicsr_zifencei_zba_zbb_zbs_zbc_zbkb]
+[mabi: lp64d]
+───────────────────────────────── Compilation ──────────────────────────────────
+Set current working directory:
+  None                                                                          
+Command launched:
+  /home/runner/work/_temp/xpack/bin/riscv-none-elf-gcc                          
+  /home/runner/work/test_dose_4/test_dose_4/verif/tests/custom/coremark/corema  
+  rk_main.c                                                                     
+  /home/runner/work/test_dose_4/test_dose_4/verif/tests/custom/coremark/uart.c  
+  /home/runner/work/test_dose_4/test_dose_4/verif/tests/custom/coremark/core_l  
+  ist_join.c                                                                    
+  /home/runner/work/test_dose_4/test_dose_4/verif/tests/custom/coremark/core_m  
+  atrix.c                                                                       
+  /home/runner/work/test_dose_4/test_dose_4/verif/tests/custom/coremark/core_p  
+  ortme.c                                                                       
+  /home/runner/work/test_dose_4/test_dose_4/verif/tests/custom/coremark/core_s  
+  tate.c                                                                        
+  /home/runner/work/test_dose_4/test_dose_4/verif/tests/custom/coremark/core_u  
+  til.c                                                                         
+  /home/runner/work/test_dose_4/test_dose_4/verif/tests/custom/common/syscalls  
+  .c /home/runner/work/test_dose_4/test_dose_4/verif/tests/custom/common/crt.S  
+  -I/home/runner/work/test_dose_4/test_dose_4/verif/tests/custom/env            
+  -I/home/runner/work/test_dose_4/test_dose_4/verif/tests/custom/common         
+  -T/home/runner/work/test_dose_4/test_dose_4/config/target/profile_perf64_axi  
+  /link.ld -std=gnu17 -O3 -fno-tree-loop-distribute-patterns -g -static         
+  -mcmodel=medany -fvisibility=hidden -nostartfiles -funroll-all-loops          
+  -ffunction-sections -fdata-sections -Wl,-gc-sections -falign-functions=16     
+  -Wno-implicit-function-declaration -Wno-implicit-int                          
+  -march=rv64imafdc_zicsr_zifencei_zba_zbb_zbs_zbc_zbkb -mabi=lp64d             
+  -D_LITTLE_ENDIAN_ -DNOPRINT -DHAS_PRINTF=0 -DITERATIONS=1 -DPERFORMANCE_RUN   
+  -DSKIP_TIME_CHECK -o                                                          
+  /home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi/compile/c  
+  oremark/coremark.elf                                                          
+Stdin: Not used
+[Begin]
+/home/runner/work/_temp/xpack/bin/../lib/gcc/riscv-none-elf/14.2.0/../../../../r
+iscv-none-elf/bin/ld: warning: 
+/home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi/compile/corem
+ark/coremark.elf has a LOAD segment with RWX permissions
+[End]
+[Compilation successful]
+─────────────────────────────────── Objdump ────────────────────────────────────
+Set current working directory:
+  None                                                                          
+Command launched:
+  /home/runner/work/_temp/xpack/bin/riscv-none-elf-objdump -D                   
+  /home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi/compile/c  
+  oremark/coremark.elf                                                          
+Stdin: Not used
+[Begin]
+[End]
+[Objdump generated]
+─────────────────────────── Sections size reporting ────────────────────────────
+Set current working directory:
+  None                                                                          
+Command launched:
+  size -A                                                                       
+  /home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi/compile/c  
+  oremark/coremark.elf                                                          
+Stdin: Not used
+[Begin]
+[End]
+[Size report generated]
+────────────────────────────── Symbols extraction ──────────────────────────────
+Set current working directory:
+  None                                                                          
+Command launched:
+  /home/runner/work/_temp/xpack/bin/riscv-none-elf-nm                           
+  /home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi/compile/c  
+  oremark/coremark.elf                                                          
+Stdin: Not used
+[Begin]
+[End]
+[tohost: 0x0000000080001000]
+[GLOBAL_PATTERN_start: 0x00000000800024d2]
+[GLOBAL_PATTERN_end: 0x00000000800024d8]
+╭─ Symbols ──────────────────────────────────╮
+│  GLOBAL_PATTERN_end    0x00000000800024d8  │
+│  GLOBAL_PATTERN_start  0x00000000800024d2  │
+│  tohost                0x0000000080001000  │
+╰────────────────────────────────────────────╯
+manifest written: 
+/home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi/compile/corem
+ark/cook_manifest.yml
+─────────────────────────────── Generated files ────────────────────────────────
+> 
+/home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi/compile/corem
+ark/coremark.elf
+> 
+/home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi/compile/corem
+ark/coremark.dump
+> 
+/home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi/compile/corem
+ark/coremark.size
+╭─ Section sizes (bytes) ────────────────╮
+│  .text.init                   478      │
+│  .tohost                      72       │
+│  .text.iterate                386      │
+│  .text.startup.main           1,734    │
+│  .text.cmp_complex            378      │
+│  .text.core_bench_list        2,238    │
+│  .text.core_list_init         978      │
+│  .text.matrix_test            2,594    │
+│  .text.core_bench_matrix      42       │
+│  .text.core_init_matrix       818      │
+│  .text.portable_init          2        │
+│  .text.portable_fini          2        │
+│  .text.start_time             14       │
+│  .text.stop_time              14       │
+│  .text.get_time               14       │
+│  .text.time_in_secs           34       │
+│  .text.core_init_state        1,122    │
+│  .text.core_state_transition  594      │
+│  .text.core_bench_state       1,226    │
+│  .text.get_seed_32            70       │
+│  .text.crcu16                 530      │
+│  .text.crcu32                 1,042    │
+│  .text.crc16                  530      │
+│  .text.check_data_types       18       │
+│  .text.vprintfmt.constprop.1  2,898    │
+│  .text.setStats               74       │
+│  .text.getStats               14       │
+│  .text.tohost_exit            34       │
+│  .text.handle_trap            14       │
+│  .text.thread_entry           18       │
+│  .text.sprintf                62       │
+│  .text.memcpy                 882      │
+│  .text.memset                 706      │
+│  .text._init                  158      │
+│  .rodata                      768      │
+│  .sdata                       12       │
+│  .sbss                        12       │
+│  .bss.static_memblk           2,000    │
+│  .bss.counter_names           16       │
+│  .bss.counters                16       │
+│  .debug_info                  19,494   │
+│  .debug_abbrev                4,449    │
+│  .debug_loclists              23,650   │
+│  .debug_aranges               1,280    │
+│  .debug_rnglists              3,163    │
+│  .debug_line                  79,957   │
+│  .debug_str                   2,741    │
+│  .debug_line_str              1,108    │
+│  .comment                     51       │
+│  .riscv.attributes            142      │
+│  .debug_frame                 2,424    │
+│  Total                        161,073  │
+╰────────────────────────────────────────╯
+report written: 
+/home/runner/work/test_dose_4/test_dose_4/build/profile_perf64_axi/compile/corem
+ark/cook_report.yml
+Completed

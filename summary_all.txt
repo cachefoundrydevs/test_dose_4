@@ -1,0 +1,16 @@
+cva6 2b5dbdfc09603647e343838f62ab70252d72af1b target profile_perf64_axi_ours (cache ours), gcc riscv-none-elf-gcc (xPack GNU RISC-V Embedded GCC x86_64) 14.2.0
+114:      DcacheByteSize: unsigned'(65536),
+115:      DcacheSetAssoc: unsigned'(4),
+116:      DcacheLineWidth: unsigned'(512),
+== run_default: *** SUCCESS *** (tohost = 0) after 503755 cycles 
+COMMIT-COUNTS final instr=623522 loads=110089 stores=29905
+HPDCACHE-COUNTS final cycles=503741 read_req=110899 read_miss=53 write_req=29905 write_miss=43 on_hold=1 uncached=382 prefetch=0
+HPDCACHE-LOADS final ld_sent=111238 ld_killed=0 ld_cacheable=110856 ld_uncached=382 ld_rsp_ok=111238 ld_rsp_aborted=0 st_sent=29905 st_uncached=0
+cva6 2b5dbdfc09603647e343838f62ab70252d72af1b target profile_perf64_axi (cache vendor), gcc riscv-none-elf-gcc (xPack GNU RISC-V Embedded GCC x86_64) 14.2.0
+114:      DcacheByteSize: unsigned'(32768),
+115:      DcacheSetAssoc: unsigned'(8),
+116:      DcacheLineWidth: unsigned'(128),
+== run_default: *** SUCCESS *** (tohost = 0) after 503832 cycles 
+COMMIT-COUNTS final instr=623522 loads=110089 stores=29905
+HPDCACHE-COUNTS final cycles=503818 read_req=111019 read_miss=194 write_req=29905 write_miss=162 on_hold=0 uncached=382 prefetch=0
+HPDCACHE-LOADS final ld_sent=111239 ld_killed=0 ld_cacheable=110857 ld_uncached=382 ld_rsp_ok=111239 ld_rsp_aborted=0 st_sent=29905 st_uncached=0

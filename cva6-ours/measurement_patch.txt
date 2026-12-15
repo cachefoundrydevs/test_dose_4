@@ -1,0 +1,150 @@
+ core/cache_subsystem/cva6_hpdcache_wrapper.sv | 69 +++++++++++++++++++++++++--
+ core/cache_subsystem/hpdcache                 |  0
+ core/commit_stage.sv                          | 18 +++++++
+ corev_apu/tb/ariane_tb.cpp                    |  1 +
+ verif/core-v-verif                            |  0
+ 5 files changed, 83 insertions(+), 5 deletions(-)
+diff --git a/core/cache_subsystem/cva6_hpdcache_wrapper.sv b/core/cache_subsystem/cva6_hpdcache_wrapper.sv
+index e57c75c..72ca3c3 100644
+--- a/core/cache_subsystem/cva6_hpdcache_wrapper.sv
++++ b/core/cache_subsystem/cva6_hpdcache_wrapper.sv
+@@ -163,6 +163,7 @@ module cva6_hpdcache_wrapper
+   logic                        dcache_rsp_valid[HPDCACHE_NREQUESTERS];
+   hpdcache_rsp_t               dcache_rsp      [HPDCACHE_NREQUESTERS];
+   logic dcache_read_miss, dcache_write_miss;
++  logic m_evt_uncached, m_evt_write_req, m_evt_read_req, m_evt_prefetch, m_evt_on_hold;  // measurement only
+ 
+   logic                                   [NUM_SNOOP_PORTS-1:0] snoop_valid;
+   logic                                   [NUM_SNOOP_PORTS-1:0] snoop_abort;
+@@ -526,12 +527,12 @@ module cva6_hpdcache_wrapper
+       .evt_cache_dat_unc_err_o(dcache_dat_unc_err_o),
+       .evt_cache_dat_cor_err_o(dcache_dat_cor_err_o),
+       .evt_scrub_complete_o   (dcache_scrub_cycle_o),
+-      .evt_uncached_req_o     (  /* unused */),
++      .evt_uncached_req_o(m_evt_uncached),
+       .evt_cmo_req_o          (  /* unused */),
+-      .evt_write_req_o        (  /* unused */),
+-      .evt_read_req_o         (  /* unused */),
+-      .evt_prefetch_req_o     (  /* unused */),
+-      .evt_req_on_hold_o      (  /* unused */),
++      .evt_write_req_o(m_evt_write_req),
++      .evt_read_req_o(m_evt_read_req),
++      .evt_prefetch_req_o(m_evt_prefetch),
++      .evt_req_on_hold_o(m_evt_on_hold),
+       .evt_rtab_rollback_o    (  /* unused */),
+       .evt_stall_refill_o     (  /* unused */),
+       .evt_stall_o            (  /* unused */),
+@@ -558,4 +559,62 @@ module cva6_hpdcache_wrapper
+   assign dcache_miss_o = dcache_read_miss, wbuffer_not_ni_o = wbuffer_empty_o;
+   //  }}}
+ 
++
++  // ---- measurement only (test_dose_4 cva6_coremark.yml): HPDcache event counts, whole program ----
++  longint unsigned m_cycles, m_read_req, m_read_miss, m_write_req, m_write_miss, m_on_hold, m_uncached, m_prefetch;
++  always_ff @(posedge clk_i or negedge rst_ni) begin
++    if (!rst_ni) begin
++      m_cycles <= 0; m_read_req <= 0; m_read_miss <= 0; m_write_req <= 0; m_write_miss <= 0;
++      m_on_hold <= 0; m_uncached <= 0; m_prefetch <= 0;
++    end else begin
++      m_cycles     <= m_cycles + 64'd1;
++      m_read_req   <= m_read_req   + 64'(m_evt_read_req);
++      m_read_miss  <= m_read_miss  + 64'(dcache_read_miss);
++      m_write_req  <= m_write_req  + 64'(m_evt_write_req);
++      m_write_miss <= m_write_miss + 64'(dcache_write_miss);
++      m_on_hold    <= m_on_hold    + 64'(m_evt_on_hold);
++      m_uncached   <= m_uncached   + 64'(m_evt_uncached);
++      m_prefetch   <= m_prefetch   + 64'(m_evt_prefetch);
++      if (m_cycles % 64'd50000 == 64'd0)
++        $display("HPDCACHE-COUNTS periodic cycles=%0d read_req=%0d read_miss=%0d write_req=%0d write_miss=%0d on_hold=%0d uncached=%0d prefetch=%0d",
++                 m_cycles, m_read_req, m_read_miss, m_write_req, m_write_miss, m_on_hold, m_uncached, m_prefetch);
++    end
++  end
++  // ---- measurement only: load port of the core, split by what happened to each request ----
++  //   sent: accepted by the cache (valid & ready);  killed: aborted by the core in the tag cycle (two-phase)
++  //   cacheable / uncached: accepted and not killed, by PMA;  rsp_ok / rsp_aborted: responses to the core
++  logic m_ld_acc_q, m_ld_phys_q; longint unsigned m_ld_sent, m_ld_killed, m_ld_cacheable, m_ld_uncached, m_ld_rsp_ok, m_ld_rsp_aborted;
++  longint unsigned m_st_sent, m_st_uncached;
++  always_ff @(posedge clk_i or negedge rst_ni) begin
++    if (!rst_ni) begin
++      m_ld_acc_q <= 1'b0; m_ld_phys_q <= 1'b0; m_ld_sent <= 0; m_ld_killed <= 0; m_ld_cacheable <= 0; m_ld_uncached <= 0;
++      m_ld_rsp_ok <= 0; m_ld_rsp_aborted <= 0; m_st_sent <= 0; m_st_uncached <= 0;
++    end else begin
++      m_ld_acc_q  <= dcache_req_valid[LOAD_INDEX] & dcache_req_ready[LOAD_INDEX] & ~dcache_req[LOAD_INDEX].phys_indexed;
++      if (dcache_req_valid[LOAD_INDEX] & dcache_req_ready[LOAD_INDEX]) begin
++        m_ld_sent <= m_ld_sent + 64'd1;
++        if (dcache_req[LOAD_INDEX].phys_indexed) begin   // one-phase request: PMA comes with the request
++          if (dcache_req[LOAD_INDEX].pma.uncacheable) m_ld_uncached <= m_ld_uncached + 64'd1;
++          else m_ld_cacheable <= m_ld_cacheable + 64'd1;
++        end
++      end
++      if (m_ld_acc_q) begin                               // two-phase request: tag, PMA and abort one cycle later
++        if (dcache_req_abort[LOAD_INDEX]) m_ld_killed <= m_ld_killed + 64'd1;
++        else if (dcache_req_pma[LOAD_INDEX].uncacheable) m_ld_uncached <= m_ld_uncached + 64'd1;
++        else m_ld_cacheable <= m_ld_cacheable + 64'd1;
++      end
++      if (dcache_rsp_valid[LOAD_INDEX]) begin
++        if (dcache_rsp[LOAD_INDEX].aborted) m_ld_rsp_aborted <= m_ld_rsp_aborted + 64'd1;
++        else m_ld_rsp_ok <= m_ld_rsp_ok + 64'd1;
++      end
++      if (dcache_req_valid[STORE_AMO_INDEX] & dcache_req_ready[STORE_AMO_INDEX]) begin
++        m_st_sent <= m_st_sent + 64'd1;
++        if (dcache_req[STORE_AMO_INDEX].pma.uncacheable) m_st_uncached <= m_st_uncached + 64'd1;
++      end
++    end
++  end
++  final $display("HPDCACHE-LOADS final ld_sent=%0d ld_killed=%0d ld_cacheable=%0d ld_uncached=%0d ld_rsp_ok=%0d ld_rsp_aborted=%0d st_sent=%0d st_uncached=%0d",
++                 m_ld_sent, m_ld_killed, m_ld_cacheable, m_ld_uncached, m_ld_rsp_ok, m_ld_rsp_aborted, m_st_sent, m_st_uncached);
++  final $display("HPDCACHE-COUNTS final cycles=%0d read_req=%0d read_miss=%0d write_req=%0d write_miss=%0d on_hold=%0d uncached=%0d prefetch=%0d",
++                 m_cycles, m_read_req, m_read_miss, m_write_req, m_write_miss, m_on_hold, m_uncached, m_prefetch);
+ endmodule : cva6_hpdcache_wrapper
+diff --git a/core/cache_subsystem/hpdcache b/core/cache_subsystem/hpdcache
+--- a/core/cache_subsystem/hpdcache
++++ b/core/cache_subsystem/hpdcache
+@@ -1 +1 @@
+-Subproject commit 84793b6b6729e889f042b9f96d8a3df907843029
++Subproject commit 84793b6b6729e889f042b9f96d8a3df907843029-dirty
+diff --git a/core/commit_stage.sv b/core/commit_stage.sv
+index 2644cc3..da7363a 100644
+--- a/core/commit_stage.sv
++++ b/core/commit_stage.sv
+@@ -491,4 +491,22 @@ CVA6Cfg.NrCommitPorts
+   end else begin : gen_no_sdtrig_ex_next_instr
+     assign ex_next_instr_q = '0;
+   end
++
++  // ---- measurement only (test_dose_4 cva6_coremark.yml): instructions that really commit (not dropped, no exception) ----
++  longint unsigned m_commit_loads, m_commit_stores, m_commit_instr;
++  always_ff @(posedge clk_i or negedge rst_ni) begin
++    if (!rst_ni) begin m_commit_loads <= 0; m_commit_stores <= 0; m_commit_instr <= 0; end
++    else begin
++      automatic longint unsigned ld = 0, st = 0, ins = 0;
++      for (int p = 0; p < CVA6Cfg.NrCommitPorts; p++) begin
++        if (commit_ack_o[p] && !commit_drop_i[p] && !commit_instr_i[p].ex.valid) begin
++          ins = ins + 1;
++          if (commit_instr_i[p].fu == LOAD)  ld = ld + 1;
++          if (commit_instr_i[p].fu == STORE) st = st + 1;
++        end
++      end
++      m_commit_loads <= m_commit_loads + ld; m_commit_stores <= m_commit_stores + st; m_commit_instr <= m_commit_instr + ins;
++    end
++  end
++  final $display("COMMIT-COUNTS final instr=%0d loads=%0d stores=%0d", m_commit_instr, m_commit_loads, m_commit_stores);
+ endmodule
+diff --git a/corev_apu/tb/ariane_tb.cpp b/corev_apu/tb/ariane_tb.cpp
+index 3653eaa..76405f3 100644
+--- a/corev_apu/tb/ariane_tb.cpp
++++ b/corev_apu/tb/ariane_tb.cpp
+@@ -397,6 +397,7 @@ done_processing:
+     fprintf(stderr, "%s *** SUCCESS *** (tohost = 0) after %ld cycles\n", htif_argv[1], main_time);
+   }
+ 
++  top->final();  // measurement only: run the final blocks (HPDcache counts)
+   if (dtm) delete dtm;
+   if (jtag) delete jtag;
+ 
+diff --git a/verif/core-v-verif b/verif/core-v-verif
+--- a/verif/core-v-verif
++++ b/verif/core-v-verif
+@@ -1 +1 @@
+-Subproject commit b137fd2518df92b5101c9229a59aee9d7bdf1e92
++Subproject commit b137fd2518df92b5101c9229a59aee9d7bdf1e92-dirty
