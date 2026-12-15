@@ -1,0 +1,114 @@
+# ============================================================================
+# xiangshan_probe.yml  -  can the XiangShan core simulator (Verilator "emu") be built on a free GitHub runner?
+# ============================================================================
+# XiangShan (OpenXiangShan/XiangShan, pinned) in its own tool container (ghcr.io/openxiangshan/xs-env, as XiangShan's own
+# GitHub-hosted job in release.yml): Java, mill, Verilator, clang. DefaultConfig needs ~128 GB RAM, so the probe builds
+# MinimalConfig (small core) WITH XiangShan's real L1 D-cache shape of DefaultConfig: WithNKBL1D(64, ways = 4) = 64 KB,
+# 4-way, 64-byte lines, set-PLRU (one config class appended to Configs.scala in CI; nothing else changed).
+# Records: build time and peak memory (/usr/bin/time -v), emu --help, one prebuilt workload from ready-to-run (to check the
+# simulator runs and how it prints its performance counters), the D-cache XSPerf counter names in the source.
+# Results: artifact xiangshan-probe and branch results-xiangshan.
+# ============================================================================
+name: xiangshan probe
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['.github/workflows/xiangshan_probe.yml']
+permissions:
+  contents: write
+concurrency:
+  group: xiangshan-probe
+  cancel-in-progress: false
+env:
+  XS_COMMIT: ab701884f1d5605f18db29888a8f1bcfaba12080   # OpenXiangShan/XiangShan master, read 2026-12-15
+  XS_CONFIG: MinimalL1D64Config
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    container:
+      image: ghcr.io/openxiangshan/xs-env:ubuntu-24.04
+      volumes:
+        - /mnt:/mnt
+      options: --privileged
+    env:
+      COURSIER_CACHE: /github/home/.cache/coursier/v1
+    steps:
+      - name: XiangShan sources (pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: OpenXiangShan/XiangShan
+          ref: ${{ env.XS_COMMIT }}
+          path: xs
+      - name: this repository (for publishing)
+        uses: actions/checkout@v4
+        with:
+          path: td4
+      - name: submodules, swap, machine
+        run: |
+          set -e
+          mkdir -p out
+          git config --global --add safe.directory '*'
+          cd xs && make init-force > ../out/init.log 2>&1 || { tail -40 ../out/init.log; exit 1; }
+          cd ..
+          if [ -f /mnt/swapfile ]; then swapoff /mnt/swapfile || true; rm -f /mnt/swapfile; fi
+          fallocate -l 40G /mnt/xs-swapfile && chmod 600 /mnt/xs-swapfile && mkswap /mnt/xs-swapfile > /dev/null && swapon /mnt/xs-swapfile
+          { nproc; free -g; df -h . /mnt; java -version 2>&1 | head -1; verilator --version; clang --version | head -1; mill --version 2>&1 | head -2; } | tee out/machine.txt
+      - name: config class (L1D 64 KB 4-way on the minimal core) and D-cache counter names
+        run: |
+          set -e
+          C=xs/src/main/scala/top/Configs.scala
+          grep -q "class MinimalConfig" $C
+          printf '\n// test_dose_4 probe: the minimal core with the L1 D-cache shape of DefaultConfig (64 KB, 4-way, 64 B)\nclass MinimalL1D64Config(n: Int = 1) extends Config(\n  WithNKBL1D(64, ways = 4)\n    ++ new MinimalConfig(n)\n)\n' >> $C
+          tail -6 $C
+          grep -rhn "XSPerfAccumulate(\"" xs/src/main/scala/xiangshan/cache/dcache | sed 's/^\s*//' | cut -c1-200 > out/dcache_perf_counters.txt || true
+          wc -l out/dcache_perf_counters.txt
+      - name: build the emu (Verilator), time and peak memory
+        run: |
+          cd xs
+          export NOOP_HOME=$PWD
+          /usr/bin/time -v -o ../out/build_time.txt make emu CONFIG=$XS_CONFIG EMU_THREADS=1 WITH_CHISELDB=0 WITH_CONSTANTIN=0 JVM_XMX=12g -j4 > ../out/build.log 2>&1
+          echo "make emu exit code $?" | tee -a ../out/build_time.txt
+          tail -40 ../out/build.log
+          grep -E "Elapsed|Maximum resident|exit code" ../out/build_time.txt
+          ls -la build/emu 2>/dev/null | tee -a ../out/build_time.txt || true
+          free -g | tee -a ../out/build_time.txt
+      - name: run a prebuilt workload (simulator check, counter print format)
+        continue-on-error: true
+        run: |
+          cd xs
+          export NOOP_HOME=$PWD
+          ./build/emu --help > ../out/emu_help.txt 2>&1 || true
+          ls ready-to-run | tee ../out/ready_to_run.txt
+          W=$(ls ready-to-run/*coremark*.bin 2>/dev/null | head -1); [ -z "$W" ] && W=$(ls ready-to-run/*.bin | head -1)
+          echo "workload: $W" | tee ../out/run_info.txt
+          timeout 3000 ./build/emu -i "$W" --no-diff -I 3000000 > ../out/run.log 2>&1; echo "emu exit code $?" | tee -a ../out/run_info.txt
+          tail -30 ../out/run.log
+          grep -i "dcache" ../out/run.log | head -100 > ../out/run_dcache_lines.txt || true
+          wc -l ../out/run.log ../out/run_dcache_lines.txt
+      - name: summary
+        if: always()
+        run: |
+          {
+            echo "XiangShan $XS_COMMIT config $XS_CONFIG"
+            grep -E "Elapsed|Maximum resident|exit code" out/build_time.txt 2>/dev/null
+            cat out/run_info.txt 2>/dev/null
+            echo "dcache lines in the run log: $(wc -l < out/run_dcache_lines.txt 2>/dev/null)"
+          } | tee out/summary.txt
+          find out -size +20M -delete
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xiangshan-probe
+          path: out
+      - name: publish to branch results-xiangshan
+        if: always()
+        working-directory: td4
+        run: |
+          if ! grep -q "exit code" ../out/summary.txt 2>/dev/null; then echo "no results: results branch not changed"; exit 0; fi
+          git config --global --add safe.directory '*'
+          mkdir -p /tmp/res && cp -r ../out/. /tmp/res/ && echo "$XS_COMMIT" > /tmp/res/xs_commit.txt
+          git config user.name tester; git config user.email tester@users.noreply.github.com
+          git checkout --orphan results-xiangshan; git rm -rq --cached . ; git clean -fdq
+          cp -r /tmp/res/. .; git add -A; git commit -qm "xiangshan probe results"; git push -f origin results-xiangshan
