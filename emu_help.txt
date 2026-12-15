@@ -1,0 +1,54 @@
+emu compiled at Dec 15 2026, 10:00:10
+Usage: ./build/emu [OPTION...]
+
+  -s, --seed=NUM             use this seed
+  -C, --max-cycles=NUM       execute at most NUM cycles
+      --stuck-check=NUM      check instruction progress every N cycles (default: -1 for disabled)
+  -I, --max-instr=NUM        execute at most NUM instructions
+  -W, --warmup-instr=NUM     the number of warmup instructions
+  -D, --stat-cycles=NUM      the interval cycles of dumping statistics
+  -i, --image=FILE           run with this image file
+  -r, --gcpt-restore=FILE    overwrite gcptrestore img with this image file
+  -b, --log-begin=NUM        display log from NUM th cycle
+  -e, --log-end=NUM          stop display log at NUM th cycle
+  -T, --track-instr=ADDR     track refill action concerning ADDR
+  -X, --fork-interval=NUM    LightSSS snapshot interval (in seconds), default: 10
+      --overwrite-nbytes=N   set valid bytes, but less than 0xf00, default: 0xe00
+      --overwrite-auto       overwrite size is automatically set of the new gcpt
+      --force-dump-result    force dump performance counter result in the end
+      --load-snapshot=PATH   load snapshot from PATH
+      --enable-snapshot      enable simulation snapshots
+      --dump-wave            dump waveform when log is enabled
+      --dump-wave-full       dump full waveform when log is enabled
+      --dump-ref-trace       dump REF trace when log is enabled
+      --dump-commit-trace    dump commit trace when log is enabled
+  -F, --flash                the flash bin file for simulation
+      --sim-run-ahead        let a fork of simulator run ahead of commit for perf analysis
+      --wave-path=FILE       dump waveform to a specified PATH
+      --ram-size=SIZE        simulation memory size, for example 8GB / 128MB
+      --cst-file=FILE        load constantin from FILE, stdin, or default init values
+      --enable-fork          enable folking child processes to debug
+      --no-diff              skip REF checking; keep DUT data and trap detection
+      --no-squash            disable squash
+      --squash-size=NUM      set maximum fused instructions, default: 255
+      --no-squash-after-instr=NUM disable squash after NUM committed instructions
+      --cpu-axi-delay=NUM    delay FPGA CPU AXI requests by NUM cycles, default: 0
+      --mma-cpu-threads=N    CPU MMA worker limit across DUT cores, default: 1
+      --diff=PATH            set the path of REF for differential testing
+      --enable-jtag          enable remote bitbang server
+      --remote-jtag-port     specify remote bitbang port
+      --load-difftrace=NAME  load from trace NAME
+      --dump-difftrace=NAME  dump to trace NAME
+      --dump-refdrive-trace=DIR record REF driving commands
+      --load-refdrive-trace=DIR drive REF with ref-drive (no DUT)
+      --iotrace-name=NAME    load from/dump to iotrace NAME
+      --dump-footprints=NAME dump memory access footprints to NAME
+      --as-footprints        load the image as memory access footprints
+      --dump-linearized=NAME dump the linearized footprints to NAME
+      --copy-ram=OFFSET      duplicate the memory at OFFSET
+      --splitview-log=PATH   write splitview uart.log, host.log, and all.log under PATH
+      --random-mem           initialize memory from --seed
+      --core-clock-half-period=N        core half-period in scheduler ticks
+      --accelerator-clock-half-period=N accelerator half-period in scheduler ticks
+  -h, --help                 print program help info
+
