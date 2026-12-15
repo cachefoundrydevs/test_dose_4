@@ -1,13 +1,24 @@
 # ============================================================================
 # cva6_coremark.yml  -  CoreMark on the open-source CVA6 core (Verilator TestHarness), as a reference for D-cache numbers
 # ============================================================================
-# Step 1 (this file): CVA6's own CoreMark recipe on target profile_perf64_axi (RV64, AXI, write-back HPDcache: 32 KB,
-# 8-way, 16-byte lines), built and run with CVA6's own flow (cook.py) and the tool setup of CVA6's own CI
-# (.github/cook/setup: Verilator 5.050, Spike libraries). Goal: a clean "*** SUCCESS *** (tohost = 0)" and the cycle
-# count of the timed window. D-cache counters come in the next step.
-# Two builds: the target's own ISA (rv64imafdc + bitmanip, lp64d) and rv64im (lp64), the ISA of the reference program.
+# CVA6's own CoreMark recipe on target profile_perf64_axi (RV64, AXI, write-back HPDcache), built and run with CVA6's own
+# flow (cook.py) and the tool setup of CVA6's own CI (.github/cook/setup: Verilator 5.050, Spike libraries).
+# Step 1 (run 49484640449): both builds pass. Step 2 (this file): D-cache event counts.
+#
+# Matrix "cache":
+#   vendor  the target as published: HPDcache 32 KB, 8-way, 16-byte lines (DcacheLineWidth 128)
+#   ours    the same target with the HPDcache shaped like the reference cache: 64 KB, 4-way, 64-byte lines (512)
+# Two builds per configuration: the target's own ISA (rv64imafdc + bitmanip, lp64d) and rv64im (lp64).
+#
+# COUNTING (measurement only, behaviour unchanged): the HPDcache event outputs that the CVA6 wrapper leaves unconnected
+# (evt_read_req, evt_write_req, evt_req_on_hold, evt_uncached_req, evt_prefetch_req) and the two it uses (read / write
+# miss) are counted in cva6_hpdcache_wrapper.sv, over the WHOLE program (reset to tohost). Lines "HPDCACHE-COUNTS" are
+# printed every 50000 cycles and at the end (the harness is patched to call final()). HPDcache meaning (hpdcache_ctrl_pe):
+#   read_req   a load served (hit) or sent to an MSHR (primary miss); a request put on hold is counted when replayed
+#   read_miss  a load allocated an MSHR (primary miss);  on_hold  a request parked in the replay table (secondary miss
+#   or another conflict);  write_req / write_miss  stores;  uncached  non-cacheable requests (UART ...)
 # The compiler is the xPack riscv-none-elf-gcc (RV64 multilibs with newlib); the RISC-V gcc of CVA6's CI is 32-bit only.
-# Results: artifact cva6-coremark and branch results-cva6.
+# Results: artifacts cva6-<cache> and branch results-cva6.
 # ============================================================================
 name: cva6 coremark
 on:
@@ -22,7 +33,7 @@ concurrency:
   cancel-in-progress: false
 env:
   CVA6_COMMIT: 2b5dbdfc09603647e343838f62ab70252d72af1b   # openhwgroup/cva6, read 2026-12-15
-  TARGET: profile_perf64_axi
+  BASE_TARGET: profile_perf64_axi
   XPACK_GCC: 14.2.0-3
   NUM_JOBS: '4'
   NO_COLOR: '1'
@@ -31,6 +42,10 @@ jobs:
   coremark:
     runs-on: ubuntu-24.04
     timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        cache: [vendor, ours]
     steps:
       - name: CVA6 sources (pinned, with submodules)
         uses: actions/checkout@v4
@@ -39,10 +54,6 @@ jobs:
           ref: ${{ env.CVA6_COMMIT }}
           submodules: recursive
           persist-credentials: false
-      - name: this repository (for publishing the results)
-        uses: actions/checkout@v4
-        with:
-          path: td4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -66,14 +77,75 @@ jobs:
             "https://github.com/xpack-dev-tools/riscv-none-elf-gcc-xpack/releases/download/v${XPACK_GCC}/xpack-riscv-none-elf-gcc-${XPACK_GCC}-linux-x64.tar.gz"
           tar -xzf "$RUNNER_TEMP/xpack.tgz" --strip-components=1 -C "$RUNNER_TEMP/xpack"
           "$RUNNER_TEMP/xpack/bin/riscv-none-elf-gcc" --version | head -1 | tee out/gcc_version.txt
-          "$RUNNER_TEMP/xpack/bin/riscv-none-elf-gcc" -print-multi-lib > out/gcc_multilib.txt
-          # cook's toolchain entry (prepare_toolchains.py) reads RISCV and CV_SW_PREFIX
           echo "RISCV=$RUNNER_TEMP/xpack" >> "$GITHUB_ENV"
           echo "CV_SW_PREFIX=riscv-none-elf-" >> "$GITHUB_ENV"
       - name: cook configuration
         run: |
           python3 .github/cook/prepare_toolchains.py --output-dir "$GITHUB_WORKSPACE/out/cook-config"
           echo "CONFIG_DIR=$GITHUB_WORKSPACE/out/cook-config" >> "$GITHUB_ENV"
+      - name: target of this matrix entry
+        run: |
+          set -e
+          if [ "${{ matrix.cache }}" = ours ]; then
+            T=${BASE_TARGET}_ours
+            cp -r config/target/$BASE_TARGET config/target/$T
+            F=config/target/$T/rtl_cfg_pkg.sv
+            sed -i -E 's/(DcacheByteSize: unsigned.\()[0-9]+/\165536/; s/(DcacheSetAssoc: unsigned.\()[0-9]+/\14/; s/(DcacheLineWidth: unsigned.\()[0-9]+/\1512/' $F
+          else
+            T=$BASE_TARGET
+          fi
+          echo "TARGET=$T" >> "$GITHUB_ENV"
+          grep -n "DcacheByteSize\|DcacheSetAssoc\|DcacheLineWidth" config/target/$T/rtl_cfg_pkg.sv | tee out/dcache_config.txt
+      - name: counters (measurement only) in the HPDcache wrapper and final() in the harness
+        run: |
+          set -e
+          W=core/cache_subsystem/cva6_hpdcache_wrapper.sv
+          python3 - "$W" <<'PY'
+          import sys, re
+          path = sys.argv[1]
+          src = open(path).read()
+          ports = {"evt_uncached_req_o": "m_evt_uncached", "evt_write_req_o": "m_evt_write_req",
+                   "evt_read_req_o": "m_evt_read_req", "evt_prefetch_req_o": "m_evt_prefetch", "evt_req_on_hold_o": "m_evt_on_hold"}
+          for port, wire in ports.items():
+              src, n = re.subn(r"\.%s\s*\(\s*/\*\s*unused\s*\*/\s*\)" % port, ".%s(%s)" % (port, wire), src)
+              assert n == 1, port
+          decl = "logic dcache_read_miss, dcache_write_miss;"
+          assert src.count(decl) == 1
+          src = src.replace(decl, decl + "\n  logic m_evt_uncached, m_evt_write_req, m_evt_read_req, m_evt_prefetch, m_evt_on_hold;  // measurement only")
+          counters = r'''
+            // ---- measurement only (test_dose_4 cva6_coremark.yml): HPDcache event counts, whole program ----
+            longint unsigned m_cycles, m_read_req, m_read_miss, m_write_req, m_write_miss, m_on_hold, m_uncached, m_prefetch;
+            always_ff @(posedge clk_i or negedge rst_ni) begin
+              if (!rst_ni) begin
+                m_cycles <= 0; m_read_req <= 0; m_read_miss <= 0; m_write_req <= 0; m_write_miss <= 0;
+                m_on_hold <= 0; m_uncached <= 0; m_prefetch <= 0;
+              end else begin
+                m_cycles     <= m_cycles + 64'd1;
+                m_read_req   <= m_read_req   + 64'(m_evt_read_req);
+                m_read_miss  <= m_read_miss  + 64'(dcache_read_miss);
+                m_write_req  <= m_write_req  + 64'(m_evt_write_req);
+                m_write_miss <= m_write_miss + 64'(dcache_write_miss);
+                m_on_hold    <= m_on_hold    + 64'(m_evt_on_hold);
+                m_uncached   <= m_uncached   + 64'(m_evt_uncached);
+                m_prefetch   <= m_prefetch   + 64'(m_evt_prefetch);
+                if (m_cycles % 64'd50000 == 64'd0)
+                  $display("HPDCACHE-COUNTS periodic cycles=%0d read_req=%0d read_miss=%0d write_req=%0d write_miss=%0d on_hold=%0d uncached=%0d prefetch=%0d",
+                           m_cycles, m_read_req, m_read_miss, m_write_req, m_write_miss, m_on_hold, m_uncached, m_prefetch);
+              end
+            end
+            final $display("HPDCACHE-COUNTS final cycles=%0d read_req=%0d read_miss=%0d write_req=%0d write_miss=%0d on_hold=%0d uncached=%0d prefetch=%0d",
+                           m_cycles, m_read_req, m_read_miss, m_write_req, m_write_miss, m_on_hold, m_uncached, m_prefetch);
+          '''
+          end = "endmodule : cva6_hpdcache_wrapper"
+          assert src.count(end) == 1
+          src = src.replace(end, counters + end)
+          open(path, "w").write(src)
+          PY
+          H=corev_apu/tb/ariane_tb.cpp
+          grep -c "if (dtm) delete dtm;" $H
+          sed -i 's|^\(\s*\)if (dtm) delete dtm;|\1top->final();  // measurement only: run the final blocks (HPDcache counts)\n\1if (dtm) delete dtm;|' $H
+          grep -n "top->final" $H
+          git diff --stat > out/measurement_patch.txt; git diff >> out/measurement_patch.txt
       - name: build the Verilator TestHarness of the target
         run: |
           set -o pipefail
@@ -85,9 +157,9 @@ jobs:
           V=out/run_default; mkdir -p $V
           python3 cook.py coremark -t "$TARGET" -c github_actions_gcc 2>&1 | tee $V/compile.log | tail -20
           timeout 3600 python3 cook.py verilator-testharness-run -t "$TARGET" -n coremark --run-name coremark_default --sim-timeout 3000 --trace-mode notrace 2>&1 | tee $V/run.log | tail -40
-          cp -r "build/$TARGET/compile/coremark" $V/compile_dir || true
           cp -r "build/$TARGET/simulation/sim_rtl_verilator_testharness/coremark_default" $V/sim_dir || true
           grep -h "SUCCESS\|FAILED" $V/sim_dir/testharness.log | tee $V/verdict.txt
+          grep -h "HPDCACHE-COUNTS" $V/sim_dir/testharness.log $V/run.log 2>/dev/null | sort -u | tee $V/counts.txt | tail -3
       - name: CoreMark, rv64im (the ISA of the reference program)
         continue-on-error: true
         run: |
@@ -96,35 +168,43 @@ jobs:
           rm -rf "build/$TARGET/compile/coremark"
           python3 cook.py coremark -t "$TARGET" -c github_actions_gcc --march rv64im_zicsr_zifencei --mabi lp64 2>&1 | tee $V/compile.log | tail -20
           timeout 3600 python3 cook.py verilator-testharness-run -t "$TARGET" -n coremark --run-name coremark_rv64im --sim-timeout 3000 --trace-mode notrace 2>&1 | tee $V/run.log | tail -40
-          cp -r "build/$TARGET/compile/coremark" $V/compile_dir || true
           cp -r "build/$TARGET/simulation/sim_rtl_verilator_testharness/coremark_rv64im" $V/sim_dir || true
           grep -h "SUCCESS\|FAILED" $V/sim_dir/testharness.log | tee $V/verdict.txt
+          grep -h "HPDCACHE-COUNTS" $V/sim_dir/testharness.log $V/run.log 2>/dev/null | sort -u | tee $V/counts.txt | tail -3
       - name: summary
         if: always()
         run: |
           {
-            echo "cva6 $CVA6_COMMIT target $TARGET, gcc $(cat out/gcc_version.txt 2>/dev/null)"
+            echo "cva6 $CVA6_COMMIT target $TARGET (cache ${{ matrix.cache }}), gcc $(cat out/gcc_version.txt 2>/dev/null)"
+            cat out/dcache_config.txt 2>/dev/null
             for V in run_default run_rv64im; do
-              echo "== $V: $(cat out/$V/verdict.txt 2>/dev/null | tr '\n' ' ')"
-              find out/$V/sim_dir -name cook_report.yml -exec grep -h -A2 -i "label\|cycle\|score" {} \; 2>/dev/null | head -20
+              echo "== $V: $(cat out/$V/verdict.txt 2>/dev/null | sed 's|.*coremark.elf ||' | tr '\n' ' ')"
+              grep "final" out/$V/counts.txt 2>/dev/null || tail -1 out/$V/counts.txt 2>/dev/null
             done
           } | tee out/summary.txt
-          cp -r build/$TARGET/elab/sim_rtl_verilator_testharness/compilation.* out/ 2>/dev/null || true
-          rm -rf out/run_*/compile_dir/*.o 2>/dev/null || true
+          find out -name "*.traces" -delete; find out -name "trace_rvfi*" -size +5M -delete
       - name: upload
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cva6-coremark
+          name: cva6-${{ matrix.cache }}
           path: out
           retention-days: 14
+  publish:
+    needs: coremark
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts }
+        continue-on-error: true
       - name: publish to branch results-cva6
-        if: always()
-        working-directory: td4
         run: |
-          mkdir -p /tmp/res && cp -r ../out/. /tmp/res/
+          mkdir -p /tmp/res && cp -r artifacts/. /tmp/res/ 2>/dev/null || true
           find /tmp/res -size +20M -delete
+          cat /tmp/res/cva6-*/summary.txt > /tmp/res/summary_all.txt 2>/dev/null || echo "no summary" > /tmp/res/summary_all.txt
           echo "$CVA6_COMMIT" > /tmp/res/cva6_commit.txt; git rev-parse HEAD > /tmp/res/commit.txt
           git config user.name tester; git config user.email tester@users.noreply.github.com
           git checkout --orphan results-cva6; git rm -rq --cached . ; git clean -fdq
-          cp -r /tmp/res/. .; git add -A; git commit -qm "cva6 coremark results"; git push -f origin results-cva6
+          cp -r /tmp/res/. .; git add -A; git commit -qm "cva6 coremark results (vendor and ours cache shapes, HPDcache counts)"; git push -f origin results-cva6
