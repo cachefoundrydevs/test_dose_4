@@ -1,0 +1,47 @@
+# golden.txt - expected numbers for the DEFAULT binary (CVA6's own CoreMark, rv64im, lp64, 1 iteration, -O3, built by
+# cook.py at CVA6 2b5dbdf with xPack gcc 14.2.0-3). Source: test_dose_4 results branches results-cva6-trace df12739,
+# results-cva6 5ff5587, results-xiangshan-cva6 e66525c (all three ran the same loadable image).
+# common/collect.pl compares these with the new run when the image sha256 below matches. Format: <way>.<key>=<value>
+image_sha256=12b31438a4626e89ae580218fb50e1fdb7ecc749bd6e14c7114901158f1c5335
+elf_sha256=068bdf9e5505dd900ebbe49669c9a7a270db8260d184558f73cd6d5269aa72f5
+1_cache_v8_pf_off.committed_instr=723827
+1_cache_v8_pf_off.committed_loads=110361
+1_cache_v8_pf_off.committed_stores=30177
+1_cache_v8_pf_off.lines_fetched=54
+1_cache_v8_pf_off.load_misses=9
+1_cache_v8_pf_off.store_misses=45
+1_cache_v8_pf_off.merged=49
+1_cache_v8_pf_off.hit_pct_own=99.927
+2_cache_v8_pf_on.committed_loads=110361
+2_cache_v8_pf_on.committed_stores=30177
+2_cache_v8_pf_on.lines_fetched=59
+2_cache_v8_pf_on.load_misses=9
+2_cache_v8_pf_on.store_misses=28
+2_cache_v8_pf_on.prefetch_fills=22
+2_cache_v8_pf_on.merged=36
+2_cache_v8_pf_on.hit_pct_own=99.948
+3_cva6.committed_instr=723827
+3_cva6.committed_loads=110361
+3_cva6.committed_stores=30177
+3_cva6.loads_seen=111444
+3_cva6.read_req=111488
+3_cva6.lines_fetched=98
+3_cva6.load_misses=54
+3_cva6.store_misses=44
+3_cva6.merged=1
+3_cva6.cycles=556613
+3_cva6_published.committed_loads=110361
+3_cva6_published.committed_stores=30177
+3_cva6_published.read_req=111607
+3_cva6_published.lines_fetched=358
+3_cva6_published.load_misses=195
+3_cva6_published.store_misses=163
+3_cva6_published.cycles=556650
+4_xiangshan.committed_loads=110361
+4_xiangshan.committed_stores=30177
+4_xiangshan.lines_fetched=54
+4_xiangshan.load_misses=11
+4_xiangshan.store_misses=43
+4_xiangshan.merged=42
+4_xiangshan.stores_seen=13749
+4_xiangshan.loads_seen=116511

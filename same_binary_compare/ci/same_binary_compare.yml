@@ -1,0 +1,405 @@
+# ============================================================================
+# same_binary_compare.yml  -  ONE RISC-V binary, four ways, one D-cache table
+# ============================================================================
+# Ways: 1 = cache under test, prefetcher off; 2 = prefetcher on (both: Spike trace of the binary replayed into the cache,
+# every load checked); 3 = CVA6 2b5dbdf (HPDcache, Verilator 5.050 harness); 4 = XiangShan ab70188 (MinimalL1D64Config).
+# The scripts live in same_binary_compare/ of this repository (common/, <way>/run.sh, <way>/config/); this file only
+# prepares tools and calls them. Ways 1 / 2 use this repository's public cache copy (cache_v7_freeze/) and the replay
+# bench + tools of coremark_trace/, assembled into the src/ layout the run.sh expects.
+#
+# Jobs: binary (build or fetch the ELF, check, hash, Spike trace) -> way12 (matrix pf 0/1, Icarus; Verilator optional),
+# way3 (matrix cache shape), way4 (XiangShan, emu cache shared with xiangshan_cva6_bin) -> collect (comparison.md / .csv)
+# -> publish to branch results-same-binary (only if at least one way wrote counts: "no results -> branch not changed").
+# Every job checks that the image it ran has the sha256 the binary job computed.
+# Default binary (no ELF URL): CVA6's own CoreMark, rv64im, lp64, built exactly as cva6_coremark.yml / cva6_binary_trace.yml.
+# Push trigger: only this file's own path (a push touching other workflows should carry [skip ci]).
+# ============================================================================
+name: same binary compare
+on:
+  workflow_dispatch:
+    inputs:
+      elf_url:
+        description: 'URL of an RV64 ELF (linked at 0x80000000 with tohost). Empty = CVA6 CoreMark rv64im (default binary)'
+        required: false
+        default: ''
+      ways:
+        description: 'ways to run, comma separated (1 = pf off, 2 = pf on, 3 = CVA6, 4 = XiangShan)'
+        required: false
+        default: '1,2,3,4'
+      cva6_shape:
+        description: 'way 3 HPDcache shape: ours (64 KB 4-way 64 B), published (32 KB 8-way 16 B) or both'
+        required: false
+        default: 'ours'
+      verilator_crosscheck:
+        description: 'ways 1 / 2: also build with Verilator (cross-check of the Icarus result)'
+        type: boolean
+        required: false
+        default: false
+      xs_max_cycles:
+        description: 'way 4: XiangShan cycle limit (the run ends there)'
+        required: false
+        default: '1500000'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/same_binary_compare.yml']
+permissions:
+  contents: write
+concurrency:
+  group: same-binary-compare
+  cancel-in-progress: false
+env:
+  SBC: same_binary_compare                                # folder of the scripts in this repository
+  CVA6_COMMIT: 2b5dbdfc09603647e343838f62ab70252d72af1b    # openhwgroup/cva6
+  TARGET: profile_perf64_axi
+  XPACK_GCC: 14.2.0-3
+  SPIKE_COMMIT: 129eaa195093de986dda812ba283f923f6883062   # riscv-software-src/riscv-isa-sim (trace of ways 1 / 2)
+  XS_COMMIT: ab701884f1d5605f18db29888a8f1bcfaba12080      # OpenXiangShan/XiangShan
+  XS_CONFIG: MinimalL1D64Config
+  WAYS: ${{ inputs.ways || '1,2,3,4' }}
+jobs:
+  binary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    outputs:
+      elf_sha256: ${{ steps.hash.outputs.elf_sha256 }}
+      image_sha256: ${{ steps.hash.outputs.image_sha256 }}
+      trace_ok: ${{ steps.trace.outputs.trace_ok }}
+    steps:
+      - name: CVA6 sources (pinned, with submodules) - default binary only
+        if: inputs.elf_url == ''
+        uses: actions/checkout@v4
+        with:
+          repository: openhwgroup/cva6
+          ref: ${{ env.CVA6_COMMIT }}
+          submodules: recursive
+          persist-credentials: false
+      - name: this repository (scripts)
+        uses: actions/checkout@v4
+        with:
+          path: td4
+      - uses: actions/setup-python@v5
+        if: inputs.elf_url == ''
+        with:
+          python-version: '3.12'
+      - name: cook.py dependencies - default binary only
+        if: inputs.elf_url == ''
+        run: |
+          mkdir -p out
+          python3 -m pip install -c .github/cook/constraints.txt -r flows/requirements.txt > out/pip.log 2>&1 || { tail -40 out/pip.log; exit 1; }
+          python3 cook.py git-dependencies > out/git-dependencies.log 2>&1 || { tail -40 out/git-dependencies.log; exit 1; }
+      - name: 'tools (CVA6 CI setup action, needed by the cook configuration) - default binary only'
+        if: inputs.elf_url == ''
+        uses: ./.github/cook/setup
+        with:
+          verilator-version: '5.050'
+      - name: RV64 compiler (xPack riscv-none-elf-gcc; objcopy for the second image hash)
+        run: |
+          set -eo pipefail
+          mkdir -p "$RUNNER_TEMP/xpack"
+          curl --fail --location --retry 3 --max-time 600 -o "$RUNNER_TEMP/xpack.tgz" \
+            "https://github.com/xpack-dev-tools/riscv-none-elf-gcc-xpack/releases/download/v${XPACK_GCC}/xpack-riscv-none-elf-gcc-${XPACK_GCC}-linux-x64.tar.gz"
+          tar -xzf "$RUNNER_TEMP/xpack.tgz" --strip-components=1 -C "$RUNNER_TEMP/xpack"
+          echo "$RUNNER_TEMP/xpack/bin" >> "$GITHUB_PATH"
+      - name: the binary - CVA6 CoreMark rv64im (as cva6_binary_trace.yml) or the given URL
+        env:
+          ELF_URL: ${{ inputs.elf_url }}
+        run: |
+          set -eo pipefail
+          mkdir -p binary
+          if [ -z "$ELF_URL" ]; then
+            export RISCV="$RUNNER_TEMP/xpack" CV_SW_PREFIX=riscv-none-elf-
+            python3 .github/cook/prepare_toolchains.py --output-dir "$GITHUB_WORKSPACE/out/cook-config"
+            export CONFIG_DIR="$GITHUB_WORKSPACE/out/cook-config"
+            python3 cook.py coremark -t "$TARGET" -c github_actions_gcc --march rv64im_zicsr_zifencei --mabi lp64 2>&1 | tee binary/compile.log | tail -20
+            cp "build/$TARGET/compile/coremark/coremark.elf" binary/program.elf
+            echo "CVA6 $CVA6_COMMIT cook.py coremark -t $TARGET --march rv64im_zicsr_zifencei --mabi lp64, gcc $(riscv-none-elf-gcc --version | head -1)" > binary/source.txt
+          else
+            curl --fail --location --retry 3 --max-time 300 -o binary/program.elf "$ELF_URL"
+            echo "downloaded from $ELF_URL" > binary/source.txt
+          fi
+          riscv-none-elf-readelf -lS binary/program.elf > binary/sections.txt
+          riscv-none-elf-objdump -d binary/program.elf > binary/program.dump
+      - name: check and hash
+        id: hash
+        run: |
+          set -eo pipefail
+          ALLOW=""; case ",$WAYS," in *,1,*|*,2,*) ;; *) ALLOW=--allow-rvc ;; esac
+          perl td4/$SBC/common/elf_tool.pl check binary/program.elf $ALLOW | tee binary/elf_check.txt
+          bash td4/$SBC/common/hash_binary.sh binary/program.elf binary/elf_sha256.txt
+          echo "elf_sha256=$(grep '^elf_sha256=' binary/elf_sha256.txt | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+          echo "image_sha256=$(grep '^image_sha256=' binary/elf_sha256.txt | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+      - name: Spike build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq device-tree-compiler libboost-regex-dev libboost-system-dev > /dev/null
+      - name: cache the ISA simulator build (pinned commit)
+        id: spike_cache
+        uses: actions/cache@v4
+        with:
+          path: ~/spike-sbc
+          key: spike-sbc-${{ env.SPIKE_COMMIT }}
+      - name: build the ISA simulator (Spike)
+        if: steps.spike_cache.outputs.cache-hit != 'true'
+        run: SPIKE_COMMIT=$SPIKE_COMMIT bash td4/$SBC/common/install_spike.sh "$HOME/spike-sbc"
+      - name: Spike trace for ways 1 / 2 (tools of coremark_trace/)
+        id: trace
+        run: |
+          set -o pipefail
+          if SPIKE="$HOME/spike-sbc/bin/spike" bash td4/$SBC/common/spike_trace.sh binary/program.elf binary/trace td4/coremark_trace/tools 2>&1 | tee binary/trace_step.log; then
+            echo "trace_ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "trace_ok=false" >> "$GITHUB_OUTPUT"; echo "trace step failed: ways 1 / 2 will be skipped"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binary
+          path: binary
+
+  way12:
+    needs: binary
+    if: needs.binary.outputs.trace_ok == 'true' && (contains(format(',{0},', inputs.ways || '1,2,3,4'), ',1,') || contains(format(',{0},', inputs.ways || '1,2,3,4'), ',2,'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        pf: [0, 1]
+        sim: ${{ fromJSON(inputs.verilator_crosscheck && '["icarus","verilator"]' || '["icarus"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: binary, path: binary }
+      - name: way of this matrix entry
+        id: way
+        run: |
+          W=$([ "${{ matrix.pf }}" = 0 ] && echo 1_cache_v8_pf_off || echo 2_cache_v8_pf_on)
+          N=$([ "${{ matrix.pf }}" = 0 ] && echo 1 || echo 2)
+          case ",$WAYS," in *",$N,"*) echo "run=true" >> "$GITHUB_OUTPUT" ;; *) echo "run=false" >> "$GITHUB_OUTPUT" ;; esac
+          R=$W; [ "${{ matrix.sim }}" = verilator ] && R=${W}_verilator
+          echo "way=$W" >> "$GITHUB_OUTPUT"; echo "res=$R" >> "$GITHUB_OUTPUT"
+      - name: tools (and swap for the Verilator build)
+        if: steps.way.outputs.run == 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq iverilog verilator > /dev/null
+          verilator --version; iverilog -V 2>&1 | head -1
+          if [ "${{ matrix.sim }}" = verilator ]; then sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 > /dev/null && sudo swapon /swapfile2; fi
+      - name: same binary as the binary job?
+        if: steps.way.outputs.run == 'true'
+        run: |
+          H=$(sha256sum < binary/program.elf | cut -c1-64)
+          echo "ELF $H, binary job ${{ needs.binary.outputs.elf_sha256 }}"; [ "$H" = "${{ needs.binary.outputs.elf_sha256 }}" ]
+      - name: replay (${{ steps.way.outputs.way }}, ${{ matrix.sim }})
+        if: steps.way.outputs.run == 'true'
+        continue-on-error: true
+        run: |
+          set -e
+          # public sources in the src/ layout of the way folders (the private src/ is not in this repository)
+          S="$RUNNER_TEMP/src"; mkdir -p "$S/sim" "$S/tb" "$S/tools"
+          cp -r cache_v7_freeze/rtl cache_v7_freeze/dummy_l2 cache_v7_freeze/wrapper "$S/"
+          cp cache_v7_freeze/cache_for_vivado/files_sim.f "$S/files_sim.f"
+          cp coremark_trace/tb/l1d_hit_monitor.v "$S/sim/"
+          cp coremark_trace/tb/tb_coremark_trace.v cache_v7_freeze/cache_for_vivado/tb/common/axi_mem_model.v "$S/tb/"
+          cp coremark_trace/tools/*.pl "$S/tools/"
+          bash $SBC/${{ steps.way.outputs.way }}/run.sh binary/program.elf --out res/${{ steps.way.outputs.res }} \
+               --trace binary/trace --sim ${{ matrix.sim }} --src "$S"
+      - name: check the hash of the run, label
+        if: steps.way.outputs.run == 'true' && always()
+        run: |
+          R=res/${{ steps.way.outputs.res }}
+          [ -f $R/counts.txt ] || { echo "no counts"; exit 0; }
+          [ "${{ matrix.sim }}" = verilator ] && sed -i 's/^label=.*/&, Verilator/' $R/counts.txt
+          grep -q "^image_sha256=${{ needs.binary.outputs.image_sha256 }}$" $R/elf_sha256.txt || { echo "IMAGE HASH DIFFERS" | tee -a $R/verdict.txt; exit 1; }
+          cat $R/verdict.txt
+      - uses: actions/upload-artifact@v4
+        if: steps.way.outputs.run == 'true' && always()
+        with:
+          name: way-${{ steps.way.outputs.res }}
+          path: res
+
+  way3:
+    needs: binary
+    if: contains(format(',{0},', inputs.ways || '1,2,3,4'), ',3,')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shape: ${{ fromJSON(inputs.cva6_shape == 'both' && '["ours","published"]' || (inputs.cva6_shape == 'published' && '["published"]' || '["ours"]')) }}
+    steps:
+      - name: CVA6 sources (pinned, with submodules)
+        uses: actions/checkout@v4
+        with:
+          repository: openhwgroup/cva6
+          ref: ${{ env.CVA6_COMMIT }}
+          submodules: recursive
+          persist-credentials: false
+      - name: this repository (scripts)
+        uses: actions/checkout@v4
+        with:
+          path: td4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: cook.py dependencies and submodule patches (CVA6 CI steps)
+        run: |
+          mkdir -p out
+          python3 -m pip install -c .github/cook/constraints.txt -r flows/requirements.txt > out/pip.log 2>&1 || { tail -40 out/pip.log; exit 1; }
+          python3 cook.py git-dependencies > out/git-dependencies.log 2>&1 || { tail -40 out/git-dependencies.log; exit 1; }
+          touch out/.git_dependencies_done
+      - name: 'tools (CVA6 CI setup action - Verilator 5.050, Spike libraries)'
+        uses: ./.github/cook/setup
+        with:
+          verilator-version: '5.050'
+      - name: RV64 compiler and cook configuration (as cva6_coremark.yml; the harness build itself does not read it)
+        run: |
+          set -eo pipefail
+          mkdir -p "$RUNNER_TEMP/xpack"
+          curl --fail --location --retry 3 --max-time 600 -o "$RUNNER_TEMP/xpack.tgz" \
+            "https://github.com/xpack-dev-tools/riscv-none-elf-gcc-xpack/releases/download/v${XPACK_GCC}/xpack-riscv-none-elf-gcc-${XPACK_GCC}-linux-x64.tar.gz"
+          tar -xzf "$RUNNER_TEMP/xpack.tgz" --strip-components=1 -C "$RUNNER_TEMP/xpack"
+          echo "RISCV=$RUNNER_TEMP/xpack" >> "$GITHUB_ENV"
+          echo "CV_SW_PREFIX=riscv-none-elf-" >> "$GITHUB_ENV"
+          RISCV="$RUNNER_TEMP/xpack" CV_SW_PREFIX=riscv-none-elf- python3 .github/cook/prepare_toolchains.py --output-dir "$GITHUB_WORKSPACE/out/cook-config"
+          echo "CONFIG_DIR=$GITHUB_WORKSPACE/out/cook-config" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with: { name: binary, path: binary }
+      - name: same binary as the binary job?
+        run: |
+          H=$(sha256sum < binary/program.elf | cut -c1-64)
+          echo "ELF $H, binary job ${{ needs.binary.outputs.elf_sha256 }}"; [ "$H" = "${{ needs.binary.outputs.elf_sha256 }}" ]
+      - name: CVA6 run (shape ${{ matrix.shape }}; config/ patch + shape, harness build, the ELF)
+        continue-on-error: true
+        run: |
+          R=3_cva6; [ "${{ matrix.shape }}" = published ] && R=3_cva6_published
+          echo "R=$R" >> "$GITHUB_ENV"
+          bash td4/$SBC/3_cva6/run.sh binary/program.elf --out res/$R --shape ${{ matrix.shape }} --cva6-dir "$GITHUB_WORKSPACE"
+      - name: check the hash of the run
+        if: always()
+        run: |
+          [ -f res/$R/counts.txt ] || { echo "no counts"; exit 0; }
+          grep -q "^image_sha256=${{ needs.binary.outputs.image_sha256 }}$" res/$R/elf_sha256.txt || { echo "IMAGE HASH DIFFERS" | tee -a res/$R/verdict.txt; exit 1; }
+          cat res/$R/verdict.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: way-${{ env.R }}
+          path: res
+
+  way4:
+    needs: binary
+    if: contains(format(',{0},', inputs.ways || '1,2,3,4'), ',4,')
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    container:
+      image: ghcr.io/openxiangshan/xs-env:ubuntu-24.04
+      volumes:
+        - /mnt:/mnt
+      options: --privileged
+    env:
+      COURSIER_CACHE: /github/home/.cache/coursier/v1
+    steps:
+      - name: this repository (scripts)
+        uses: actions/checkout@v4
+        with:
+          path: td4
+      - uses: actions/download-artifact@v4
+        with: { name: binary, path: binary }
+      - name: same binary as the binary job? (and perl in the container, used by the scripts)
+        run: |
+          command -v perl > /dev/null || { apt-get update -qq && apt-get install -y -qq perl > /dev/null; }
+          perl -v | sed -n 2p
+          H=$(sha256sum < binary/program.elf | cut -c1-64)
+          echo "ELF $H, binary job ${{ needs.binary.outputs.elf_sha256 }}"; [ "$H" = "${{ needs.binary.outputs.elf_sha256 }}" ]
+      - name: cached emu (same key as xiangshan_cva6_bin.yml)
+        id: emu_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: emu_cached
+          key: xs-emu-${{ env.XS_COMMIT }}-${{ env.XS_CONFIG }}-t1
+      - name: XiangShan sources (pinned) - only if the emu is not cached
+        if: steps.emu_cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: OpenXiangShan/XiangShan
+          ref: ${{ env.XS_COMMIT }}
+          path: xs
+      - name: build the emu if not cached (as xiangshan_probe; config class from 4_xiangshan/config/)
+        if: steps.emu_cache.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          mkdir -p out
+          git config --global --add safe.directory '*'
+          cd xs && make init-force > ../out/init.log 2>&1 || { tail -40 ../out/init.log; exit 1; }
+          cd ..
+          if [ -f /mnt/swapfile ]; then swapoff /mnt/swapfile || true; rm -f /mnt/swapfile; fi
+          fallocate -l 40G /mnt/xs-swapfile && chmod 600 /mnt/xs-swapfile && mkswap /mnt/xs-swapfile > /dev/null && swapon /mnt/xs-swapfile
+          cat td4/$SBC/4_xiangshan/config/MinimalL1D64Config.scala >> xs/src/main/scala/top/Configs.scala
+          tail -6 xs/src/main/scala/top/Configs.scala
+          cd xs && export NOOP_HOME=$PWD
+          make emu CONFIG=$XS_CONFIG EMU_THREADS=1 WITH_CHISELDB=0 WITH_CONSTANTIN=0 JVM_XMX=12g -j4 > ../out/build.log 2>&1 || { tail -30 ../out/build.log; exit 1; }
+          mkdir -p ../emu_cached && cp -L build/emu ../emu_cached/emu
+      - name: save the emu in the cache
+        if: steps.emu_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: emu_cached
+          key: xs-emu-${{ env.XS_COMMIT }}-${{ env.XS_CONFIG }}-t1
+      - name: XiangShan run (cycle limit ${{ inputs.xs_max_cycles || '1500000' }}), committed counts checked against Spike
+        continue-on-error: true
+        run: |
+          REF=""; [ -f binary/trace/trace_summary.txt ] && REF="--ref binary/trace/trace_summary.txt"
+          bash td4/$SBC/4_xiangshan/run.sh binary/program.elf --out res/4_xiangshan --emu emu_cached/emu \
+               --max-cycles ${{ inputs.xs_max_cycles || '1500000' }} $REF
+      - name: check the hash of the run
+        if: always()
+        run: |
+          [ -f res/4_xiangshan/counts.txt ] || { echo "no counts"; exit 0; }
+          grep -q "^image_sha256=${{ needs.binary.outputs.image_sha256 }}$" res/4_xiangshan/elf_sha256.txt || { echo "IMAGE HASH DIFFERS" | tee -a res/4_xiangshan/verdict.txt; exit 1; }
+          cat res/4_xiangshan/verdict.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: way-4_xiangshan
+          path: res
+
+  collect:
+    needs: [binary, way12, way3, way4]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'way-*', path: artifacts }
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with: { name: binary, path: binary }
+        continue-on-error: true
+      - name: comparison table
+        run: |
+          mkdir -p /tmp/res
+          for d in artifacts/way-*/*/; do [ -d "$d" ] && cp -r "$d" /tmp/res/; done
+          find /tmp/res -size +20M -delete
+          if ls /tmp/res/*/counts.txt > /dev/null 2>&1; then
+            perl $SBC/common/collect.pl /tmp/res > /dev/null || echo "collector: different images or problems, see comparison.md"
+            cat /tmp/res/comparison.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "no way produced counts" | tee /tmp/res/no_results.txt
+          fi
+          mkdir -p /tmp/res/binary
+          cp binary/*.txt /tmp/res/binary/ 2>/dev/null || true
+          cp binary/program.elf /tmp/res/binary/ 2>/dev/null || true
+          mkdir -p /tmp/res/binary/trace; cp binary/trace/*.txt /tmp/res/binary/trace/ 2>/dev/null || true
+          rm -f /tmp/res/binary/trace/trace.txt
+          cat /tmp/res/*/verdict.txt 2>/dev/null | tee /tmp/res/summary_all.txt || true
+          { echo "commit=$(git rev-parse HEAD)"; echo "cva6=$CVA6_COMMIT"; echo "xiangshan=$XS_COMMIT"; echo "spike=$SPIKE_COMMIT"; echo "ways=$WAYS";
+            echo "elf_sha256=${{ needs.binary.outputs.elf_sha256 }}"; echo "image_sha256=${{ needs.binary.outputs.image_sha256 }}"; } > /tmp/res/run_info.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: comparison
+          path: /tmp/res
+      - name: publish to branch results-same-binary
+        run: |
+          if ! ls /tmp/res/*/counts.txt > /dev/null 2>&1; then echo "no results: results branch not changed"; exit 0; fi
+          git config user.name tester; git config user.email tester@users.noreply.github.com
+          git checkout --orphan results-same-binary; git rm -rq --cached . ; git clean -fdq
+          cp -r /tmp/res/. .; git add -A; git commit -qm "same binary compare results"; git push -f origin results-same-binary
