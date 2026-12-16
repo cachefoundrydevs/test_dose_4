@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# ncf_lists.sh - compile lists of the cache without non-cacheable support (NEW) and of the reference cache (REF), as file
+# paths relative to the repository root. Source it, then call a function; each prints one path per line.
+#   new_rtl / ref_rtl                 l1d_top and its children (include dir: new_inc / ref_inc)
+#   new_single_port / ref_single_port + the single-port wrapper l1d_top_single_port
+#   new_single_l2 / ref_single_l2     + the L2 port arbiter and l1d_top_single_l2
+#   l2_side                           test-side L2: dummy L2 banks, AXI id retag and merge (the same files for both builds)
+# REF = the published comment-free cache (cache_v7_freeze/{rtl,wrapper}) with ONE file replaced from ref_overlay/
+# (l1d_mshr_entry.v: the version with the failed-prefetch drop fix), so REF is exactly the source the new cache was made
+# from. Nothing in cache_v7_freeze is overwritten: the overlay is swapped into the list.
+NCF_DIR=cache_v8_nc_free
+REF_DIR=cache_v7_freeze
+new_inc() { echo "$NCF_DIR/rtl/include"; }
+ref_inc() { echo "$REF_DIR/rtl/include"; }
+list_from_f() {   # $1 = .f file, $2 = prefix for its relative paths
+    grep -v -e '^//' -e '^-i' -e '^[[:space:]]*$' "$1" | sed "s#^#$2/#"
+}
+new_rtl()         { list_from_f "$NCF_DIR/rtl/files.f" "$NCF_DIR"; }
+new_single_port() { new_rtl; echo "$NCF_DIR/wrapper/l1d_top_single_port.v"; }
+new_single_l2()   { new_rtl; echo "$NCF_DIR/L2_port_arbiter/l2_port_arbiter.v"; echo "$NCF_DIR/L2_port_arbiter/l1d_top_single_l2.v"; }
+ref_rtl() {
+    grep -E '^\.\./rtl/' "$REF_DIR/cache_for_vivado/files_sim.f" | sed "s#^\.\./#$REF_DIR/#" |
+        sed "s#^$REF_DIR/rtl/bank/miss/l1d_mshr_entry\.v\$#$NCF_DIR/ref_overlay/l1d_mshr_entry.v#"
+}
+ref_single_port() { ref_rtl; echo "$REF_DIR/wrapper/l1d_top_single_port.v"; }
+ref_single_l2()   { ref_rtl; echo "$NCF_DIR/ref_overlay/L2_port_arbiter/l2_port_arbiter.v"; echo "$NCF_DIR/ref_overlay/L2_port_arbiter/l1d_top_single_l2.v"; }
+l2_side() {
+    grep -E '^\.\./dummy_l2/' "$REF_DIR/cache_for_vivado/files_sim.f" | sed "s#^\.\./#$REF_DIR/#"
+    echo "$REF_DIR/wrapper/l2_axi_id_retag.v"
+    echo "$REF_DIR/wrapper/l2_bank_axi_merge.v"
+}
+# test-side files of the equivalence bench (besides l2_side): memory model, snoop generator, L2 hub and adapter
+equiv_tb_common() {
+    echo "$REF_DIR/cache_for_vivado/tb/common/axi_mem_model.v"
+    echo "$REF_DIR/cache_for_vivado/tb/common/snoop_gen.v"
+    echo "$REF_DIR/cache_for_vivado/tb/common/tb_l2_doc_adapter.v"
+    echo "$REF_DIR/cache_for_vivado/tb/common/tb_l2_doc_hub.v"
+    echo "$NCF_DIR/tb/nc_free_ports_harness.v"
+    echo "$NCF_DIR/tb/tb_nc_free_equiv.v"
+}
+equiv_tb_inc() { echo "$REF_DIR/cache_for_vivado/tb/common"; echo "$NCF_DIR/tb"; }
+# test-side files of the CoreMark replay (besides l2_side)
+coremark_tb() {
+    echo "$REF_DIR/cache_for_vivado/tb/common/axi_mem_model.v"
+    echo "$NCF_DIR/tb/nc_free_mmio_model.v"
+    echo "$NCF_DIR/tb/nc_free_soc.v"
+    echo "$NCF_DIR/tb/l1d_hit_monitor_nc_free.v"
+    echo "$NCF_DIR/tb/tb_coremark_trace_nc_free.v"
+}

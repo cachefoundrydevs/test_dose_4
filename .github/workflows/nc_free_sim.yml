@@ -1,0 +1,207 @@
+name: nc_free_sim
+# The L1 data cache WITHOUT non-cacheable support (cache_v8_nc_free) against the reference it was made from
+# (cache_v7_freeze/{rtl,wrapper} with cache_v8_nc_free/ref_overlay/l1d_mshr_entry.v swapped into the compile list):
+#   lint      Verilator --lint-only of l1d_top, l1d_top_single_port, l1d_top_single_l2, new and reference, same flags
+#   equiv     the same seeded random cacheable traffic into both caches (two builds), every l1d_top output pin dumped per
+#             cycle and compared; identical = PASS (Icarus)
+#   trace     CoreMark built and run on Spike, load / store trace (as coremark_trace.yml)
+#   coremark  the trace replayed into nc_free_soc (NC accesses -> MMIO model) around the reference and the new cache,
+#             prefetcher off / on; every load checked against Spike; the two hit / miss reports must be identical
+#   publish   logs and summaries to the branch results-nc-free (only that branch; unchanged when no results)
+on:
+  push:
+    paths:
+      - 'cache_v8_nc_free/**'
+      - '.github/workflows/nc_free_sim.yml'
+  workflow_dispatch:
+    inputs:
+      equiv_cycles:
+        description: 'cycles of random traffic per equivalence run'
+        default: '200000'
+      coremark_tool:
+        description: 'simulator of the CoreMark replay: icarus or verilator'
+        default: 'icarus'
+      iterations:
+        description: 'CoreMark iterations'
+        default: '1'
+permissions:
+  contents: write
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq verilator > /dev/null
+          verilator --version
+      - name: lint new and reference (warnings shown, an error in the new cache fails)
+        shell: bash
+        run: |
+          bash cache_v8_nc_free/scripts/run_lint.sh out/lint
+          for f in out/lint/new_*.log; do echo "==== $f"; head -60 "$f"; done
+          grep -q '^PASS' out/lint/result.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lint
+          path: out/lint
+
+  equiv:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: s1_pf0,            defs: '-DSEED=1 -DPF=0' }
+          - { name: s1_pf1,            defs: '-DSEED=1 -DPF=1' }
+          - { name: s2_pf0_vpu,        defs: '-DSEED=2 -DPF=0 -DEQ_VPU' }
+          - { name: s2_pf1_vpu,        defs: '-DSEED=2 -DPF=1 -DEQ_VPU' }
+          - { name: s3_pf0_ecc,        defs: '-DSEED=3 -DPF=0 -DECC_PM=1' }
+          - { name: s3_pf1_ecc,        defs: '-DSEED=3 -DPF=1 -DECC_PM=1' }
+          - { name: s4_pf0_vpu_ecc,    defs: '-DSEED=4 -DPF=0 -DEQ_VPU -DECC_PM=1' }
+          - { name: s4_pf1_vpu_ecc,    defs: '-DSEED=4 -DPF=1 -DEQ_VPU -DECC_PM=1' }
+          - { name: tiny_s5_pf0_vpu,   defs: '-DTINY -DSEED=5 -DPF=0 -DEQ_VPU -DMAINT_GAP=8000' }
+          - { name: tiny_s6_pf1_snp15, defs: '-DTINY -DSEED=6 -DPF=1 -DSNP=15 -DMAINT_GAP=8000' }
+          - { name: s7_pf1_front_train, defs: '-DSEED=7 -DPF=1 -DL1D_PF_TRAIN_FRONT=1' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq iverilog > /dev/null
+          iverilog -V 2>&1 | head -1
+      - name: reference and new, same traffic, compare the pin dumps (${{ matrix.name }})
+        shell: bash
+        run: |
+          EQUIV_TIME_LIMIT=19500 bash cache_v8_nc_free/scripts/run_equiv.sh ${{ matrix.name }} out/equiv-${{ matrix.name }} \
+              ${{ matrix.defs }} -DRUN_CYCLES=${{ github.event.inputs.equiv_cycles || '200000' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: equiv-${{ matrix.name }}
+          path: out/equiv-${{ matrix.name }}
+
+  trace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq device-tree-compiler libboost-regex-dev libboost-system-dev gcc-riscv64-unknown-elf binutils-riscv64-unknown-elf > /dev/null
+          riscv64-unknown-elf-gcc --version | head -1
+      - name: cache the ISA simulator build
+        id: spike_cache
+        uses: actions/cache@v4
+        with:
+          path: ~/spike
+          key: spike-master-v3
+      - name: build the ISA simulator (Spike)
+        if: steps.spike_cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          mkdir -p $GITHUB_WORKSPACE/coremark_trace/out
+          LOG=$GITHUB_WORKSPACE/coremark_trace/out/spike_build.log
+          git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/riscv-software-src/riscv-isa-sim.git /tmp/spike-src > $LOG 2>&1
+          mkdir /tmp/spike-src/build && cd /tmp/spike-src/build
+          ( ../configure --prefix=$HOME/spike && make -j4 && make install ) >> $LOG 2>&1 || { tail -60 $LOG; exit 1; }
+          tail -3 $LOG
+      - name: build CoreMark, run it on Spike, make the trace
+        shell: bash
+        working-directory: coremark_trace
+        env:
+          COREMARK_SHA: 96a71e474305e2ba177bcc5427a46f5429582bc8
+        run: |
+          mkdir -p out
+          # CoreMark sources at the commit of the last good coremark_trace run (build.sh skips its own clone when this exists)
+          git clone --quiet https://github.com/eembc/coremark.git port/build/coremark && git -C port/build/coremark checkout --quiet ${COREMARK_SHA} \
+              || { echo "pinned CoreMark clone failed, build.sh clones the latest"; rm -rf port/build/coremark; }
+          ok=0
+          for attempt in 1 2 3; do
+            if ITERATIONS=${{ github.event.inputs.iterations || '1' }} bash port/build.sh > out/build.log 2>&1; then ok=1; break; fi
+            echo "build attempt $attempt failed:"; tail -20 out/build.log; sleep 20
+          done
+          cat out/build.log
+          [ $ok = 1 ] || exit 1
+          timeout 900 $HOME/spike/bin/spike --isa=rv64im_zicsr -m0x10000:0x8000,0x20000:0x20000,0x10001000:0x1000 \
+              --pc=0x10000 --log-commits --log=spike.log port/build/coremark.elf > out/spike_console.txt 2>&1 || echo "spike exit code $?" | tee -a out/spike_console.txt
+          wc -l spike.log | tee -a out/spike_console.txt
+          perl tools/spike2trace.pl spike.log trace.txt | tee out/trace_summary.txt
+          head -40 trace.txt > out/trace_head.txt
+          test -s trace.txt && test -s port/build/rom_image.hex
+          mkdir -p ../ncf_trace && cp trace.txt port/build/rom_image.hex ../ncf_trace/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ncf-trace
+          path: |
+            ncf_trace
+            coremark_trace/out
+
+  coremark:
+    needs: trace
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        which: [ref, new]
+        pf: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: ncf-trace, path: trace_in }
+      - name: tools (and swap for a Verilator build)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq verilator iverilog > /dev/null
+          verilator --version; iverilog -V 2>&1 | head -1
+          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 > /dev/null && sudo swapon /swapfile2
+      - name: replay (${{ matrix.which }}, prefetcher ${{ matrix.pf }})
+        shell: bash
+        run: |
+          COREMARK_TIME_LIMIT=19500 bash cache_v8_nc_free/scripts/run_coremark.sh ${{ matrix.which }} ${{ matrix.pf }} \
+              ${{ github.event.inputs.coremark_tool || 'icarus' }} out/coremark-${{ matrix.which }}-pf${{ matrix.pf }} trace_in/ncf_trace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coremark-${{ matrix.which }}-pf${{ matrix.pf }}
+          path: out/coremark-${{ matrix.which }}-pf${{ matrix.pf }}
+
+  publish:
+    needs: [lint, equiv, trace, coremark]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts }
+        continue-on-error: true
+      - name: summary and the results branch results-nc-free
+        shell: bash
+        run: |
+          mkdir -p /tmp/res; git rev-parse HEAD > /tmp/res/commit.txt
+          for d in artifacts/lint artifacts/equiv-* artifacts/coremark-*; do [ -d "$d" ] && cp -r "$d" /tmp/res/; done
+          mkdir -p /tmp/res/trace; cp -r artifacts/ncf-trace/coremark_trace/out/* /tmp/res/trace/ 2>/dev/null || true
+          {
+            cat /tmp/res/lint/result.txt 2>/dev/null
+            for f in /tmp/res/equiv-*/result.txt; do [ -f "$f" ] && cat "$f"; done
+            for f in /tmp/res/coremark-*/result.txt; do [ -f "$f" ] && cat "$f"; done
+            for pf in 0 1; do
+              r=/tmp/res/coremark-ref-pf$pf/summary.txt; n=/tmp/res/coremark-new-pf$pf/summary.txt
+              if [ -s "$r" ] && [ -s "$n" ] && grep -q '^PASS' /tmp/res/coremark-ref-pf$pf/result.txt && grep -q '^PASS' /tmp/res/coremark-new-pf$pf/result.txt; then
+                if diff "$r" "$n" > /tmp/res/coremark_compare_pf$pf.diff; then echo "PASS coremark compare pf=$pf: reference and new hit / miss reports and summaries identical"
+                else echo "FAIL coremark compare pf=$pf: reports differ (coremark_compare_pf$pf.diff)"; fi
+              elif [ -f /tmp/res/coremark-ref-pf$pf/result.txt ] || [ -f /tmp/res/coremark-new-pf$pf/result.txt ]; then
+                echo "FAIL coremark compare pf=$pf: a run did not pass, nothing to compare"
+              fi
+            done
+          } > /tmp/res/summary_all.txt
+          cat /tmp/res/summary_all.txt
+          echo "$(grep -c '^PASS' /tmp/res/summary_all.txt) PASS, $(grep -c '^FAIL' /tmp/res/summary_all.txt) FAIL, $(grep -c '^INCOMPLETE' /tmp/res/summary_all.txt) INCOMPLETE (time limit)" | tee -a /tmp/res/summary_all.txt
+          git config user.name tester; git config user.email tester@users.noreply.github.com
+          if ! grep -qE "^(PASS|FAIL|INCOMPLETE)" /tmp/res/summary_all.txt 2>/dev/null; then echo "no results: results branch not changed"; exit 0; fi
+          git checkout --orphan results-nc-free; git rm -rq --cached . ; git clean -fdq
+          cp -r /tmp/res/* .; git add -A; git commit -qm "nc_free_sim results"; git push -f origin results-nc-free
