@@ -13,6 +13,7 @@
 # Every job checks that the image it ran has the sha256 the binary job computed.
 # Default binary (no ELF URL): CVA6's own CoreMark, rv64im, lp64, built exactly as cva6_coremark.yml / cva6_binary_trace.yml.
 # Push trigger: only this file's own path (a push touching other workflows should carry [skip ci]).
+# 2026-12-16 run 2: common/spike_trace.sh now makes its tools path absolute (run 1 skipped ways 1 / 2: trace step failed).
 # ============================================================================
 name: same binary compare
 on:

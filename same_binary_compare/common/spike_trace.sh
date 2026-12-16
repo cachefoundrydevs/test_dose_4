@@ -33,6 +33,7 @@ MARK_HEX="${MARK_HEX:-800fffc0}"
 SPIKE_TIMEOUT="${SPIKE_TIMEOUT:-900}"
 [ -f "$ELF" ] || { echo "ERROR: ELF not found: $ELF" >&2; exit 1; }
 for F in spike2trace.pl bin2linehex.pl; do [ -f "$TOOLS/$F" ] || { echo "ERROR: $TOOLS/$F missing" >&2; exit 1; }; done
+TOOLS="$(cd "$TOOLS" && pwd)"                              # absolute: the script works inside $OUT below (a relative tools path broke the 2026-12-16 CI run)
 command -v "$SPIKE" >/dev/null || { echo "ERROR: Spike not found ('$SPIKE'). Build it: bash $HERE/install_spike.sh, then SPIKE=<prefix>/bin/spike" >&2; exit 1; }
 mkdir -p "$OUT"
 ELF_ABS="$(cd "$(dirname "$ELF")" && pwd)/$(basename "$ELF")"
