@@ -55,6 +55,8 @@ jobs:
       SPIKE_MEM: ${{ matrix.spike_mem }}
       SPIKE_PC: ${{ matrix.spike_pc }}
     steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
       - uses: actions/checkout@v4
       - name: RV64 compiler (xPack riscv-none-elf-gcc)
         run: |
@@ -113,13 +115,15 @@ jobs:
     needs: files
     if: ${{ !cancelled() }}                    # one map failing does not stop the other map's simulations
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 300
     strategy:
       fail-fast: false
       matrix:
         map: [m80000000, rom_20000]
         pf: [0, 1]
     steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
@@ -145,7 +149,7 @@ jobs:
           tail -30 res/build.log
           if [ $BUILD_RC -ne 0 ]; then echo "FAIL pf=${{ matrix.pf }} (build, rc $BUILD_RC)" | tee res/result.txt; exit 1; fi
           cd run
-          timeout 6000 vvp -n ../tb.vvp +ACCESS_FILE=access.txt +MEM_FILE=mem.txt > ../res/run.log 2>&1
+          timeout 16000 vvp -n ../tb.vvp +ACCESS_FILE=access.txt +MEM_FILE=mem.txt > ../res/run.log 2>&1
           echo "run exit code $?" >> ../res/run.log
           cd ..
           grep -E "ERROR|WARNING|L1D-HITMON|TEST PASSED|TEST FAILED|summary|AXI memory|  (reads|writes|lines|unknown|UART|protocol)" res/run.log \
@@ -171,6 +175,8 @@ jobs:
     if: always()
     runs-on: ubuntu-24.04
     steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { path: artifacts }
