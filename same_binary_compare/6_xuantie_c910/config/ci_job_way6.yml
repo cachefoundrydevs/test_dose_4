@@ -1,0 +1,62 @@
+# ============================================================================
+# ci_job_way6.yml - GitHub Actions JOB SNIPPET for way 6 (XuanTie C910), NOT yet wired into ci/same_binary_compare.yml
+# ============================================================================
+# Purpose: run 6_xuantie_c910/run.sh on the binary of the "binary" job, in the style of the way3 / way4 jobs.
+# How to wire it in (later, after review):
+#   1. paste the "way6:" block below under "jobs:" of ci/same_binary_compare.yml (indent 2 spaces, as way3)
+#   2. add to the workflow env:   C910_COMMIT: b91c90914c19f114d35c8f6b73408eb241ed847c   # XUANTIE-RV/openc910
+#   3. add 6 to the "ways" input description / default if wanted, and "way6" to the "needs:" of the collect job
+# Inputs:  artifact "binary" (program.elf), env SBC (= same_binary_compare), needs.binary.outputs.{elf,image}_sha256
+# Outputs: artifact way-6_xuantie_c910 (res/6_xuantie_c910/: verdict.txt counts.txt elf_sha256.txt log.txt ...)
+# Example: Actions -> "same binary compare" -> Run workflow, ways = 6
+# Tools: Ubuntu 24.04 apt Verilator 5.020 (run.sh needs >= 5.0), 16 GB swap for the C++ compile of the C910 model.
+# Not tested on GitHub yet (written offline, 2026-12-17).
+# ============================================================================
+  way6:
+    needs: binary
+    if: contains(format(',{0},', inputs.ways || '1,2,3,4'), ',6,')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      C910_COMMIT: b91c90914c19f114d35c8f6b73408eb241ed847c
+    steps:
+      - name: openc910 sources (pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: XUANTIE-RV/openc910
+          ref: ${{ env.C910_COMMIT }}
+          path: openc910
+          persist-credentials: false
+      - name: this repository (scripts)
+        uses: actions/checkout@v4
+        with:
+          path: td4
+      - name: tools (Verilator from apt) and swap for the C++ compile
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq verilator make g++ perl > /dev/null
+          verilator --version
+          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 > /dev/null && sudo swapon /swapfile2
+          free -g
+      - uses: actions/download-artifact@v4
+        with: { name: binary, path: binary }
+      - name: same binary as the binary job?
+        run: |
+          H=$(sha256sum < binary/program.elf | cut -c1-64)
+          echo "ELF $H, binary job ${{ needs.binary.outputs.elf_sha256 }}"; [ "$H" = "${{ needs.binary.outputs.elf_sha256 }}" ]
+      - name: C910 run (overlay, Verilator build, the ELF)
+        continue-on-error: true
+        run: |
+          bash td4/$SBC/6_xuantie_c910/run.sh binary/program.elf --out res/6_xuantie_c910 --c910-dir "$GITHUB_WORKSPACE/openc910" \
+               --work "$RUNNER_TEMP/c910_work"
+      - name: check the hash of the run
+        if: always()
+        run: |
+          R=res/6_xuantie_c910
+          [ -f $R/counts.txt ] || { echo "no counts"; exit 0; }
+          grep -q "^image_sha256=${{ needs.binary.outputs.image_sha256 }}$" $R/elf_sha256.txt || { echo "IMAGE HASH DIFFERS" | tee -a $R/verdict.txt; exit 1; }
+          cat $R/verdict.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: way-6_xuantie_c910
+          path: res
