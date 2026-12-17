@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="760" viewBox="0 0 1240 760" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
+    <marker id="arrowNc" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#d35400"/></marker>
+    <marker id="arrowAns" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#2e7d32"/></marker>
+    <style>
+      .title { font-size: 22px; font-weight: 700; fill: #1a1a1a; }
+      .sub   { font-size: 13px; fill: #444; }
+      .h     { font-size: 14px; font-weight: 700; fill: #1a1a1a; }
+      .t     { font-size: 12px; fill: #222; }
+      .s     { font-size: 11px; fill: #444; }
+      .rtl   { fill: #e3f0fb; stroke: #1f6fb2; stroke-width: 1.6; }
+      .new   { fill: #fdebd9; stroke: #d35400; stroke-width: 1.8; }
+      .tb    { fill: #eeeeee; stroke: #777; stroke-width: 1.4; }
+      .off   { fill: #fafafa; stroke: #aaa; stroke-width: 1.2; stroke-dasharray: 4 3; }
+      .wrap  { fill: none; stroke: #555; stroke-width: 1.6; stroke-dasharray: 8 5; }
+      .line  { stroke: #333; stroke-width: 1.6; fill: none; }
+      .nc    { stroke: #d35400; stroke-width: 2.2; fill: none; }
+      .ans   { stroke: #2e7d32; stroke-width: 1.6; fill: none; stroke-dasharray: 6 3; }
+    </style>
+  </defs>
+
+  <text x="20" y="34" class="title">ncf_soc_4bank: NC-free cache with FOUR independent dummy L2 banks, NC accesses bypassed to AXI</text>
+  <text x="20" y="56" class="sub">Test wrapper (config_4bank/ncf_soc_4bank.v), ports of dcache_v7_v14_compat. No RTL file changed: blue blocks are instantiated as they are.</text>
+
+  <!-- wrapper boundary -->
+  <rect x="200" y="78" width="850" height="590" rx="10" class="wrap"/>
+  <text x="212" y="98" class="h">ncf_soc_4bank (test only)</text>
+
+  <!-- testbench CPU -->
+  <rect x="20" y="250" width="160" height="150" rx="8" class="tb"/>
+  <text x="32" y="274" class="h">tb_trace_axi_ncf</text>
+  <text x="32" y="294" class="t">plays the CPU / LSU</text>
+  <text x="32" y="314" class="s">reads access.txt</text>
+  <text x="32" y="332" class="s">sends loads / stores in</text>
+  <text x="32" y="348" class="s">program order (8 in flight)</text>
+  <text x="32" y="368" class="s">checks every answer</text>
+  <text x="32" y="386" class="s">valid_cpu, cachable, ...</text>
+
+  <!-- split -->
+  <rect x="222" y="270" width="110" height="80" rx="8" class="new"/>
+  <text x="234" y="294" class="h">split</text>
+  <text x="234" y="312" class="s">cachable = 1</text>
+  <text x="234" y="326" class="s">  -> cache</text>
+  <text x="234" y="340" class="s">cachable = 0 -> NC</text>
+  <path d="M180,310 L220,310" class="line" marker-end="url(#arrow)"/>
+
+  <!-- cache -->
+  <rect x="370" y="112" width="210" height="300" rx="8" class="rtl"/>
+  <text x="382" y="136" class="h">l1d_top_single_port</text>
+  <text x="382" y="154" class="s">../wrapper (NC-free), u_cache</text>
+  <rect x="384" y="166" width="182" height="232" rx="6" fill="#ffffff" stroke="#1f6fb2" stroke-width="1"/>
+  <text x="396" y="186" class="t">l1d_top (NC-free), u_dcache</text>
+  <text x="396" y="206" class="s">4 banks x 64 sets x 4 ways</text>
+  <text x="396" y="222" class="s">MSHR 8, victim cache 8 / bank</text>
+  <text x="396" y="238" class="s">prefetch unit (PF = 1)</text>
+  <text x="396" y="258" class="s">NO NC queue (l1d_mshr_nc gone)</text>
+  <text x="396" y="274" class="s">NO cpu_request_cacheable pin</text>
+  <text x="396" y="290" class="s">NO nc / mask side pins</text>
+  <text x="396" y="318" class="t">bank 0  -> L2 port b0</text>
+  <text x="396" y="338" class="t">bank 1  -> L2 port b1</text>
+  <text x="396" y="358" class="t">bank 2  -> L2 port b2</text>
+  <text x="396" y="378" class="t">bank 3  -> L2 port b3</text>
+  <path d="M332,300 L368,300" class="line" marker-end="url(#arrow)"/>
+  <text x="336" y="292" class="s">C</text>
+
+  <!-- 4 dummy L2 banks -->
+  <g>
+    <rect x="630" y="120" width="180" height="54" rx="6" class="rtl"/><text x="642" y="141" class="t">l2_doc_bank 0</text><text x="642" y="159" class="s">latency 7 + AXI bridge, 16 open</text>
+    <rect x="630" y="190" width="180" height="54" rx="6" class="rtl"/><text x="642" y="211" class="t">l2_doc_bank 1</text><text x="642" y="229" class="s">latency 7 + AXI bridge, 16 open</text>
+    <rect x="630" y="260" width="180" height="54" rx="6" class="rtl"/><text x="642" y="281" class="t">l2_doc_bank 2</text><text x="642" y="299" class="s">latency 7 + AXI bridge, 16 open</text>
+    <rect x="630" y="330" width="180" height="54" rx="6" class="rtl"/><text x="642" y="351" class="t">l2_doc_bank 3</text><text x="642" y="369" class="s">latency 7 + AXI bridge, 16 open</text>
+    <path d="M580,147 L628,147" class="line" marker-end="url(#arrow)"/>
+    <path d="M580,217 L628,217" class="line" marker-end="url(#arrow)"/>
+    <path d="M580,287 L628,287" class="line" marker-end="url(#arrow)"/>
+    <path d="M580,357 L628,357" class="line" marker-end="url(#arrow)"/>
+    <text x="588" y="141" class="s">b0</text><text x="588" y="211" class="s">b1</text><text x="588" y="281" class="s">b2</text><text x="588" y="351" class="s">b3</text>
+    <text x="632" y="404" class="s">nc = 0, mask = all ones (constants)</text>
+  </g>
+
+  <!-- NC bypass -->
+  <rect x="370" y="470" width="210" height="130" rx="8" class="new"/>
+  <text x="382" y="494" class="h">ncf_nc_axi_bypass</text>
+  <text x="382" y="512" class="s">common/, u_nc_bypass (test only)</text>
+  <text x="382" y="532" class="s">queue 8, program order</text>
+  <text x="382" y="548" class="s">fence: waits for every OLDER</text>
+  <text x="382" y="564" class="s">cacheable request to be answered</text>
+  <text x="382" y="580" class="s">1 AXI transfer at a time, len 0</text>
+  <path d="M277,350 L277,535 L368,535" class="nc" marker-end="url(#arrowNc)"/>
+  <text x="284" y="470" class="s" fill="#d35400">NC (UART,</text>
+  <text x="284" y="484" class="s" fill="#d35400">devices)</text>
+
+  <!-- merge -->
+  <rect x="860" y="112" width="170" height="500" rx="8" class="rtl"/>
+  <text x="872" y="136" class="h">l2_bank_axi_merge</text>
+  <text x="872" y="154" class="s">u_axi_merge, BANKS = 8</text>
+  <text x="872" y="170" class="s">(a power of two)</text>
+  <path d="M810,147 L858,147" class="line" marker-end="url(#arrow)"/>
+  <path d="M810,217 L858,217" class="line" marker-end="url(#arrow)"/>
+  <path d="M810,287 L858,287" class="line" marker-end="url(#arrow)"/>
+  <path d="M810,357 L858,357" class="line" marker-end="url(#arrow)"/>
+  <text x="872" y="200" class="s">in 0..3: the banks</text>
+  <path d="M580,535 L858,535" class="nc" marker-end="url(#arrowNc)"/>
+  <text x="872" y="530" class="s" fill="#d35400">in 4: NC bypass</text>
+  <rect x="872" y="556" width="146" height="44" rx="5" class="off"/>
+  <text x="882" y="574" class="s">in 5..7: tied off</text>
+  <text x="882" y="590" class="s">(never valid)</text>
+  <text x="872" y="420" class="s">round robin AR / AW,</text>
+  <text x="872" y="436" class="s">W owned until WLAST,</text>
+  <text x="872" y="452" class="s">R / B by id</text>
+  <text x="872" y="472" class="s">ids: read 6 (re-tag),</text>
+  <text x="872" y="488" class="s">write 9 = {in 3, TRID 6}</text>
+
+  <!-- AXI memory -->
+  <path d="M1030,330 L1088,330" class="line" marker-end="url(#arrow)"/>
+  <text x="1056" y="318" class="s">AXI4</text>
+  <text x="1056" y="348" class="s">128 b</text>
+  <rect x="1090" y="262" width="140" height="140" rx="8" class="tb"/>
+  <text x="1100" y="286" class="h">axi_mem_slave_file</text>
+  <text x="1100" y="306" class="s">the DRAM (trace_tb)</text>
+  <text x="1100" y="326" class="s">filled from mem.txt</text>
+  <text x="1100" y="344" class="s">line reads, write-backs</text>
+  <text x="1100" y="360" class="s">NC single beats</text>
+  <text x="1100" y="376" class="s">UART -> uart_out.txt</text>
+
+  <!-- answers -->
+  <rect x="222" y="620" width="300" height="38" rx="6" class="new"/>
+  <text x="232" y="644" class="t">answer merge: NC answer first -> final_r_*</text>
+  <path d="M475,412 L475,440 L345,440 L345,618" class="ans" marker-end="url(#arrowAns)"/>
+  <path d="M470,600 L470,618" class="ans" marker-end="url(#arrowAns)"/>
+  <path d="M222,639 L100,639 L100,402" class="ans" marker-end="url(#arrowAns)"/>
+  <text x="108" y="630" class="s" fill="#2e7d32">answers to the LSU</text>
+
+  <!-- perf -->
+  <rect x="630" y="430" width="180" height="40" rx="6" class="rtl"/>
+  <text x="642" y="448" class="t">l2_doc_perf_counters</text>
+  <text x="642" y="463" class="s">watches the 4 L2 ports</text>
+
+  <!-- legend -->
+  <rect x="20" y="690" width="1210" height="56" rx="6" fill="#ffffff" stroke="#ccc"/>
+  <rect x="34" y="706" width="26" height="16" class="rtl"/><text x="68" y="719" class="t">RTL, instantiated unchanged</text>
+  <rect x="270" y="706" width="26" height="16" class="new"/><text x="304" y="719" class="t">new, test only (trace_tb_nc_free)</text>
+  <rect x="540" y="706" width="26" height="16" class="tb"/><text x="574" y="719" class="t">testbench (trace_tb)</text>
+  <path d="M740,714 L780,714" class="line" marker-end="url(#arrow)"/><text x="788" y="719" class="t">cacheable</text>
+  <path d="M870,714 L910,714" class="nc" marker-end="url(#arrowNc)"/><text x="918" y="719" class="t">non-cacheable</text>
+  <path d="M1030,714 L1070,714" class="ans" marker-end="url(#arrowAns)"/><text x="1078" y="719" class="t">answers</text>
+  <text x="34" y="738" class="s">Define NCF_REF: the same wrapper around cache_v8 (with NC support, cacheable pin tied 1): reference run with the same traffic.</text>
+</svg>

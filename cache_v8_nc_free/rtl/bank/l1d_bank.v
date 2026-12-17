@@ -300,6 +300,9 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
     wire [WAY_WIDTH-1:0]        maintenance_token_way;
     wire                    maintenance_token_is_flush;
     wire                    vc_drain;
+    wire                    maintenance_busy;
+    wire                    maintenance_running;
+    assign maintenance_running = maintenance_busy || maintenance_start;
     wire                    vector_slot_free;
     wire [VECTOR_SLOT_IDX_WIDTH-1:0]   vector_write_slot;
     wire                    vector_write_valid;
@@ -377,6 +380,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .prefetch_request_line_addr    (prefetch_request_line_addr),
         .prefetch_request_unique       (prefetch_request_unique),
         .prefetch_request_ready        (prefetch_request_ready),
+        .maintenance_busy              (maintenance_running),
         .refill_handover_busy          (refill_handover_busy),
         .s1_valid (s1_valid), .s1_kind (s1_kind), .s1_req (s1_req),
         .s2_valid (s2_valid), .s2_kind (s2_kind), .s2_req (s2_req), .s2_hit (s2_hit),
@@ -661,7 +665,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .s2_result_valid    (s2_maintenance_valid),
         .s2_result_held     (s2_token_held),
         .maintenance_done         (maintenance_done),
-        .maintenance_busy         ()
+        .maintenance_busy         (maintenance_busy)
     );
 endmodule
 `default_nettype wire

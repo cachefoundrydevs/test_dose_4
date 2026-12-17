@@ -65,6 +65,7 @@ module l1d_victim_cache #(`L1D_PARAMS) (
     wire [SLOTS-1:0]             slot_in_use, free_candidate, clean_candidate, dirty_candidate, wb_pend_candidate;
     reg  [SLOTS-1:0]             slot_in_use_q;
     wire [SLOTS-1:0]             slot_excluded;
+    wire [SLOTS-1:0]             slot_inserted_now;
     wire [SLOTS-1:0]             slot_takes_victim;
     wire [SLOTS-1:0]             swap_slot_onehot;
     wire [SLOTS-1:0]             snoop_slot_onehot;
@@ -75,13 +76,16 @@ module l1d_victim_cache #(`L1D_PARAMS) (
     genvar slot_idx;
     generate
         for (slot_idx = 0; slot_idx < SLOTS; slot_idx = slot_idx + 1) begin : g_slot
-            assign slot_excluded[slot_idx]     = (swap_start_valid && (swap_start_slot == slot_idx)) || (snoop_hit_valid && (snoop_hit_slot == slot_idx));
+            assign slot_inserted_now[slot_idx] = insert_valid && (insert_slot == slot_idx);
+            assign slot_excluded[slot_idx]     = (swap_start_valid && (swap_start_slot == slot_idx)) || (snoop_hit_valid && (snoop_hit_slot == slot_idx)) ||
+                                                 slot_inserted_now[slot_idx];
             assign slot_in_use[slot_idx]   = slot_in_use_q[slot_idx];
             assign free_candidate[slot_idx]  = !slot_in_use_q[slot_idx] && !slot_excluded[slot_idx];
             assign clean_candidate[slot_idx] = ({1'b0, slot_state[slot_idx]} == VC_SLOT_VALID) && !slot_dirty[slot_idx] && !slot_excluded[slot_idx];
             assign dirty_candidate[slot_idx] = ({1'b0, slot_state[slot_idx]} == VC_SLOT_VALID) &&  slot_dirty[slot_idx] && !slot_excluded[slot_idx];
             assign wb_pend_candidate[slot_idx]  = ({1'b0, slot_state[slot_idx]} == VC_SLOT_WB_PEND) && !slot_wb_sent[slot_idx];
-            assign slot_takes_victim[slot_idx] = !slot_in_use_q[slot_idx] || (({1'b0, slot_state[slot_idx]} == VC_SLOT_VALID) && !slot_dirty[slot_idx]);
+            assign slot_takes_victim[slot_idx] = (!slot_in_use_q[slot_idx] || (({1'b0, slot_state[slot_idx]} == VC_SLOT_VALID) && !slot_dirty[slot_idx])) &&
+                                                 !slot_inserted_now[slot_idx];
             assign swap_slot_onehot[slot_idx]  = (swap_start_slot == slot_idx);
             assign snoop_slot_onehot[slot_idx] = (snoop_hit_slot == slot_idx);
             assign writeback_pending_mask[slot_idx] = ({1'b0, slot_state[slot_idx]} == VC_SLOT_WB_PEND);

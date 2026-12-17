@@ -1,0 +1,109 @@
+# ============================================================================
+# trace_tb_nc_free.yml  -  NC-free cache in the trace testbench, NC accesses bypassed to AXI: 8 combinations
+# ============================================================================
+# setup (4bank: four dummy L2 banks | single_l2: L2 port arbiter + one dummy L2 bank) x cache (new = NC-free,
+# ref = cache_v8 with NC support) x prefetch (0 / 1), Icarus, one data pair (default trace_tb/data/coremark/rom_20000:
+# 511 non-cacheable UART stores go through the NC bypass). For each setup and PF the new and ref runs must agree:
+# same answers (both PASS), same cycles, same hit / miss report (the NC-free cache is cycle-equivalent for cacheable
+# traffic; the NC accesses go through the same bypass in both builds).
+# Layout in the public test repository: trace_tb_nc_free/ (top level, so a push here does not start nc_free_sim.yml),
+# cache_v8_nc_free/{rtl,wrapper,L2_port_arbiter,ref_overlay}, cache_v8/{rtl,dummy_l2,wrapper}, trace_tb/{tb,data}.
+# Result: branch results-trace-tb-nc-free (summary.txt first: 8 verdicts + 4 new-vs-ref compares).
+# ============================================================================
+name: trace tb nc free
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/trace_tb_nc_free.yml', 'trace_tb_nc_free/**']
+  workflow_dispatch:
+    inputs:
+      data:
+        description: 'trace_tb/data folder with access.txt + mem.txt'
+        required: false
+        default: 'coremark/rom_20000'
+permissions:
+  contents: write
+concurrency:
+  group: trace-tb-nc-free
+  cancel-in-progress: false
+env:
+  DATA: ${{ inputs.data || 'coremark/rom_20000' }}
+  # roots of scripts/ncf_tb_lists.sh in the public layout
+  HERE: trace_tb_nc_free
+  NCF_DIR: cache_v8_nc_free
+  V8_DIR: cache_v8
+  TB_DIR: trace_tb
+  REF_ARBITER: cache_v8_nc_free/ref_overlay/L2_port_arbiter/l2_port_arbiter.v
+jobs:
+  sim:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [4bank, single_l2]
+        which: [new, ref]
+        pf: [0, 1]
+    steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
+      - uses: actions/checkout@v4
+      - name: Icarus
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq iverilog > /dev/null
+          iverilog -V 2>&1 | head -1
+      - name: run (${{ matrix.config }}, ${{ matrix.which }}, PF ${{ matrix.pf }}) on trace_tb/data/${{ env.DATA }}
+        run: |
+          set +e
+          export HERE="$GITHUB_WORKSPACE/$HERE" NCF_DIR="$GITHUB_WORKSPACE/$NCF_DIR" V8_DIR="$GITHUB_WORKSPACE/$V8_DIR" \
+                 TB_DIR="$GITHUB_WORKSPACE/$TB_DIR" REF_ARBITER="$GITHUB_WORKSPACE/$REF_ARBITER"
+          SIM_TIMEOUT=16000 timeout 16500 bash trace_tb_nc_free/scripts/run_icarus.sh ${{ matrix.config }} trace_tb/data/$DATA \
+              ${{ matrix.pf }} ${{ matrix.which }} > console.txt 2>&1
+          echo "run_icarus.sh exit code $?" >> console.txt
+          R=$(ls -d trace_tb_nc_free/run/${{ matrix.config }}_*_pf${{ matrix.pf }}_${{ matrix.which }} 2>/dev/null | head -1)
+          mkdir -p res/${{ matrix.config }}_pf${{ matrix.pf }}_${{ matrix.which }}
+          [ -n "$R" ] && cp -r "$R"/. res/${{ matrix.config }}_pf${{ matrix.pf }}_${{ matrix.which }}/
+          rm -f res/*/tb.vvp
+          mv console.txt res/${{ matrix.config }}_pf${{ matrix.pf }}_${{ matrix.which }}/
+          for f in res/*/run.log; do [ -f "$f" ] && gzip -9 -k "$f" && rm "$f"; done
+          tail -25 res/*/console.txt
+          grep -q '^TEST PASSED' res/*/verdict.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ncf-${{ matrix.config }}-pf${{ matrix.pf }}-${{ matrix.which }}
+          path: res
+
+  publish:
+    needs: sim
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+        continue-on-error: true
+      - name: summary, new-vs-ref compares, branch results-trace-tb-nc-free
+        run: |
+          mkdir -p /tmp/out
+          for d in artifacts/ncf-*; do [ -d "$d" ] && cp -r "$d"/. /tmp/out/; done
+          if ! ls /tmp/out/*/verdict.txt > /dev/null 2>&1; then echo "no verdicts: results branch not changed"; exit 0; fi
+          {
+            for r in /tmp/out/*/; do n=$(basename "$r"); echo "$n: $(cat "$r/verdict.txt" 2>/dev/null || echo 'NO VERDICT')"; done
+            for c in 4bank single_l2; do for p in 0 1; do
+              a=/tmp/out/${c}_pf${p}_new; b=/tmp/out/${c}_pf${p}_ref
+              if [ -f $a/verdict.txt ] && [ -f $b/verdict.txt ]; then
+                sa=$(zcat $a/run.log.gz 2>/dev/null | grep -E '^summary: [0-9]+ cycles'); sb=$(zcat $b/run.log.gz 2>/dev/null | grep -E '^summary: [0-9]+ cycles')
+                if [ -n "$sa" ] && [ "$sa" = "$sb" ] && cmp -s $a/v8_hit_miss_report.txt $b/v8_hit_miss_report.txt; then
+                  echo "PASS compare ${c} pf=${p}: new and ref give the same cycles and hit / miss report"
+                else
+                  echo "FAIL compare ${c} pf=${p}: new '$sa' / ref '$sb' (or hit / miss reports differ)"
+                fi
+              else echo "NO COMPARE ${c} pf=${p}: a run is missing"; fi
+            done; done
+          } | tee /tmp/out/summary.txt
+          { echo "commit=$(git rev-parse HEAD)"; echo "data=$DATA"; echo "run=${{ github.run_id }}"; } > /tmp/out/run_info.txt
+          git config user.name tester; git config user.email tester@users.noreply.github.com
+          git checkout --orphan results-trace-tb-nc-free; git rm -rq --cached . ; git clean -fdq
+          cp -r /tmp/out/. .; git add -A; git commit -qm "trace tb nc free results"; git push -f origin results-trace-tb-nc-free

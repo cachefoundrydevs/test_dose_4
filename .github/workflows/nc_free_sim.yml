@@ -31,11 +31,16 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
       - uses: actions/checkout@v4
       - name: tools
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq verilator time > /dev/null
           verilator --version
+          # swap for a heavy (but legal) lint; run_lint.sh caps each call below it
+          sudo fallocate -l 12G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 > /dev/null && sudo swapon /swapfile2
+          free -g
       - name: lint new and reference (warnings shown, an error in the new cache fails)
         shell: bash
         run: |
@@ -67,6 +72,8 @@ jobs:
           - { name: tiny_s6_pf1_snp15, defs: '-DTINY -DSEED=6 -DPF=1 -DSNP=15 -DMAINT_GAP=8000' }
           - { name: s7_pf1_front_train, defs: '-DSEED=7 -DPF=1 -DL1D_PF_TRAIN_FRONT=1' }
     steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
       - uses: actions/checkout@v4
       - name: tools
         run: |
@@ -87,6 +94,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
       - uses: actions/checkout@v4
       - name: tools
         run: |
@@ -151,6 +160,8 @@ jobs:
         which: [ref, new]
         pf: [0, 1]
     steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: ncf-trace, path: trace_in }
@@ -175,6 +186,8 @@ jobs:
     if: always()
     runs-on: ubuntu-24.04
     steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { path: artifacts }

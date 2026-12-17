@@ -24,8 +24,10 @@ for top in l1d_top l1d_top_single_port l1d_top_single_l2; do
         log="$OUT/${which}_${top}.log"
         # time limit per call, peak memory recorded (the 2026-12-16 run lost its runner during this step, so every log
         # is also printed as soon as its call ends: it reaches the job log even if the runner is lost again)
-        /usr/bin/time -f "peak memory %M KB, %e s" -o "$log.time" timeout 1200 \
-            verilator $FLAGS -I"$(${which}_inc)" --top-module $top $files > "$log" 2>&1
+        # memory cap per call (LINT_MEM_KB, default 12 GB of address space): a call over the cap ends with its own error
+        # instead of the runner being lost (2026-12-16 / 17: the runner shut down about 60 s into the first call)
+        ( ulimit -v "${LINT_MEM_KB:-12582912}"; /usr/bin/time -f "peak memory %M KB, %e s" -o "$log.time" timeout 1200 \
+            verilator $FLAGS -I"$(${which}_inc)" --top-module $top $files ) > "$log" 2>&1
         rc=$?
         [ $rc -eq 124 ] && echo "%Error: time limit (1200 s) reached" >> "$log"
         warnings=$(grep -c '^%Warning' "$log")

@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="860" viewBox="0 0 1240 860" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
+    <marker id="arrowNc" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#d35400"/></marker>
+    <style>
+      .title { font-size: 22px; font-weight: 700; fill: #1a1a1a; }
+      .sub   { font-size: 13px; fill: #444; }
+      .h     { font-size: 15px; font-weight: 700; fill: #1a1a1a; }
+      .b     { font-size: 13px; font-weight: 700; fill: #1a1a1a; }
+      .t     { font-size: 12px; fill: #222; }
+      .s     { font-size: 11px; fill: #444; }
+      .rtl   { fill: #e3f0fb; stroke: #1f6fb2; stroke-width: 1.6; }
+      .hot   { fill: #fff4cc; stroke: #b8860b; stroke-width: 2; }
+      .new   { fill: #fdebd9; stroke: #d35400; stroke-width: 1.8; }
+      .off   { fill: #fafafa; stroke: #aaa; stroke-width: 1.2; stroke-dasharray: 4 3; }
+      .panel { fill: #fcfcfc; stroke: #999; stroke-width: 1.2; }
+      .line  { stroke: #333; stroke-width: 1.6; fill: none; }
+      .one   { stroke: #333; stroke-width: 3; fill: none; }
+      .nc    { stroke: #d35400; stroke-width: 2.2; fill: none; }
+      .row   { fill: #ffffff; stroke: #ddd; }
+      .rowh  { fill: #f0f0f0; stroke: #ccc; }
+    </style>
+  </defs>
+
+  <text x="20" y="34" class="title">L2 side: four independent L2 banks (config_4bank) vs one single-bank L2 behind the arbiter (config_single_l2)</text>
+  <text x="20" y="56" class="sub">Same NC-free cache, same NC bypass, same AXI memory and testbench. Only the path from the cache's four L2 bank ports to AXI differs (yellow = what changes).</text>
+
+  <!-- ============ LEFT: 4bank ============ -->
+  <rect x="20" y="72" width="590" height="400" rx="10" class="panel"/>
+  <text x="34" y="96" class="h">config_4bank: ncf_soc_4bank</text>
+  <text x="34" y="114" class="s">each cache bank talks to its own L2 bank (as the cache is designed)</text>
+
+  <rect x="34" y="130" width="130" height="270" rx="8" class="rtl"/>
+  <text x="44" y="152" class="b">NC-free cache</text>
+  <text x="44" y="168" class="s">l1d_top_single_port</text>
+  <text x="44" y="200" class="t">L2 port b0</text><text x="44" y="260" class="t">L2 port b1</text><text x="44" y="320" class="t">L2 port b2</text><text x="44" y="380" class="t">L2 port b3</text>
+
+  <rect x="220" y="170" width="150" height="44" rx="6" class="hot"/><text x="230" y="189" class="t">l2_doc_bank 0</text><text x="230" y="205" class="s">16 open, AXI bridge</text>
+  <rect x="220" y="230" width="150" height="44" rx="6" class="hot"/><text x="230" y="249" class="t">l2_doc_bank 1</text><text x="230" y="265" class="s">16 open, AXI bridge</text>
+  <rect x="220" y="290" width="150" height="44" rx="6" class="hot"/><text x="230" y="309" class="t">l2_doc_bank 2</text><text x="230" y="325" class="s">16 open, AXI bridge</text>
+  <rect x="220" y="350" width="150" height="44" rx="6" class="hot"/><text x="230" y="369" class="t">l2_doc_bank 3</text><text x="230" y="385" class="s">16 open, AXI bridge</text>
+  <path d="M164,195 L218,192" class="line" marker-end="url(#arrow)"/>
+  <path d="M164,255 L218,252" class="line" marker-end="url(#arrow)"/>
+  <path d="M164,315 L218,312" class="line" marker-end="url(#arrow)"/>
+  <path d="M164,375 L218,372" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="430" y="130" width="120" height="290" rx="8" class="hot"/>
+  <text x="440" y="152" class="b">AXI merge</text>
+  <text x="440" y="170" class="s">BANKS = 8</text>
+  <text x="440" y="190" class="s">0..3 the banks</text>
+  <text x="440" y="206" class="s">4 NC bypass</text>
+  <rect x="438" y="216" width="104" height="26" rx="4" class="off"/><text x="446" y="233" class="s">5..7 tied off</text>
+  <path d="M370,192 L428,192" class="line" marker-end="url(#arrow)"/>
+  <path d="M370,252 L428,252" class="line" marker-end="url(#arrow)"/>
+  <path d="M370,312 L428,312" class="line" marker-end="url(#arrow)"/>
+  <path d="M370,372 L428,372" class="line" marker-end="url(#arrow)"/>
+  <path d="M400,440 L470,440 L470,422" class="nc" marker-end="url(#arrowNc)"/>
+  <text x="300" y="444" class="s" fill="#d35400">from NC bypass</text>
+  <path d="M550,275 L592,275" class="line" marker-end="url(#arrow)"/>
+  <text x="556" y="266" class="s">AXI</text>
+
+  <!-- ============ RIGHT: single_l2 ============ -->
+  <rect x="630" y="72" width="590" height="400" rx="10" class="panel"/>
+  <text x="644" y="96" class="h">config_single_l2: ncf_soc_single_l2</text>
+  <text x="644" y="114" class="s">the four cache ports share ONE L2 bank through the L2 port arbiter</text>
+
+  <rect x="644" y="130" width="130" height="270" rx="8" class="rtl"/>
+  <text x="654" y="152" class="b">NC-free cache</text>
+  <text x="654" y="168" class="s">l1d_top_single_port</text>
+  <text x="654" y="200" class="t">L2 port b0</text><text x="654" y="260" class="t">L2 port b1</text><text x="654" y="320" class="t">L2 port b2</text><text x="654" y="380" class="t">L2 port b3</text>
+
+  <rect x="810" y="150" width="140" height="250" rx="8" class="hot"/>
+  <text x="820" y="172" class="b">l2_port_arbiter</text>
+  <text x="820" y="190" class="s">NUM_PORTS = 4</text>
+  <text x="820" y="212" class="s">round robin b0..b3</text>
+  <text x="820" y="228" class="s">-> 1 request per cycle</text>
+  <text x="820" y="250" class="s">64 L2 tags: TRID of</text>
+  <text x="820" y="266" class="s">port N -> free tag;</text>
+  <text x="820" y="282" class="s">answer tag -> port N</text>
+  <text x="820" y="304" class="s">request and response</text>
+  <text x="820" y="320" class="s">registered</text>
+  <text x="820" y="342" class="s">snoop side idle</text>
+  <path d="M774,195 L808,195" class="line" marker-end="url(#arrow)"/>
+  <path d="M774,255 L808,255" class="line" marker-end="url(#arrow)"/>
+  <path d="M774,315 L808,315" class="line" marker-end="url(#arrow)"/>
+  <path d="M774,375 L808,375" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="975" y="240" width="120" height="70" rx="6" class="hot"/>
+  <text x="985" y="262" class="t">l2_doc_bank</text>
+  <text x="985" y="278" class="s">16 open, one AXI</text>
+  <text x="985" y="294" class="s">bridge for all</text>
+  <path d="M950,275 L973,275" class="one" marker-end="url(#arrow)"/>
+
+  <rect x="1115" y="150" width="90" height="250" rx="8" class="hot"/>
+  <text x="1123" y="172" class="b">AXI</text>
+  <text x="1123" y="188" class="b">merge</text>
+  <text x="1123" y="206" class="s">BANKS = 2</text>
+  <text x="1123" y="226" class="s">0 L2 bank</text>
+  <text x="1123" y="242" class="s">1 NC bypass</text>
+  <path d="M1095,275 L1113,275" class="line" marker-end="url(#arrow)"/>
+  <path d="M1040,440 L1160,440 L1160,402" class="nc" marker-end="url(#arrowNc)"/>
+  <text x="940" y="444" class="s" fill="#d35400">from NC bypass</text>
+  <path d="M1160,150 L1160,124" class="line" marker-end="url(#arrow)"/>
+  <text x="1168" y="134" class="s">AXI</text>
+
+  <!-- ============ TABLE ============ -->
+  <rect x="20" y="490" width="1200" height="30" class="rowh"/>
+  <text x="32" y="510" class="b">What</text><text x="262" y="510" class="b">config_4bank (ncf_soc_4bank)</text><text x="742" y="510" class="b">config_single_l2 (ncf_soc_single_l2)</text>
+  <rect x="20" y="520" width="1200" height="30" class="row"/>
+  <text x="32" y="540" class="t">L2 banks</text><text x="262" y="540" class="t">4 dummy L2 banks, one per cache L2 port</text><text x="742" y="540" class="t">1 dummy L2 bank, shared by the 4 cache L2 ports</text>
+  <rect x="20" y="550" width="1200" height="30" class="row"/>
+  <text x="32" y="570" class="t">Requests into the L2</text><text x="262" y="570" class="t">up to 4 per cycle (one per port, in parallel)</text><text x="742" y="570" class="t">at most 1 per cycle (arbiter round robin over b0..b3)</text>
+  <rect x="20" y="580" width="1200" height="30" class="row"/>
+  <text x="32" y="600" class="t">Open L2 requests</text><text x="262" y="600" class="t">4 bridges x 16 = 64</text><text x="742" y="600" class="t">1 bridge x 16 = 16 (the arbiter itself has 64 tags)</text>
+  <rect x="20" y="610" width="1200" height="30" class="row"/>
+  <text x="32" y="630" class="t">Responses</text><text x="262" y="630" class="t">each bank answers its own port directly</text><text x="742" y="630" class="t">one response stream; the arbiter returns each answer by its tag to port N</text>
+  <rect x="20" y="640" width="1200" height="30" class="row"/>
+  <text x="32" y="660" class="t">Extra latency</text><text x="262" y="660" class="t">none</text><text x="742" y="660" class="t">arbiter registers on request and response [estimate: about +1 cycle each way]</text>
+  <rect x="20" y="670" width="1200" height="30" class="row"/>
+  <text x="32" y="690" class="t">AXI merge</text><text x="262" y="690" class="t">BANKS = 8: 4 banks + NC bypass + 3 tied off</text><text x="742" y="690" class="t">BANKS = 2: the L2 bank + NC bypass</text>
+  <rect x="20" y="700" width="1200" height="30" class="row"/>
+  <text x="32" y="720" class="t">AXI ids (SoC port)</text><text x="262" y="720" class="t">read 6 bits (re-tag); write 9 = {input 3 bits, TRID 6 bits}</text><text x="742" y="720" class="t">read 6 bits (re-tag); write 9 = {0, input 1 bit, TRID 6 bits}</text>
+  <rect x="20" y="730" width="1200" height="30" class="row"/>
+  <text x="32" y="750" class="t">RTL used</text><text x="262" y="750" class="t">l1d_top_single_port, 4 x l2_doc_bank, l2_bank_axi_merge</text><text x="742" y="750" class="t">l1d_top_single_port, l2_port_arbiter, 1 x l2_doc_bank, l2_bank_axi_merge</text>
+  <rect x="20" y="760" width="1200" height="30" class="row"/>
+  <text x="32" y="780" class="t">What it tests</text><text x="262" y="780" class="t">the cache with a banked L2, as designed</text><text x="742" y="780" class="t">the cache on a SoC whose L2 has one bank (L2 bandwidth and open misses limited)</text>
+  <rect x="20" y="790" width="1200" height="30" class="row"/>
+  <text x="32" y="810" class="t">Select</text><text x="262" y="810" class="t">run_icarus.sh 4bank ... (no define)</text><text x="742" y="810" class="t">run_icarus.sh single_l2 ... (define NCF_SINGLE_L2)</text>
+
+  <rect x="20" y="832" width="26" height="16" class="hot"/><text x="54" y="845" class="t">differs between the two setups</text>
+  <rect x="300" y="832" width="26" height="16" class="rtl"/><text x="334" y="845" class="t">the same in both</text>
+  <path d="M500,840 L540,840" class="nc" marker-end="url(#arrowNc)"/><text x="548" y="845" class="t">NC access (ncf_nc_axi_bypass, the same in both)</text>
+</svg>

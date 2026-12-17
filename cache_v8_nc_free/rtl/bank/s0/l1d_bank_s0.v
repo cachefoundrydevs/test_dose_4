@@ -17,6 +17,7 @@ module l1d_bank_s0 #(
     lsu_response_fifo_free_next_0, lsu_response_fifo_free_next_1, lsu_response_fifo_free_next_2, lsu_response_fifo_free_next_3,
     snoop_request_valid, snoop_request_line_addr, snoop_request_invalidate, snoop_request_ready, snoop_response_fifo_free,
     prefetch_request_valid, prefetch_request_line_addr, prefetch_request_unique, prefetch_request_ready,
+    maintenance_busy,
     refill_handover_busy,
     s1_valid, s1_kind, s1_req,
     s2_valid, s2_kind, s2_req, s2_hit, s2_snp_id, s2_line_addr, s2_seat, s2_kill, s2_answered,
@@ -85,6 +86,7 @@ module l1d_bank_s0 #(
     input  wire [LINE_ADDR_WIDTH-1:0]      prefetch_request_line_addr;
     input  wire                        prefetch_request_unique;
     output wire                        prefetch_request_ready;
+    input  wire                        maintenance_busy;
     input  wire                        refill_handover_busy;
     input  wire                        s1_valid;
     input  wire [1:0]                  s1_kind;
@@ -466,7 +468,7 @@ module l1d_bank_s0 #(
         .entry_credit_ok      (entry_credit_ok),
         .arrival_ready_valid  (arrival_book_valid),
         .arrival_credit_ok    (arrival_credit_ok),
-        .prefetch_valid       (pf_valid_q && !pf_booked_q),
+        .prefetch_valid       (pf_valid_q && !pf_booked_q && !maintenance_busy),
         .amo_issued_now       (amo_issued_now),
         .store_in_flight_next (store_in_flight_next),
         .amo_write_next       (s2_holds_amo),
