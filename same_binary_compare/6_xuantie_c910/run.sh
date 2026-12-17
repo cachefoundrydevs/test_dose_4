@@ -11,7 +11,7 @@
 #               window 0x8000_0000 .. 0x81ff_ffff); file list = C910_asic_rtl.fl with sysmap.h replaced by
 #               config/sysmap_same_binary.h (0x8000_0000 .. 0x81ff_ffff cacheable); config/check_hier_paths.pl
 #               checks every hierarchical path of config/tb_same_binary.v first
-#            4. build (skipped if the same inputs were built before): Verilator (smart_run's flags -Os -x-assign 0
+#            4. build (skipped if the same inputs were built before): Verilator (smart_run's flags with -O3 -CFLAGS -O1 for Verilator 5: -Os was dropped there; -x-assign 0
 #               -Wno-fatal --threads N -cc --exe --top-module top, plus --no-timing --build) or Icarus (smart_run's
 #               -g2012 -Diverilog=1 -DIVERILOG_SIM)
 #            5. run: +image +tohost +max_cycles +stall_cycles; the testbench ends when the committed store to tohost
@@ -104,7 +104,7 @@ if [ "$REBUILD" = 1 ] || [ "$(cat "$BUILD/.stamp" 2>/dev/null)" != "$STAMP" ]; t
     VMAJOR="$(echo "$VV" | sed -n 's/^Verilator \([0-9]*\)\..*/\1/p')"
     [ "${VMAJOR:-0}" -ge 5 ] || fail "$VV: needs Verilator >= $VERILATOR_MIN (--no-timing, --build)"
     echo "building with $VV (log build.log; expect tens of minutes and several GB of memory)"
-    ( cd "$BUILD" && verilator -Os -x-assign 0 -Wno-fatal --threads "$THREADS" -cc --exe --top-module top --no-timing \
+    ( cd "$BUILD" && verilator -O3 -CFLAGS -O1 -x-assign 0 -Wno-fatal --threads "$THREADS" -cc --exe --top-module top --no-timing \
         --build -j "$JOBS" -Mdir obj_dir -o Vtop -f sim.f ) > "$OUT/build.log" 2>&1 \
       || { tail -40 "$OUT/build.log"; fail "Verilator build (build.log)"; }
     [ -x "$BUILD/obj_dir/Vtop" ] || fail "no obj_dir/Vtop after the build"
