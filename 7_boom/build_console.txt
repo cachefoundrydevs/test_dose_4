@@ -1,0 +1,47 @@
+== 7_boom: ELF (none, build only) -> /home/runner/work/test_dose_4/test_dose_4/res/7_boom (config SameBinaryMediumBoomConfig)
+chipyard: cloning https://github.com/ucb-bar/chipyard.git (1.15.0) into /home/runner/sbc_chipyard/chipyard
+chipyard: submodules (scripts/init-submodules-no-riscv-tools.sh, minimal; about 5-15 min)
+chipyard_repo=https://github.com/ucb-bar/chipyard.git
+chipyard_tag=1.15.0
+chipyard_commit=157dd69e49b9866be2bf8db390ee78bc38cd4438
+generators/boom=ba03175e0a3cf5c0d5a7f14d385ac1c8998c4428
+generators/rocket-chip=ece7b9ad544b07df39cd13b6fd7236562a26355d
+generators/testchipip=555ff3fbc12f81a8feff7a4801930fb384ddd2ae
+--- git submodule status ---
+ a4823d360d9c736173ff75e7a5c643a7258cda08 fpga/fpga-shells (heads/main)
+chipyard ready: /home/runner/sbc_chipyard/chipyard
+Scala installed: SameBinaryBoomConfigs.scala SameBinaryMonitors.scala 
+make verilog for SameBinaryMediumBoomConfig (sbt + generator + firtool; log build_verilog.log; ~15-40 min the first time)
+[same_binary] tile 0 master-port TL client 'Core 0 DCache MMIO' sources IdRange(3,4)
+[same_binary] tile 0 master-port TL client 'Core 0 DCache' sources IdRange(0,3)
+[same_binary] tile 0 master-port TL client 'Core 0 ICache' sources IdRange(4,5)
+dts_file=/home/runner/sbc_chipyard/chipyard/sims/verilator/generated-src/chipyard.harness.TestHarness.SameBinaryMediumBoomConfig/chipyard.harness.TestHarness.SameBinaryMediumBoomConfig.dts
+dts_cpus=1
+dcache_sets=256
+dcache_bytes=65536
+dcache_block_bytes=64
+dcache_ways=4
+dcache_shape=64 KB / 4 / 64 B
+expected=256 sets, 65536 bytes, 64 B lines
+result=match
+make simulator (Verilator + C++, -j4; log build_sim.log)
+config=SameBinaryMediumBoomConfig
+long_name=chipyard.harness.TestHarness.SameBinaryMediumBoomConfig
+stamp=751327458ef8fe40
+chipyard_repo=https://github.com/ucb-bar/chipyard.git
+chipyard_tag=1.15.0
+chipyard_commit=157dd69e49b9866be2bf8db390ee78bc38cd4438
+generators/boom=ba03175e0a3cf5c0d5a7f14d385ac1c8998c4428
+generators/rocket-chip=ece7b9ad544b07df39cd13b6fd7236562a26355d
+generators/testchipip=555ff3fbc12f81a8feff7a4801930fb384ddd2ae
+verilator=Verilator 5.022 2024-02-24 rev UNKNOWN.REV
+firtool=firtool-1.75.0
+java=openjdk version "17.0.21.1" 2026-11-17
+riscv=/home/runner/sbc_chipyard/tools/riscv
+jobs=4
+sim_opt_cxxflags=Chipyard default -O3
+verilog_minutes=5
+sim_minutes=2
+scala=SameBinaryMonitors.scala SameBinaryBoomConfigs.scala 
+simulator built: /home/runner/sbc_chipyard/sim/SameBinaryMediumBoomConfig/simulator
+BUILT 7_boom SameBinaryMediumBoomConfig: /home/runner/sbc_chipyard/sim/SameBinaryMediumBoomConfig/simulator (stamp 751327458ef8fe40)
