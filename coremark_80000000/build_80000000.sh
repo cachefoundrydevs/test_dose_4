@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# build_80000000.sh - the same CoreMark port (../port: crt0.S, core_portme.c/.h), linked in the 0x8000_0000 range:
-# ROM 0x8000_0000 32 KB, SRAM 0x8002_0000 128 KB, marker 0x8003_FFC0, UART 0x10001000 (non-cacheable, unchanged).
+# build_80000000.sh - the same CoreMark port (../port: crt0.S, core_portme.c/.h), linked into ONE RAM window:
+# RAM 0x8000_0000 256 KB (code, data, stack), marker 0x8003_FFC0, UART 0x10001000 (non-cacheable, unchanged).
 # Made from ../port/build.sh by substitution: only the linker script, the marker address, the source folder and the
 # MEM file step at the end differ.
 # Writes build/coremark.elf, .dump, .bin and build/rom_image.hex (512-bit lines for the dummy L2 line memory).
@@ -34,7 +34,7 @@ SRC_C="$BUILD/coremark/core_list_join.c $BUILD/coremark/core_main.c $BUILD/corem
 "${RISCV_PREFIX}size" "$BUILD/coremark.elf"
 if grep -E "\s(amo[a-z]+|lr|sc)\.(w|d)" "$BUILD/coremark.dump" >/dev/null; then echo "ERROR: atomic instructions in the code"; exit 1; fi
 BIN_BYTES=$(stat -c %s "$BUILD/coremark.bin")
-[ "$BIN_BYTES" -le 32768 ] || { echo "ERROR: image is $BIN_BYTES bytes, the ROM holds 32768"; exit 1; }
+[ "$BIN_BYTES" -le 262016 ] || { echo "ERROR: image is $BIN_BYTES bytes, the RAM window holds 262016"; exit 1; }
 perl "$TOOLS/bin2linehex.pl" "$BUILD/coremark.bin" "$BUILD/rom_image.hex"
 # MEM file for trace_tb: line address (ROM_BASE + 64 x line) in front of each 512-bit line
 perl -ne 'BEGIN { $a = hex(shift) } s/\r?\n//; next unless /\S/; printf "%x %s\n", $a + 64 * $n++, lc $_' "$ROM_BASE" "$BUILD/rom_image.hex" > "$BUILD/mem.txt"

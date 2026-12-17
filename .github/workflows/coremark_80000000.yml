@@ -1,10 +1,10 @@
 # ============================================================================
-# coremark_80000000.yml  -  our own CoreMark port linked in the 0x8000_0000 range -> ACCESS + MEM pair for trace_tb
+# coremark_80000000.yml  -  our own CoreMark port linked into one RAM window from 0x8000_0000 -> ACCESS + MEM pair for trace_tb
 #                           -> cache_v8 with an AXI memory (prefetch off / on)
 # ============================================================================
 # The same port as coremark_trace.yml (coremark_trace/port: crt0.S, core_portme.c/.h, CoreMark 96a71e47, Ubuntu gcc,
 # rv64im_zicsr, -O2, 1 iteration), but linked with coremark_80000000/link_80000000.ld:
-#   ROM 0x8000_0000 32 KB, SRAM 0x8002_0000 128 KB, hit-monitor marker 0x8003_FFC0, UART 0x1000_1000 (non-cacheable).
+#   ONE RAM window 0x8000_0000 256 KB (code, data, stack), hit-monitor marker 0x8003_FFC0, UART 0x1000_1000 (non-cacheable).
 # Layout in the public test repository: coremark_80000000/{build_80000000.sh,link_80000000.ld}, coremark_trace/{port,tools},
 # same_binary_compare/common/install_spike.sh, trace_tb/{tb,tools}, cache_v8/. It lives outside coremark_trace/ so that
 # pushing it does not start coremark_trace.yml (which would replace results-coremark).
@@ -67,7 +67,7 @@ jobs:
       - name: Spike -> ACCESS file, MEM file, pair check
         run: |
           set -eo pipefail
-          timeout 900 $HOME/spike-sbc/bin/spike --isa=rv64im_zicsr -m0x80000000:0x8000,0x80020000:0x20000,0x10001000:0x1000 \
+          timeout 900 $HOME/spike-sbc/bin/spike --isa=rv64im_zicsr -m0x80000000:0x40000,0x10001000:0x1000 \
               --pc=0x80000000 --log-commits --log=spike.log files/program.elf > files/spike_console.txt 2>&1 \
               || echo "spike exit code $?" | tee -a files/spike_console.txt
           wc -l spike.log | tee -a files/spike_console.txt
