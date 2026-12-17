@@ -1,0 +1,10 @@
+== 5_hpdcache (HPDcache standalone (trace), prefetch on): /home/runner/work/test_dose_4/test_dose_4/trace_tb/data/coremark/cva6_80000000/access.txt + /home/runner/work/test_dose_4/test_dose_4/trace_tb/data/coremark/cva6_80000000/mem.txt -> /home/runner/work/test_dose_4/test_dose_4/res/5_hpdcache_pf1
+building (Verilator 5.020 2024-01-01 rev (Debian 5.020-1), 64 files, PF=1) -> /home/runner/work/test_dose_4/test_dose_4/work/obj_pf1
+PASS 5_hpdcache (pf=1): summary: ACCESS file access.txt: 140538 accesses sent (110361 loads, 30177 stores; non-cacheable 0 loads, 0 stores), 0 widened (misaligned)
+summary: ACCESS file access.txt: 140538 accesses sent (110361 loads, 30177 stores; non-cacheable 0 loads, 0 stores), 0 widened (misaligned)
+summary: 140538 answers; 110361 loads checked, 0 data mismatches, 0 answer errors, 0 format errors, 0 unsupported
+summary: 161631 cycles after reset, 161171 from the first request taken to the last answer (first offered at cycle 1, first taken at cycle 257: the wait between is the directory init, excluded)
+summary: HPDcache events: read_req 110406 read_miss 54 write_req 30177 write_miss 45 uncached 0 prefetch 4 on_hold 74 rollback 0 stall 20881
+summary: AXI: 54 line reads, 0 line write-backs, 0 single reads, 0 single writes; prefetcher: 8 arms, 4 steals, 4 answers
+summary: AXI memory: 12 unknown-line read bursts (warning: zeros returned, as Spike memory), 0 protocol errors, 0 MEM file errors
+run.sh exit code 0

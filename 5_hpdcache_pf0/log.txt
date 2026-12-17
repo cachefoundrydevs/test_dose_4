@@ -1,0 +1,35 @@
+tb_hpdcache_trace: ACCESS file access.txt, 256 sets x 4 ways x 64 B, MSHR 1 x 8, mem 128 bits, WT 0 WB 1, PF 0 (4 engines, 4 lines), max in flight 8
+AXI memory: 618 lines read from mem.txt (65536 slots, read latency 1, write latency 1)
+WARNING AXI MEMORY: read of line 0x8002a800 (not in the MEM file, never written) at cycle 261: zeros returned
+WARNING AXI MEMORY: read of line 0x8002a780 (not in the MEM file, never written) at cycle 281: zeros returned
+WARNING AXI MEMORY: read of line 0x8002a6c0 (not in the MEM file, never written) at cycle 285: zeros returned
+WARNING AXI MEMORY: read of line 0x8002a700 (not in the MEM file, never written) at cycle 309: zeros returned
+WARNING AXI MEMORY: read of line 0x8002a740 (not in the MEM file, never written) at cycle 338: zeros returned
+WARNING AXI MEMORY: read of line 0x8002a680 (not in the MEM file, never written) at cycle 4148: zeros returned
+WARNING AXI MEMORY: read of line 0x8002a640 (not in the MEM file, never written) at cycle 4152: zeros returned
+WARNING AXI MEMORY: read of line 0x8002a600 (not in the MEM file, never written) at cycle 22388: zeros returned
+WARNING AXI MEMORY: read of line 0x8002a5c0 (not in the MEM file, never written) at cycle 22600: zeros returned
+WARNING AXI MEMORY: read of line 0x8002a580 (not in the MEM file, never written) at cycle 22624: zeros returned
+progress: 20000 accesses sent at cycle 24421
+progress: 40000 accesses sent at cycle 46207
+progress: 60000 accesses sent at cycle 68728
+progress: 80000 accesses sent at cycle 92759
+progress: 100000 accesses sent at cycle 114859
+progress: 120000 accesses sent at cycle 137175
+progress: 140000 accesses sent at cycle 160808
+AXI memory summary:
+  reads : 54 bursts (54 line bursts, 0 single beats), 216 beats, 3456 bytes
+  writes: 0 bursts (0 line bursts, 0 single beats), 0 beats, 0 bytes with strobe
+  lines : 618 from the MEM file, 0 made by writes, 618 slots used of 65536
+  unknown-line read bursts (answered with zeros): 12
+  UART characters written to uart_out.txt: 0
+  protocol watch-dog hits: 0, MEM file errors: 0
+summary: ACCESS file access.txt: 140538 accesses sent (110361 loads, 30177 stores; non-cacheable 0 loads, 0 stores), 0 widened (misaligned)
+summary: 140538 answers; 110361 loads checked, 0 data mismatches, 0 answer errors, 0 format errors, 0 unsupported
+summary: 161631 cycles after reset, 161171 from the first request taken to the last answer (first offered at cycle 1, first taken at cycle 257: the wait between is the directory init, excluded)
+summary: HPDcache events: read_req 110406 read_miss 54 write_req 30177 write_miss 45 uncached 0 prefetch 0 on_hold 74 rollback 0 stall 20879
+summary: AXI: 54 line reads, 0 line write-backs, 0 single reads, 0 single writes; prefetcher: 0 arms, 0 steals, 0 answers
+summary: AXI memory: 12 unknown-line read bursts (warning: zeros returned, as Spike memory), 0 protocol errors, 0 MEM file errors
+TEST PASSED
+- /home/runner/work/test_dose_4/test_dose_4/same_binary_compare/5_hpdcache/tb/tb_hpdcache_trace.sv:1116: Verilog $finish
+simulation exit code 0
