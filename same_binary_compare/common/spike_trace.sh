@@ -16,7 +16,8 @@
 #          up to and including that store.
 # INPUTS   $1 ELF, $2 output folder, $3 tools folder (with spike2trace.pl and bin2linehex.pl; a way's src/tools)
 #          env: SPIKE (spike binary; default: spike on PATH), RAM_BASE_HEX (80000000), RAM_BYTES (1048576),
-#               MARK_HEX (800fffc0), SPIKE_TIMEOUT (900 s)
+#               MARK_HEX (800fffc0), SPIKE_TIMEOUT (900 s), SPIKE_MEM (-m0x80000000:0x10000000: Spike memory map),
+#               SPIKE_PC (empty: start at the ELF entry; e.g. 0x10000 for a ROM build)
 # OUTPUTS  <out>/trace.txt, ram_image.hex, rom_image.hex, image.bin, trace_summary.txt (key=value), elf_sha256.txt,
 #          spike_console.txt, spike_log_head.txt, spike_log_tail.txt  (spike.log itself is deleted: ~100 MB)
 # EXAMPLE  SPIKE=$HOME/spike/bin/spike bash common/spike_trace.sh coremark.elf out/trace 1_cache_v8_pf_off/src/tools
@@ -41,11 +42,11 @@ cd "$OUT"
 
 perl "$HERE/elf_tool.pl" check "$ELF_ABS" --ram-base "$RAM_BASE_HEX" --ram-bytes "$RAM_BYTES" | tee elf_check.txt
 bash "$HERE/hash_binary.sh" "$ELF_ABS" elf_sha256.txt > /dev/null
-perl "$HERE/elf_tool.pl" image "$ELF_ABS" image.bin
+perl "$HERE/elf_tool.pl" image "$ELF_ABS" image.bin --ram-base "$RAM_BASE_HEX"
 
 echo "spike: $(command -v "$SPIKE"), commit $(cat "$(dirname "$(command -v "$SPIKE")")/../spike_commit.txt" 2>/dev/null || echo unknown)" | tee spike_console.txt
 set +e
-timeout "$SPIKE_TIMEOUT" "$SPIKE" --isa=rv64imafdc_zicsr_zifencei -m0x80000000:0x10000000 --log-commits --log=spike.log \
+timeout "$SPIKE_TIMEOUT" "$SPIKE" --isa=rv64imafdc_zicsr_zifencei ${SPIKE_MEM:--m0x80000000:0x10000000} ${SPIKE_PC:+--pc=$SPIKE_PC} --log-commits --log=spike.log \
     "$ELF_ABS" >> spike_console.txt 2>&1
 RC=$?
 set -e

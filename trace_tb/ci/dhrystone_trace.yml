@@ -1,5 +1,7 @@
 # ============================================================================
 # dhrystone_trace.yml  -  Dhrystone (riscv-tests) -> ACCESS + MEM files for trace_tb -> cache_v8 with an AXI memory
+#                        two address maps: m80000000 (riscv-tests test.ld, code at 0x8000_0000) and rom_20000
+#                        (trace_tb/tools/dhrystone_rom_20000.ld: ROM 0x1_0000, SRAM 0x2_0000)
 # ============================================================================
 # Meant for the public test repository layout (the same as trace_tb.yml):
 #   trace_tb/{tb,tools}            the testbench, elf2mem.pl, check_files.pl, build_dhrystone.sh
@@ -12,14 +14,14 @@
 #            no compressed instructions) -> elf_tool.pl check -> Spike (pinned commit, cached, same key as trace_tb.yml)
 #            -> access.txt (spike_trace.sh: tohost cut, commit-count check; its END marker line removed, the testbench
 #            adds its own) ; elf2mem.pl -> mem.txt ; check_files.pl (perl replay of the pair: must pass)
-#   sim:     matrix PF 0 / 1, Icarus: tb_trace_axi + the cache; every load checked
-#   publish: branch results-dhrystone (ELF, access.txt.gz, mem.txt, summaries, sim results); only when files exist
+#   sim:     matrix map x PF 0 / 1, Icarus: tb_trace_axi + the cache; every load checked
+#   publish: branch results-dhrystone, one folder per map (ELF, access.txt.gz, mem.txt, summaries, sim results)
 # ============================================================================
 name: dhrystone trace
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/dhrystone_trace.yml', 'trace_tb/tools/build_dhrystone.sh']
+    paths: ['.github/workflows/dhrystone_trace.yml', 'trace_tb/tools/build_dhrystone.sh', 'trace_tb/tools/dhrystone_rom_20000.ld']
   workflow_dispatch:
     inputs:
       cache_dir:
@@ -41,6 +43,17 @@ jobs:
   files:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { map: m80000000, link: '', spike_mem: '-m0x80000000:0x10000000', spike_pc: '', ram_base: '80000000', ram_bytes: '1048576' }
+          - { map: rom_20000, link: 'trace_tb/tools/dhrystone_rom_20000.ld', spike_mem: '-m0x10000:0x10000,0x20000:0x40000', spike_pc: '0x10000', ram_base: '10000', ram_bytes: '327680' }
+    env:
+      RAM_BASE_HEX: ${{ matrix.ram_base }}
+      RAM_BYTES: ${{ matrix.ram_bytes }}
+      SPIKE_MEM: ${{ matrix.spike_mem }}
+      SPIKE_PC: ${{ matrix.spike_pc }}
     steps:
       - uses: actions/checkout@v4
       - name: RV64 compiler (xPack riscv-none-elf-gcc)
@@ -51,14 +64,15 @@ jobs:
             "https://github.com/xpack-dev-tools/riscv-none-elf-gcc-xpack/releases/download/v${XPACK_GCC}/xpack-riscv-none-elf-gcc-${XPACK_GCC}-linux-x64.tar.gz"
           tar -xzf "$RUNNER_TEMP/xpack.tgz" --strip-components=1 -C "$RUNNER_TEMP/xpack"
           "$RUNNER_TEMP/xpack/bin/riscv-none-elf-gcc" --version | head -1
-      - name: build Dhrystone (riscv-tests, rv64im, lp64)
+      - name: build Dhrystone (riscv-tests, rv64im, lp64, map ${{ matrix.map }})
         run: |
           set -eo pipefail
+          if [ -n "${{ matrix.link }}" ]; then export LINK_SCRIPT="$GITHUB_WORKSPACE/${{ matrix.link }}"; fi
           bash trace_tb/tools/build_dhrystone.sh "$RUNNER_TEMP/xpack/bin/riscv-none-elf-" build
           cp build/dhrystone.elf files/program.elf
           cp build/build_info.txt build/dhrystone.dump files/
-          echo "Dhrystone 2.1, riscv-tests $RISCV_TESTS_COMMIT benchmarks/dhrystone, xPack gcc $XPACK_GCC, rv64im_zicsr_zifencei lp64" > files/source.txt
-          perl $SBC/common/elf_tool.pl check files/program.elf | tee files/elf_check.txt
+          echo "Dhrystone 2.1, riscv-tests $RISCV_TESTS_COMMIT benchmarks/dhrystone, xPack gcc $XPACK_GCC, rv64im_zicsr_zifencei lp64, map ${{ matrix.map }}" > files/source.txt
+          perl $SBC/common/elf_tool.pl check files/program.elf --ram-base "$RAM_BASE_HEX" --ram-bytes "$RAM_BYTES" | tee files/elf_check.txt
           bash $SBC/common/hash_binary.sh files/program.elf files/elf_sha256.txt
       - name: Spike build dependencies
         run: |
@@ -89,7 +103,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: files
+          name: files-${{ matrix.map }}
           path: |
             files/
             !files/access.txt
@@ -102,16 +116,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        map: [m80000000, rom_20000]
         pf: [0, 1]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: files, path: files }
+        with: { name: files-${{ matrix.map }}, path: files }
       - name: Icarus
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq iverilog > /dev/null
           iverilog -V 2>&1 | head -1
-      - name: build and run (prefetch ${{ matrix.pf }})
+      - name: build and run (map ${{ matrix.map }}, prefetch ${{ matrix.pf }})
         run: |
           mkdir -p res run
           gunzip -c files/access.txt.gz > run/access.txt
@@ -145,7 +160,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sim-pf${{ matrix.pf }}
+          name: sim-${{ matrix.map }}-pf${{ matrix.pf }}
           path: res
 
   publish:
@@ -157,13 +172,18 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: artifacts }
         continue-on-error: true
-      - name: publish to branch results-dhrystone (only if the files job made the ACCESS file)
+      - name: publish to branch results-dhrystone (one folder per map; only if an ACCESS file was made)
         run: |
           mkdir -p /tmp/out
-          if [ ! -s artifacts/files/access.txt.gz ]; then echo "no ACCESS file: results branch not changed"; exit 0; fi
-          cp -r artifacts/files /tmp/out/files
-          for p in 0 1; do if [ -d artifacts/sim-pf$p ]; then cp -r artifacts/sim-pf$p /tmp/out/sim-pf$p; fi; done
-          { for p in 0 1; do cat /tmp/out/sim-pf$p/result.txt 2>/dev/null || echo "NO RESULT pf=$p"; done; } | tee /tmp/out/summary.txt
+          : > /tmp/out/summary.txt
+          for map in m80000000 rom_20000; do
+            if [ ! -s artifacts/files-$map/access.txt.gz ]; then echo "NO ACCESS FILE $map" | tee -a /tmp/out/summary.txt; continue; fi
+            mkdir -p /tmp/out/$map
+            cp -r artifacts/files-$map /tmp/out/$map/files
+            for p in 0 1; do if [ -d artifacts/sim-$map-pf$p ]; then cp -r artifacts/sim-$map-pf$p /tmp/out/$map/sim-pf$p; fi; done
+            for p in 0 1; do echo "$map: $(cat /tmp/out/$map/sim-pf$p/result.txt 2>/dev/null || echo "NO RESULT pf=$p")"; done | tee -a /tmp/out/summary.txt
+          done
+          if ! ls /tmp/out/*/files/access.txt.gz > /dev/null 2>&1; then echo "no ACCESS file: results branch not changed"; exit 0; fi
           { echo "commit=$(git rev-parse HEAD)"; echo "cache=$CACHE_DIR"; echo "run=${{ github.run_id }}"; } > /tmp/out/run_info.txt
           git config user.name tester; git config user.email tester@users.noreply.github.com
           git checkout --orphan results-dhrystone; git rm -rq --cached . ; git clean -fdq
