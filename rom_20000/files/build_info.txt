@@ -1,0 +1,10 @@
+program      : Dhrystone 2.1 (riscv-tests benchmarks/dhrystone), NUMBER_OF_RUNS 500
+riscv-tests  : 61d7d4863db26c864aeeb84c8381b614b762085e
+compiler     : riscv-none-elf-gcc (xPack GNU RISC-V Embedded GCC x86_64) 14.2.0
+march / mabi : rv64im_zicsr_zifencei / lp64
+gcc options  : -U_FORTIFY_SOURCE -DPREALLOCATE=1 -mcmodel=medany -static -std=gnu99 -O2 -ffast-math -fno-common -fno-builtin-printf -fno-tree-loop-distribute-patterns -Wno-implicit-int -Wno-implicit-function-declaration
+link options : -static -nostdlib -nostartfiles -lm -lgcc -T dhrystone_rom_20000.ld
+size         :
+     text	   data	    bss	    dec	    hex	filename
+     8082	     16	  10312	  18410	   47ea	/home/runner/work/test_dose_4/test_dose_4/build/dhrystone.elf
+compressed instructions in the disassembly: 0
