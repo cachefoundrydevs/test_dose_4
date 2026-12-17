@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: tools
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq verilator > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq verilator time > /dev/null
           verilator --version
       - name: lint new and reference (warnings shown, an error in the new cache fails)
         shell: bash
@@ -186,9 +186,11 @@ jobs:
           for d in artifacts/lint artifacts/equiv-* artifacts/coremark-*; do [ -d "$d" ] && cp -r "$d" /tmp/res/; done
           mkdir -p /tmp/res/trace; cp -r artifacts/ncf-trace/coremark_trace/out/* /tmp/res/trace/ 2>/dev/null || true
           {
-            cat /tmp/res/lint/result.txt 2>/dev/null
-            for f in /tmp/res/equiv-*/result.txt; do [ -f "$f" ] && cat "$f"; done
-            for f in /tmp/res/coremark-*/result.txt; do [ -f "$f" ] && cat "$f"; done
+            # every line tolerates a missing file (bash -e): on 2026-12-16 the lint job lost its runner, its result.txt was
+            # missing and this step stopped before writing anything, so the 11 equivalence passes were never published
+            cat /tmp/res/lint/result.txt 2>/dev/null || echo "FAIL lint: no result (job did not finish)"
+            for f in /tmp/res/equiv-*/result.txt; do if [ -f "$f" ]; then cat "$f"; fi; done
+            for f in /tmp/res/coremark-*/result.txt; do if [ -f "$f" ]; then cat "$f"; fi; done
             for pf in 0 1; do
               r=/tmp/res/coremark-ref-pf$pf/summary.txt; n=/tmp/res/coremark-new-pf$pf/summary.txt
               if [ -s "$r" ] && [ -s "$n" ] && grep -q '^PASS' /tmp/res/coremark-ref-pf$pf/result.txt && grep -q '^PASS' /tmp/res/coremark-new-pf$pf/result.txt; then

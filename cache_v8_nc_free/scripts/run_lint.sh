@@ -22,11 +22,16 @@ for top in l1d_top l1d_top_single_port l1d_top_single_l2; do
             l1d_top_single_l2)   files=$(${which}_single_l2);;
         esac
         log="$OUT/${which}_${top}.log"
-        verilator $FLAGS -I"$(${which}_inc)" --top-module $top $files > "$log" 2>&1
+        # time limit per call, peak memory recorded (the 2026-12-16 run lost its runner during this step, so every log
+        # is also printed as soon as its call ends: it reaches the job log even if the runner is lost again)
+        /usr/bin/time -f "peak memory %M KB, %e s" -o "$log.time" timeout 1200 \
+            verilator $FLAGS -I"$(${which}_inc)" --top-module $top $files > "$log" 2>&1
         rc=$?
+        [ $rc -eq 124 ] && echo "%Error: time limit (1200 s) reached" >> "$log"
         warnings=$(grep -c '^%Warning' "$log")
         errors=$(grep -c '^%Error' "$log")
-        echo "$which $top: exit $rc, $warnings warnings, $errors errors" | tee -a "$OUT/lint_summary.txt"
+        echo "$which $top: exit $rc, $warnings warnings, $errors errors, $(cat "$log.time" 2>/dev/null | tail -1)" | tee -a "$OUT/lint_summary.txt"
+        grep -m 20 "^%Error" "$log" | sed "s/^/    /"
         if [ "$which" = new ] && { [ $errors -ne 0 ] || [ $rc -ne 0 ]; }; then fail=1; fi
         grep -o '^%Warning-[A-Z0-9_]*' "$log" | sort | uniq -c | sort -rn > "$OUT/${which}_${top}_types.txt"
     done

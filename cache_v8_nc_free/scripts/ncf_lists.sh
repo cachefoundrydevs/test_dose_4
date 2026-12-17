@@ -8,24 +8,25 @@
 # REF = the published comment-free cache (cache_v7_freeze/{rtl,wrapper}) with ONE file replaced from ref_overlay/
 # (l1d_mshr_entry.v: the version with the failed-prefetch drop fix), so REF is exactly the source the new cache was made
 # from. Nothing in cache_v7_freeze is overwritten: the overlay is swapped into the list.
+# files_sim.f has CRLF line endings: the CRs are stripped here (Verilator takes "file.v\r" literally; Icarus does not).
 NCF_DIR=cache_v8_nc_free
 REF_DIR=cache_v7_freeze
 new_inc() { echo "$NCF_DIR/rtl/include"; }
 ref_inc() { echo "$REF_DIR/rtl/include"; }
 list_from_f() {   # $1 = .f file, $2 = prefix for its relative paths
-    grep -v -e '^//' -e '^-i' -e '^[[:space:]]*$' "$1" | sed "s#^#$2/#"
+    tr -d "\r" < "$1" | grep -v -e '^//' -e '^-i' -e '^[[:space:]]*$' | sed "s#^#$2/#"
 }
 new_rtl()         { list_from_f "$NCF_DIR/rtl/files.f" "$NCF_DIR"; }
 new_single_port() { new_rtl; echo "$NCF_DIR/wrapper/l1d_top_single_port.v"; }
 new_single_l2()   { new_rtl; echo "$NCF_DIR/L2_port_arbiter/l2_port_arbiter.v"; echo "$NCF_DIR/L2_port_arbiter/l1d_top_single_l2.v"; }
 ref_rtl() {
-    grep -E '^\.\./rtl/' "$REF_DIR/cache_for_vivado/files_sim.f" | sed "s#^\.\./#$REF_DIR/#" |
+    tr -d "\r" < "$REF_DIR/cache_for_vivado/files_sim.f" | grep -E '^\.\./rtl/' | sed "s#^\.\./#$REF_DIR/#" |
         sed "s#^$REF_DIR/rtl/bank/miss/l1d_mshr_entry\.v\$#$NCF_DIR/ref_overlay/l1d_mshr_entry.v#"
 }
 ref_single_port() { ref_rtl; echo "$REF_DIR/wrapper/l1d_top_single_port.v"; }
 ref_single_l2()   { ref_rtl; echo "$NCF_DIR/ref_overlay/L2_port_arbiter/l2_port_arbiter.v"; echo "$NCF_DIR/ref_overlay/L2_port_arbiter/l1d_top_single_l2.v"; }
 l2_side() {
-    grep -E '^\.\./dummy_l2/' "$REF_DIR/cache_for_vivado/files_sim.f" | sed "s#^\.\./#$REF_DIR/#"
+    tr -d "\r" < "$REF_DIR/cache_for_vivado/files_sim.f" | grep -E '^\.\./dummy_l2/' | sed "s#^\.\./#$REF_DIR/#"
     echo "$REF_DIR/wrapper/l2_axi_id_retag.v"
     echo "$REF_DIR/wrapper/l2_bank_axi_merge.v"
 }
