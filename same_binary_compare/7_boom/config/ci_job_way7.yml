@@ -1,0 +1,124 @@
+# ============================================================================
+# ci_job_way7.yml - GitHub Actions JOB SNIPPET for way 7 (SonicBOOM v3 in Chipyard), NOT yet wired into ci/same_binary_compare.yml
+# ============================================================================
+# Purpose: run 7_boom/run.sh on the binary of the "binary" job, in the style of the way3 / way4 / way6 jobs.
+# How to wire it in (later, after review):
+#   1. paste the "way7:" block below under "jobs:" of ci/same_binary_compare.yml (indent 2 spaces, as way6)
+#   2. add 7 to the "ways" input description / default if wanted, and "way7" to the "needs:" of the collect job
+# Inputs:  artifact "binary" (program.elf), env SBC (= same_binary_compare), needs.binary.outputs.{elf,image}_sha256
+# Outputs: artifact way-7_boom (res/7_boom/: verdict.txt counts.txt elf_sha256.txt log.txt ...)
+# Caches:  sbc-cy-tools-... (Verilator 5.022 + firtool 1.75.0 + Spike libs, ~25 min to build) and sbc-cy-sim-<CONFIG>-<stamp>
+#          (the built simulator; with a hit the job skips the Chipyard clone and the whole build). Same keys as
+#          ci/boom_same_binary.yml, so the standalone workflow and this job share them. Both caches are saved even
+#          when the run fails (explicit actions/cache/save with if: always()).
+# Tools:   apt (dtc, jq, flex / bison for Verilator, ...), the runner's JDK 17, 16 GB swap. Not tested on GitHub yet
+#          (written offline, 2026-12-17).
+# ============================================================================
+  way7:
+    needs: binary
+    if: contains(format(',{0},', inputs.ways || '1,2,3,4,5,6'), ',7,')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      SBC_CY_HOME: /home/runner/sbc_chipyard
+      CY_CONFIG: SameBinaryMediumBoomConfig
+      CY_WAY: 7_boom
+      CY_SCALA: 7_boom/config/SameBinaryBoomConfigs.scala
+    steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
+      - name: this repository (scripts)
+        uses: actions/checkout@v4
+        with:
+          path: td4
+      - name: disk space, swap, apt tools
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift || true
+          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 > /dev/null && sudo swapon /swapfile2
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq git curl make g++ perl python3 jq device-tree-compiler autoconf flex bison help2man \
+               libfl2 libfl-dev zlib1g-dev ccache > /dev/null
+          command -v java > /dev/null || sudo apt-get install -y -qq openjdk-17-jdk-headless > /dev/null
+          java -version; dtc --version; df -h / ; free -g
+      - name: cache keys
+        id: keys
+        run: |
+          . td4/$SBC/common/chipyard/chipyard.conf
+          T=$(sha256sum < td4/$SBC/common/chipyard/setup_tools.sh | cut -c1-12)
+          echo "tools=sbc-cy-tools-v$VERILATOR_VERSION-$VERILATOR_SOURCE-$FIRTOOL_VERSION-${CY_SPIKE_COMMIT:0:7}-$T" >> "$GITHUB_OUTPUT"
+          S=$(bash td4/$SBC/common/chipyard/build_sim.sh --config "$CY_CONFIG" --scala "td4/$SBC/$CY_SCALA" --print-stamp)
+          echo "sim=sbc-cy-sim-$CY_CONFIG-$S-$T" >> "$GITHUB_OUTPUT"
+      - name: restore tools
+        id: tools
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/sbc_chipyard/tools
+          key: ${{ steps.keys.outputs.tools }}
+      - name: restore simulator
+        id: sim
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/sbc_chipyard/sim/${{ env.CY_CONFIG }}
+          key: ${{ steps.keys.outputs.sim }}
+      - name: tools (Verilator 5.022, firtool 1.75.0, Spike libs) if not cached
+        run: bash td4/$SBC/common/chipyard/setup_tools.sh "$SBC_CY_HOME/tools"
+      - name: tools complete?
+        id: tools_ok
+        if: always()
+        run: |
+          echo "ok=$( [ -f "$SBC_CY_HOME/tools/env.sh" ] && echo 1 || echo 0 )" >> "$GITHUB_OUTPUT"
+      - name: save tools
+        if: always() && steps.tools.outputs.cache-hit != 'true' && steps.tools_ok.outputs.ok == '1'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: /home/runner/sbc_chipyard/tools
+          key: ${{ steps.keys.outputs.tools }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: binary
+          path: binary
+      - name: same binary as the binary job?
+        run: |
+          H=$(sha256sum < binary/program.elf | cut -c1-64)
+          echo "ELF $H, binary job ${{ needs.binary.outputs.elf_sha256 }}"; [ "$H" = "${{ needs.binary.outputs.elf_sha256 }}" ]
+      - name: BOOM build (Chipyard setup + simulator build when it is not cached; no ELF)
+        timeout-minutes: 270
+        continue-on-error: true
+        run: |
+          bash td4/$SBC/$CY_WAY/run.sh --build-only --setup --config "$CY_CONFIG" --out "res/$CY_WAY" 2>&1 | tee build_console.txt
+          mkdir -p "res/$CY_WAY" && mv build_console.txt "res/$CY_WAY/build_console.txt"
+      - name: simulator complete?
+        id: sim_ok
+        if: always()
+        run: |
+          echo "ok=$( [ -x "$SBC_CY_HOME/sim/$CY_CONFIG/simulator" ] && [ -f "$SBC_CY_HOME/sim/$CY_CONFIG/stamp" ] && echo 1 || echo 0 )" >> "$GITHUB_OUTPUT"
+      - name: save simulator
+        if: always() && steps.sim.outputs.cache-hit != 'true' && steps.sim_ok.outputs.ok == '1'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: /home/runner/sbc_chipyard/sim/${{ env.CY_CONFIG }}
+          key: ${{ steps.keys.outputs.sim }}
+      - name: BOOM run (the ELF on the built simulator)
+        if: steps.sim_ok.outputs.ok == '1'
+        timeout-minutes: 50
+        continue-on-error: true
+        env:
+          SIM_TIMEOUT: '2700'
+        run: |
+          bash td4/$SBC/$CY_WAY/run.sh binary/program.elf --config "$CY_CONFIG" --out "res/$CY_WAY" 2>&1 | tee console.txt
+          mkdir -p "res/$CY_WAY" && mv console.txt "res/$CY_WAY/console.txt"
+      - name: check the hash of the run
+        if: always()
+        run: |
+          R=res/$CY_WAY
+          for f in $R/log.txt $R/build_verilog.log $R/build_sim.log; do [ -f "$f" ] && [ $(stat -c %s "$f") -gt 5000000 ] && gzip -9 "$f"; done
+          [ -f $R/counts.txt ] || { echo "no counts"; exit 0; }
+          grep -q "^image_sha256=${{ needs.binary.outputs.image_sha256 }}$" $R/elf_sha256.txt || { echo "IMAGE HASH DIFFERS" | tee -a $R/verdict.txt; exit 1; }
+          cat $R/verdict.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: way-7_boom
+          path: res
