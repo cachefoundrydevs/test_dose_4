@@ -1,0 +1,161 @@
+# ============================================================================
+# coremark_80000000.yml  -  our own CoreMark port linked in the 0x8000_0000 range -> ACCESS + MEM pair for trace_tb
+#                           -> cache_v8 with an AXI memory (prefetch off / on)
+# ============================================================================
+# The same port as coremark_trace.yml (coremark_trace/port: crt0.S, core_portme.c/.h, CoreMark 96a71e47, Ubuntu gcc,
+# rv64im_zicsr, -O2, 1 iteration), but linked with coremark_80000000/link_80000000.ld:
+#   ROM 0x8000_0000 32 KB, SRAM 0x8002_0000 128 KB, hit-monitor marker 0x8003_FFC0, UART 0x1000_1000 (non-cacheable).
+# Layout in the public test repository: coremark_80000000/{build_80000000.sh,link_80000000.ld}, coremark_trace/{port,tools},
+# same_binary_compare/common/install_spike.sh, trace_tb/{tb,tools}, cache_v8/. It lives outside coremark_trace/ so that
+# pushing it does not start coremark_trace.yml (which would replace results-coremark).
+# Jobs: files (build, Spike, access.txt, mem.txt, pair check) -> sim (PF 0 / 1, Icarus, trace_tb) -> publish
+#       (branch results-coremark-80000000, only when the ACCESS file was made)
+# ============================================================================
+name: coremark 80000000
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/coremark_80000000.yml', 'coremark_80000000/**']
+  workflow_dispatch:
+    inputs:
+      cache_dir:
+        description: 'cache to test: cache_v8 or cache_v7_freeze'
+        required: false
+        default: 'cache_v8'
+permissions:
+  contents: write
+concurrency:
+  group: coremark-80000000
+  cancel-in-progress: false
+env:
+  SPIKE_COMMIT: 129eaa195093de986dda812ba283f923f6883062        # as trace_tb.yml
+  COREMARK_SHA: 96a71e474305e2ba177bcc5427a46f5429582bc8        # as the ROM build (coremark_trace.yml)
+  SBC: same_binary_compare
+  CACHE_DIR: ${{ inputs.cache_dir || 'cache_v8' }}
+  MARK_ADDR_TB: "64'h0000_0000_8003_FFC0"                       # hit-monitor marker of this build (testbench define)
+jobs:
+  files:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: compiler and Spike build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq device-tree-compiler libboost-regex-dev libboost-system-dev gcc-riscv64-unknown-elf binutils-riscv64-unknown-elf > /dev/null
+          riscv64-unknown-elf-gcc --version | head -1
+      - name: cache the ISA simulator build (pinned commit)
+        id: spike_cache
+        uses: actions/cache@v4
+        with:
+          path: ~/spike-sbc
+          key: spike-sbc-${{ env.SPIKE_COMMIT }}
+      - name: build the ISA simulator (Spike)
+        if: steps.spike_cache.outputs.cache-hit != 'true'
+        run: SPIKE_COMMIT=$SPIKE_COMMIT bash $SBC/common/install_spike.sh "$HOME/spike-sbc"
+      - name: build CoreMark at 0x8000_0000
+        run: |
+          set -eo pipefail
+          mkdir -p files coremark_80000000/build
+          git clone --quiet https://github.com/eembc/coremark.git coremark_80000000/build/coremark
+          git -C coremark_80000000/build/coremark checkout --quiet $COREMARK_SHA
+          PORT_DIR=coremark_trace/port TOOLS_DIR=coremark_trace/tools ITERATIONS=1 \
+              bash coremark_80000000/build_80000000.sh 2>&1 | tee files/build.log
+          cp coremark_80000000/build/coremark.elf files/program.elf
+          cp coremark_80000000/build/coremark.dump coremark_80000000/build/coremark_commit.txt files/
+          riscv64-unknown-elf-readelf -h -l files/program.elf | grep -E 'Entry|LOAD' | tee files/elf_layout.txt
+      - name: Spike -> ACCESS file, MEM file, pair check
+        run: |
+          set -eo pipefail
+          timeout 900 $HOME/spike-sbc/bin/spike --isa=rv64im_zicsr -m0x80000000:0x8000,0x80020000:0x20000,0x10001000:0x1000 \
+              --pc=0x80000000 --log-commits --log=spike.log files/program.elf > files/spike_console.txt 2>&1 \
+              || echo "spike exit code $?" | tee -a files/spike_console.txt
+          wc -l spike.log | tee -a files/spike_console.txt
+          perl coremark_trace/tools/spike2trace.pl spike.log files/access.txt | tee files/trace_summary.txt
+          cp coremark_80000000/build/mem.txt files/mem.txt
+          perl trace_tb/tools/check_files.pl files/access.txt files/mem.txt | tee files/check_files.txt
+          head -40 files/access.txt > files/access_head.txt
+          gzip -k -9 files/access.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: files
+          path: |
+            files/
+            !files/access.txt
+
+  sim:
+    needs: files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        pf: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: files, path: files }
+      - name: Icarus
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq iverilog > /dev/null
+          iverilog -V 2>&1 | head -1
+      - name: build and run (prefetch ${{ matrix.pf }})
+        run: |
+          mkdir -p res run
+          gunzip -c files/access.txt.gz > run/access.txt
+          cp files/mem.txt run/mem.txt
+          if [ -f "$CACHE_DIR/wrapper/files.f" ]; then LIST=$CACHE_DIR/wrapper/files.f; else LIST=$CACHE_DIR/cache_for_vivado/files_sim.f; fi
+          FILES=$(perl -ne 's/\r//; s/\s*\/\/.*//; s/^\s+|\s+$//g; print "$ENV{CACHE_DIR}/$1\n" if m{^(?:\.\./)?((?:rtl|dummy_l2|wrapper)/\S+\.v)$}' \
+                  "$LIST" | tr '\n' ' ')
+          echo "cache $CACHE_DIR (list $LIST): $(echo $FILES | wc -w) cache files, marker $MARK_ADDR_TB" | tee res/build_info.txt
+          set +e
+          iverilog -g2012 -I$CACHE_DIR/rtl/include -DHITMON_NO_STOP -DPF=${{ matrix.pf }} "-DMON_MARK_ADDR=$MARK_ADDR_TB" \
+              -s tb_trace_axi -o tb.vvp \
+              $FILES trace_tb/tb/axi_mem_slave_file.v trace_tb/tb/l1d_hit_monitor.v trace_tb/tb/tb_trace_axi.v > res/build.log 2>&1
+          BUILD_RC=$?
+          tail -30 res/build.log
+          if [ $BUILD_RC -ne 0 ]; then echo "FAIL pf=${{ matrix.pf }} (build, rc $BUILD_RC)" | tee res/result.txt; exit 1; fi
+          cd run
+          timeout 13000 vvp -n ../tb.vvp +ACCESS_FILE=access.txt +MEM_FILE=mem.txt > ../res/run.log 2>&1
+          echo "run exit code $?" >> ../res/run.log
+          cd ..
+          grep -E "ERROR|WARNING|L1D-HITMON|TEST PASSED|TEST FAILED|summary|AXI memory|  (reads|writes|lines|unknown|UART|protocol)" res/run.log \
+              | head -300 > res/key_lines.txt
+          tail -60 res/run.log > res/run_tail.txt
+          cp run/v8_hit_miss_report.txt res/ 2>/dev/null || echo "no hit monitor report" > res/v8_hit_miss_report.txt
+          cp run/uart_out.txt res/ 2>/dev/null || true
+          if tail -1 res/run.log | grep -q "run exit code" && grep -q "^TEST PASSED" res/run.log; then
+            echo "PASS pf=${{ matrix.pf }}" > res/result.txt
+          else
+            echo "FAIL pf=${{ matrix.pf }}: $(grep -m1 -E 'TEST FAILED|ERROR' res/run.log | cut -c1-240)" > res/result.txt
+          fi
+          cat res/result.txt res/v8_hit_miss_report.txt
+          gzip -9 res/run.log
+          grep -q "^PASS" res/result.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sim-pf${{ matrix.pf }}
+          path: res
+
+  publish:
+    needs: [files, sim]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts }
+        continue-on-error: true
+      - name: publish to branch results-coremark-80000000 (only if the files job made the ACCESS file)
+        run: |
+          mkdir -p /tmp/out
+          if [ ! -s artifacts/files/access.txt.gz ]; then echo "no ACCESS file: results branch not changed"; exit 0; fi
+          cp -r artifacts/files /tmp/out/files
+          for p in 0 1; do if [ -d artifacts/sim-pf$p ]; then cp -r artifacts/sim-pf$p /tmp/out/sim-pf$p; fi; done
+          { for p in 0 1; do cat /tmp/out/sim-pf$p/result.txt 2>/dev/null || echo "NO RESULT pf=$p"; done; } | tee /tmp/out/summary.txt
+          { echo "commit=$(git rev-parse HEAD)"; echo "cache=$CACHE_DIR"; echo "run=${{ github.run_id }}"; } > /tmp/out/run_info.txt
+          git config user.name tester; git config user.email tester@users.noreply.github.com
+          git checkout --orphan results-coremark-80000000; git rm -rq --cached . ; git clean -fdq
+          cp -r /tmp/out/. .; git add -A; git commit -qm "coremark 80000000 results"; git push -f origin results-coremark-80000000
