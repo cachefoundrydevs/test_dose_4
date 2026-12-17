@@ -58,6 +58,27 @@ On GitHub: copy the public part to the test repository (section "Publishing the 
 | 3 `3_cva6` | the full CVA6 core (2b5dbdf, profile_perf64_axi) running the ELF in its Verilator TestHarness; HPDcache 64 KB / 4-way / 64 B (`--shape published`: 32 KB / 8-way / 16 B) | Verilator 5.050 | HPDcache events (read / write requests, primary read / write misses, on hold), load-port split (sent, killed, cacheable, uncached), committed instructions / loads / stores | same |
 | 4 `4_xiangshan` | the full XiangShan core (ab70188, MinimalConfig + DefaultConfig L1D 64 KB / 4-way / 64 B) running the flat image, ends at a cycle limit | XiangShan emu (Verilator) | XSPerf: miss queue allocations (load / store), merges, load-pipe events, store buffer, rob commit counts | same |
 
+## Ways 5 to 12: other open-source D-caches (source only, 2026-12-16)
+
+Copied from their public repositories at the head commit of 2026-12-16 (tracked files, no `.git`, no submodules,
+files over 5 MB left out). **Not built, not run, not in `run_all.sh` yet**; each folder's README gives upstream,
+commit, licence, where the D-cache is, how it would run, and the missing submodules. They are added one at a time
+(config/, run.sh, counts.txt for collect.pl) when a comparison uses them.
+
+| way | folder | D-cache | language | licence | kind of run |
+|---|---|---|---|---|---|
+| 5 | `5_hpdcache` | HPDcache standalone (cv-hpdcache 963b087) | SV | Solderpad 2.1 | cache only: `run.sh <access.txt> <mem.txt>` (same files and AXI memory model as `../trace_tb/`; 64 KB / 4 / 64 B, PLRU, 1 port); **runs, PASS** (2026-12-17), in run_all.sh and the CI workflow |
+| 6 | `6_xuantie_c910` | XuanTie C910 L1D + L2 (openc910 b91c909) | Verilog | Apache 2.0 | full OoO core |
+| 7 | `7_boom` | SonicBOOM non-blocking L1D (riscv-boom 53cf7ac) | Chisel | BSD-3 | full OoO core (Chipyard, not copied) |
+| 8 | `8_rocket` | Rocket DCache / NBDcache (rocket-chip 052ab7b) | Chisel | Apache 2.0 / BSD | full in-order core |
+| 9 | `9_blackparrot` | BlackParrot bp_be_dcache (4a2cef1) | SV | BSD-style | full core |
+| 10 | `10_naxriscv` | NaxRiscv DataCache (9f452d5) | SpinalHDL | MIT | full OoO core |
+| 11 | `11_nutshell` | NutShell Cache (aa012af) | Chisel | Mulan PSL v2 | full in-order core |
+| 12 | `12_openpiton` | OpenPiton L1.5 + L2 (1c6bfd2; `piton/verif/` left out) | Verilog | BSD + GPLv2 parts | full many-core (core CVA6) |
+
+Not copied: Sargantana (bsc-loca, its repository has no D-cache), and the L2 / LLC caches (XiangShan CoupledL2 /
+HuanCun / OpenLLC, SiFive InclusiveCache, PULP axi_llc, BaseJump bsg_cache).
+
 ## Inputs: which ELF works
 `common/elf_tool.pl check` decides: ELF64 little-endian RISC-V, entry = 0x8000_0000, all loadable segments in RAM,
 a `tohost` symbol (CVA6's harness and Spike end on a write to it, like CVA6's `verif/tests/custom/env`), and for
@@ -142,11 +163,18 @@ No other network access: our own scripts are bash + perl (core modules only).
    should carry `[skip ci]` (other workflows force-push their `results-*` branches); note the results-branch SHAs first.
 5. Watch Actions -> "same binary compare"; results on branch `results-same-binary` (unchanged if no way produced counts).
 
-## Known risks (not run yet)
+## Runs on GitHub (test_dose_4)
+| run | commit | result |
+|---|---|---|
+| 1 (49756629812) | 6824b65 | way 3 CVA6: PASS, golden 5 / 5 (723 827 instr, 110 361 loads, 30 177 stores, 556 613 cycles, 98 lines); way 4 XiangShan: ran to the cycle limit, 54 lines (11 load + 43 store), 42 merged, 0 prefetch fills; ways 1 / 2: skipped, the trace step failed (`common/spike_trace.sh` used a relative tools path after `cd`; fixed: made absolute). Same image sha256 12b31438...5335 on every way. Branch `results-same-binary` 959d9be |
+| 2 (49775094282) | e5dc34f | running (all four ways, with the fix) |
+
+## Known risks
+- Way 3 risk below is settled by run 1 (harness run with the ELF works, golden 5 / 5).
 - Way 3 runs the harness binary directly with cook's arguments (cook's run recipe accepts only cook-compiled tests);
   the harness preloads the ELF and ends on tohost. Golden: SUCCESS after 556 613 cycles for the default binary.
   Whether the harness build needs the cook toolchain configuration (CONFIG_DIR) is not checked: the earlier workflow set it.
-- Way 4 has no exit detection (cycle limit); counts after the program's end are only safe without memory accesses.
+- Way 4 has no exit detection (run 1: no `--ref` counts because the trace step failed; its committed loads / stores were still 110 361 / 30 177, equal to CVA6) (cycle limit); counts after the program's end are only safe without memory accesses.
 - Ways 1 / 2 local: the RAM-window overlay and the 4 extra monitor connections are new; the public flow (CI) is the one
   that passed before. The Verilator define-quoting bug is fixed by the generated `replay_defines.vh` (not yet run).
 - Spike is pinned to a newer commit than the earlier (unpinned) runs: the golden counts check it.

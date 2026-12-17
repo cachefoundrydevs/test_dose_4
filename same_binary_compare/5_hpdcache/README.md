@@ -1,9 +1,13 @@
 # 5_hpdcache - HPDcache (OpenHW / CEA), standalone L1 D-cache, trace replay
 
-**Status (2026-12-16): testbench, configuration and run.sh complete, checked offline only (see "Offline checks"
-below: bash -n, file list, port names of every instance, configuration keys, every HPDcache `$fatal` condition by
-hand). It has NOT been built or run yet: no simulator on the machine where it was written. The first CI run will show
-compile and run problems. It is not yet part of run_all.sh / ci/same_binary_compare.yml.**
+**Status (2026-12-17): built and run on GitHub Actions: PASS with the prefetcher off and on** (test_dose_4 run 50004105295,
+workflow `ci/hpdcache_trace.yml`, Verilator 5.020, CVA6 CoreMark pair `trace_tb/data/coremark/cva6_80000000`): 140 538
+accesses, 110 361 loads checked, 0 mismatches; 54 lines fetched (9 load + 45 store misses, the same as our cache with
+the prefetcher off and XiangShan), 74 requests on hold, hit 99.909 % (way 3 definition), 161 171 cycles (AXI read
+latency 1, no L2 latency: not comparable with our replay cycles). Prefetch on: hwpf_stride armed 8 times, 4 prefetch
+requests, same misses. First run 50003699335 failed on a comment in trace_tb/tb/axi_mem_slave_file.v that Verilator
+read as a directive (fixed). Part of `../run_all.sh` (`--ways ... 5`) and `../ci/same_binary_compare.yml` (job way5) since
+2026-12-17.**
 
 HPDcache runs here as a **cache only**, in the same way as our ways 1 and 2. It is not a full core like ways 3 (CVA6)
 and 4 (XiangShan). It reads the **same two input files** as our generic testbench `../../trace_tb/`: the ACCESS file
