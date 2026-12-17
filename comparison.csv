@@ -1,0 +1,45 @@
+table,#,item,Ours v8, prefetch off,Ours v8, prefetch on,CVA6 HPDcache, our shape,XiangShan L1D,HPDcache standalone (trace),comparable
+complete,1,Cache size / ways / line,64 KB / 4 / 64 B,64 KB / 4 / 64 B,64 KB / 4 / 64 B,64 KB / 4 / 64 B (set-PLRU),64 KB / 4 / 64 B,–
+complete,2,Prefetcher,off,on,off (HPDcache prefetcher not used by CVA6),Stream / Stride / Berti present (fills split in prefetch_fills),off,–
+complete,3,What drives the cache,"Spike trace replay (committed accesses only, up to 8 in flight)","Spike trace replay (committed accesses only, up to 8 in flight)",full CVA6 core,full XiangShan core (MinimalConfig + 64 KB L1D),"trace replay, one requester port (committed accesses only, up to 8 in flight)",–
+complete,4,Simulator,icarus,icarus,Verilator (Verilator 5.0502026-07-01 rev v5.050),XiangShan emu (Verilator),Verilator 5.0202024-01-01 rev (Debian 5.020-1),–
+complete,5,Pass check,"PASS 1_cache_v8_pf_off (icarus, pf=0): summary: 140539 accesses sent, 140539 answers, 110361 loads checked against the ISA simulator, 207072 cycles","PASS 2_cache_v8_pf_on (icarus, pf=1): summary: 140539 accesses sent, 140539 answers, 110361 loads checked against the ISA simulator, 206901 cycles",PASS 3_cva6 (64 KB / 4 / 64 B): * SUCCESS * (tohost = 0) after 556613 cycles,PASS 4_xiangshan: committed loads / stores = Spike (110361 / 30177); ended at the cycle limit (emu exit 0),"PASS 5_hpdcache (pf=0): summary: ACCESS file access.txt: 140538 accesses sent (110361 loads, 30177 stores; non-cacheable 0 loads, 0 stores), 0 widened (misaligned)",–
+complete,6,Design / results folder,cache_v8 (trace replay) / 1_cache_v8_pf_off/,cache_v8 (trace replay) / 2_cache_v8_pf_on/,CVA6 2b5dbdfc09603647e343838f62ab70252d72af1b (profile_perf64_axi_ours) / 3_cva6/,XiangShan ab70188 MinimalL1D64Config / 4_xiangshan/,cv-hpdcache 963b0870 standalone (trace replay) / 5_hpdcache/,–
+complete,B,PROGRAM (same binary),,,,,,
+complete,7,Committed instructions,723819,723819,723827,1133431,723819,✔ (XiangShan: + final loop to the cycle limit)
+complete,8,Committed loads,110361,110361,110361,110361,110361,✔
+complete,9,Committed stores,30177,30177,30177,30177,30177,✔
+complete,10,Load requests seen,110356 (committed loads replayed (monitor-classified)),110356 (committed loads replayed (monitor-classified)),111444 (cacheable loads sent and not killed (ld_cacheable)),116511 (load-pipe requests (incl. replays and speculation)),110361 (cacheable loads of the ACCESS file (replay: no wrong path)),✘
+complete,11,Wrong-path loads (seen - committed),0,0,1083 cacheable + 374 uncached,n/c,0,✘
+complete,12,Store requests,"30176 (committed stores replayed (monitor-classified, + END marker))","30176 (committed stores replayed (monitor-classified, + END marker))",30177 (store requests (write_req)),13749 (store-buffer line writes to the D-cache),30177 (cacheable stores of the ACCESS file),✘
+complete,13,read_req (CVA6: loads + write-miss line reads),-,-,111488,-,110406,✘
+complete,14,Lines fetched from L2 (primary misses + prefetch fills),54,59,98,54,54,✔
+complete,15,of which load misses,9,9,54,11,9,✔
+complete,16,of which store misses,45,28,44,43,45,✔
+complete,17,of which prefetch fills,0,22,0,0,0,✔
+complete,18,Merged (secondary) misses,49 (12 load + 37 store),36 (11 load + 25 store),"1 (requests on hold (replay table), not split)",42 (30 load + 12 store),"74 (requests on hold (replay table, any reason), not split)",✔ (depends on accesses in flight)
+complete,19,Load-pipe hit / miss events,–,–,–,114724 / 782 (incl. replays),–,✘
+complete,20,Lines fetched per 1000 committed accesses,0.384,0.420,0.697,0.384,0.384,✔
+complete,21,Bytes refilled (lines x line size),3456 B,3776 B,6272 B,3456 B,3456 B,✔
+complete,22,Merged share = merged / (demand misses + merged),47.6 %,49.3 %,1.0 %,43.8 %,57.8 %,✔
+complete,23,Prefetch share of fills,0.0 %,37.3 %,0.0 %,0.0 %,0.0 %,✔
+complete,24,"Hit %, each design's own definition",99.927 % (monitor hit / requests),99.948 % (monitor hit / requests),99.930 % ((requests - primary misses - on hold) / requests),98.466 % (load-pipe hit / load_req (replays included)),99.909 % ((requests - primary misses - on hold) / requests (as way 3)),✘
+complete,25,Cycles,"206854 (trace replay, not a core)","206683 (trace replay, not a core)","556613 (whole program, reset to tohost (harness count))",n/c (no program exit detected; emu cycleCnt 1500000 (limit)),"161171 (trace replay, first request to last answer, AXI read latency 1 (HPDcache directory init excluded))",✘
+complete,26,Miss type,"program touches 54 lines of 64 B (3.4 KB), fits the cache; 54 demand fetches <= lines touched: cold only","program touches 54 lines of 64 B (3.4 KB), fits the cache; 37 demand fetches <= lines touched: cold only","program touches 54 lines of 64 B (3.4 KB), fits the cache; 98 demand fetches > lines touched (+44): wrong-path lines or evictions","program touches 54 lines of 64 B (3.4 KB), fits the cache; 54 demand fetches <= lines touched: cold only","program touches 54 lines of 64 B (3.4 KB), fits the cache; 54 demand fetches <= lines touched: cold only",✔
+
+table,cache,kind,requests,hit,merged,miss,hit_pct,primary_miss_pct,basis
+exact,"Ours v8, prefetch off",load,110356,110335,12,9,99.981,0.008,"committed accesses (monitor, exact)"
+exact,"Ours v8, prefetch off",store,30176,30094,37,45,99.728,0.149,"committed accesses (monitor, exact)"
+exact,"Ours v8, prefetch off",all,140532,140429,49,54,99.927,0.038,"committed accesses (monitor, exact)"
+exact,"Ours v8, prefetch on",load,110356,110336,11,9,99.982,0.008,"committed accesses (monitor, exact)"
+exact,"Ours v8, prefetch on",store,30176,30123,25,28,99.824,0.093,"committed accesses (monitor, exact)"
+exact,"Ours v8, prefetch on",all,140532,140459,36,37,99.948,0.026,"committed accesses (monitor, exact)"
+exact,"CVA6 HPDcache, our shape",load,111444,111390,-,54,99.952,0.048,cacheable requests the core sent (includes wrong-path loads)
+exact,"CVA6 HPDcache, our shape",store,30177,30133,-,44,99.854,0.146,cacheable requests the core sent (includes wrong-path loads)
+exact,"CVA6 HPDcache, our shape",all,141621,141522,1,98,99.930,0.069,cacheable requests the core sent (includes wrong-path loads)
+exact,XiangShan L1D,load,110361,110320,30,11,99.963,0.010,loads: committed (hits derived); stores: store-buffer line writes
+exact,XiangShan L1D,store,13749,13694,12,43,99.600,0.313,loads: committed (hits derived); stores: store-buffer line writes
+exact,XiangShan L1D,all,124110,124014,42,54,99.923,0.044,loads: committed (hits derived); stores: store-buffer line writes
+exact,HPDcache standalone (trace),load,110361,110352,-,9,99.992,0.008,cacheable accesses of the ACCESS file; misses from HPDcache events (load = read_miss - write_miss)
+exact,HPDcache standalone (trace),store,30177,30132,-,45,99.851,0.149,cacheable accesses of the ACCESS file; misses from HPDcache events (load = read_miss - write_miss)
+exact,HPDcache standalone (trace),all,140538,140410,74,54,99.909,0.038,cacheable accesses of the ACCESS file; misses from HPDcache events (load = read_miss - write_miss)
