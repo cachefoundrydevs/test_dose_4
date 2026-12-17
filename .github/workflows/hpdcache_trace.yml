@@ -1,0 +1,82 @@
+# ============================================================================
+# hpdcache_trace.yml  -  way 5 of same_binary_compare: HPDcache standalone, replaying a trace_tb ACCESS + MEM pair
+# ============================================================================
+# Standalone workflow for the first runs of way 5 (fast to repeat; same_binary_compare.yml runs every way for hours).
+# Layout in the public test repository: same_binary_compare/{common,5_hpdcache}, trace_tb/{tb,tools,data}.
+# Jobs: sim (matrix PF 0 / 1: Verilator build of tb_hpdcache_trace.sv + HPDcache + the trace_tb AXI memory model,
+#       replay, every load checked) -> publish (branch results-hpdcache, only when a run wrote verdict.txt)
+# Input pair: input "data" = a folder under trace_tb/data (default coremark/cva6_80000000, the default binary of
+# same_binary_compare, so the counts compare with ways 1 - 4).
+# ============================================================================
+name: hpdcache trace
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/hpdcache_trace.yml', 'same_binary_compare/5_hpdcache/run.sh', 'same_binary_compare/5_hpdcache/config/**', 'same_binary_compare/5_hpdcache/tb/**']
+  workflow_dispatch:
+    inputs:
+      data:
+        description: 'trace_tb/data folder with access.txt + mem.txt'
+        required: false
+        default: 'coremark/cva6_80000000'
+permissions:
+  contents: write
+concurrency:
+  group: hpdcache-trace
+  cancel-in-progress: false
+env:
+  DATA: ${{ inputs.data || 'coremark/cva6_80000000' }}
+jobs:
+  sim:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        pf: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verilator, C++ compiler
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq verilator g++ make perl > /dev/null
+          verilator --version
+      - name: way 5 (HPDcache, prefetch ${{ matrix.pf }}) on trace_tb/data/${{ env.DATA }}
+        run: |
+          set +e
+          D=trace_tb/data/$DATA
+          ELF_OPT=""; for e in "$D"/*.elf; do [ -f "$e" ] && ELF_OPT="--elf $e"; done
+          timeout 13000 bash same_binary_compare/5_hpdcache/run.sh "$D/access.txt" "$D/mem.txt" \
+              --out res/5_hpdcache_pf${{ matrix.pf }} --pf ${{ matrix.pf }} --work work $ELF_OPT > res_console.txt 2>&1
+          echo "run.sh exit code $?" >> res_console.txt
+          mkdir -p res/5_hpdcache_pf${{ matrix.pf }}; mv res_console.txt res/5_hpdcache_pf${{ matrix.pf }}/console.txt
+          tail -40 res/5_hpdcache_pf${{ matrix.pf }}/console.txt
+          [ -f res/5_hpdcache_pf${{ matrix.pf }}/build.log ] && tail -60 res/5_hpdcache_pf${{ matrix.pf }}/build.log
+          cat res/5_hpdcache_pf${{ matrix.pf }}/verdict.txt 2>/dev/null || echo "no verdict.txt"
+          for f in res/5_hpdcache_pf${{ matrix.pf }}/log.txt res/5_hpdcache_pf${{ matrix.pf }}/build.log; do [ -f "$f" ] && gzip -9 -k "$f" && [ $(stat -c %s "$f") -gt 5000000 ] && rm "$f"; done
+          grep -q '^PASS' res/5_hpdcache_pf${{ matrix.pf }}/verdict.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hpdcache-pf${{ matrix.pf }}
+          path: res
+
+  publish:
+    needs: sim
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+        continue-on-error: true
+      - name: publish to branch results-hpdcache (only if a run wrote verdict.txt)
+        run: |
+          mkdir -p /tmp/out
+          for p in 0 1; do if [ -d artifacts/hpdcache-pf$p ]; then cp -r artifacts/hpdcache-pf$p/. /tmp/out/; fi; done
+          if ! ls /tmp/out/*/verdict.txt > /dev/null 2>&1; then echo "no verdict: results branch not changed"; exit 0; fi
+          cat /tmp/out/*/verdict.txt | tee /tmp/out/summary.txt
+          { echo "commit=$(git rev-parse HEAD)"; echo "data=$DATA"; echo "run=${{ github.run_id }}"; } > /tmp/out/run_info.txt
+          git config user.name tester; git config user.email tester@users.noreply.github.com
+          git checkout --orphan results-hpdcache; git rm -rq --cached . ; git clean -fdq
+          cp -r /tmp/out/. .; git add -A; git commit -qm "hpdcache trace results"; git push -f origin results-hpdcache

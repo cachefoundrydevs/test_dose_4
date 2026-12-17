@@ -229,11 +229,11 @@ module axi_mem_slave_file #(
     // ---- work variables of the clocked block (blocking, this block only) ----
     integer                     mem_fd;                           // MEM file handle
     integer                     char_code;                        // character from $fgetc
-    integer                     scan_count;                       // fields read by $fscanf
-    integer                     ignored_result;                   // unused system-task result
     reg [ADDR_WIDTH-1:0]        file_addr;                        // address field of a MEM line
     reg [LINE_BITS-1:0]         file_data;                        // data field of a MEM line
     integer                     file_line_number;                 // text line of the MEM file
+    integer                     addr_digits;                      // hex digits of the address field read
+    integer                     data_digits;                      // hex digits of the data field read
     integer                     slot_index;                       // slot found / made, -1 none
     integer                     probe_slot;                       // slot being probed
     integer                     probe_count;                      // probes so far
@@ -326,6 +326,29 @@ module axi_mem_slave_file #(
     endtask
 
     // ======================================================================
+    // hex digit of a character: 0..15, or -1 when the character is not a hex digit (MEM file parser)
+    // ======================================================================
+    function integer hex_value;
+        input integer character;                                  // character code from $fgetc
+        begin
+            if (character >= 48 && character <= 57)       hex_value = character - 48;        // '0'..'9'
+            else if (character >= 97 && character <= 102) hex_value = character - 97 + 10;   // 'a'..'f'
+            else if (character >= 65 && character <= 70)  hex_value = character - 65 + 10;   // 'A'..'F'
+            else                                          hex_value = -1;
+        end
+    endfunction
+
+    // the same as 4 bits (only called for a hex digit)
+    function [3:0] hex_nibble;
+        input integer character;                                  // character code from $fgetc
+        integer       value;                                      // 0..15
+        begin
+            value      = hex_value(character);
+            hex_nibble = value[3:0];
+        end
+    endfunction
+
+    // ======================================================================
     // skip the rest of the current text line of a file
     // ======================================================================
     task skip_to_line_end;
@@ -370,13 +393,31 @@ module axi_mem_slave_file #(
                         skip_to_line_end(mem_fd);
                         file_line_number = file_line_number + 1;
                     end else begin                                // "<addr> <data>"
-                        ignored_result = $ungetc(char_code, mem_fd);
-                        file_data  = {LINE_BITS{1'b0}};
-                        scan_count = $fscanf(mem_fd, "%h %h", file_addr, file_data);
+                        // Parsed one character at a time with $fgetc only (2026-12-17). The earlier $ungetc +
+                        // $fscanf("%h %h") into the 512-bit file_data worked in Icarus but is not portable: Vivado
+                        // xsim can lose the pushed-back character or cut a 128-digit %h field. char_code holds the
+                        // first address digit here.
+                        file_addr   = {ADDR_WIDTH{1'b0}};
+                        file_data   = {LINE_BITS{1'b0}};
+                        addr_digits = 0;
+                        data_digits = 0;
+                        while (hex_value(char_code) >= 0) begin  // address digits
+                            file_addr   = {file_addr[ADDR_WIDTH-5:0], hex_nibble(char_code)};
+                            addr_digits = addr_digits + 1;
+                            char_code   = $fgetc(mem_fd);
+                        end // while (address)
+                        while (char_code == CHAR_SPACE || char_code == CHAR_TAB) begin
+                            char_code = $fgetc(mem_fd);
+                        end // while (blanks)
+                        while (hex_value(char_code) >= 0) begin  // data digits, most significant first
+                            file_data   = {file_data[LINE_BITS-5:0], hex_nibble(char_code)};
+                            data_digits = data_digits + 1;
+                            char_code   = $fgetc(mem_fd);
+                        end // while (data)
                         file_line_number = file_line_number + 1;
-                        if (scan_count != 2) begin
-                            $display("ERROR MEM FILE: %0s line %0d is not '<address hex> <data hex>'",
-                                     mem_file_name, file_line_number);
+                        if (addr_digits == 0 || data_digits == 0 || addr_digits > ADDR_WIDTH/4 || data_digits > LINE_BITS/4) begin
+                            $display("ERROR MEM FILE: %0s line %0d is not '<address hex> <data hex>' (%0d address digits, %0d data digits, at most %0d / %0d)",
+                                     mem_file_name, file_line_number, addr_digits, data_digits, ADDR_WIDTH/4, LINE_BITS/4);
                             file_errors = file_errors + 1;
                         end else begin
                             if (file_addr[OFFSET_BITS-1:0] != {OFFSET_BITS{1'b0}})
@@ -387,7 +428,9 @@ module axi_mem_slave_file #(
                             if (!line_from_file[slot_index]) lines_from_file = lines_from_file + 1;
                             line_from_file[slot_index] = 1'b1;
                         end
-                        skip_to_line_end(mem_fd);                 // trailing comment, CR, LF
+                        // rest of the line (CR, trailing comment); the newline itself ends it
+                        if (char_code == END_OF_FILE)        read_done = 1'b1;
+                        else if (char_code != CHAR_NEWLINE)  skip_to_line_end(mem_fd);
                     end
                 end // while (!read_done)
                 $fclose(mem_fd);
