@@ -24,8 +24,8 @@
 // INSTANTIATED BY : tb_trace_axi (instance u_axi_memory), 1 copy.
 // SIMULATION ONLY : file I/O, $display, behavioural memory. Never synthesised.
 //
-// MEMORY TABLE (sparse, no associative array: plain Verilog for Icarus,
-//   Verilator and Vivado xsim)
+// MEMORY TABLE (sparse, no associative array: plain Verilog that Icarus,
+//   Vivado xsim and Verilator all accept)
 //   MEM_LINES slots (a power of two). Slot = hash of the line number (line
 //   address / 64), linear probing on a collision; each slot keeps its line
 //   number (tag), a used flag and the 512-bit data. A write to a line not in
