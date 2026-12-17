@@ -1,0 +1,4 @@
+PASS s4_pf1_vpu_ecc (-DSEED=4 -DPF=1 -DEQ_VPU -DECC_PM=1 -DRUN_CYCLES=200000): dumps IDENTICAL 113219 lines (last cycle 201720); logs equal; self-check FAIL (not deciding: ECC flips)
+  speed: 28 cycles/s (201720 cycles in 7187 s, both runs in parallel)
+  ref: TEST FAILED: tb_nc_free_equiv (61 errors); EQUIV-DUMP: 113219 lines over 201740 cycles; coverage: 13606 L2 requests, 3 flushes + 4 cleans with the CPU silent, 13007 snoops taken (13007 sent, 6476 invalidate, 6272 present, 1153 dirty answers), ECC flips 134 data + 44 tag, 58 correctable pulses
+  new: TEST FAILED: tb_nc_free_equiv (61 errors); EQUIV-DUMP: 113219 lines over 201740 cycles; coverage: 13606 L2 requests, 3 flushes + 4 cleans with the CPU silent, 13007 snoops taken (13007 sent, 6476 invalidate, 6272 present, 1153 dirty answers), ECC flips 134 data + 44 tag, 58 correctable pulses

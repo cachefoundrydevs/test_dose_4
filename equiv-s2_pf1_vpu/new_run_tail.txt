@@ -1,0 +1,40 @@
+tb_nc_free_equiv: NEW (no NC support) build, seed 2, pf_enable 1, 200000 cycles, snoops 8 %, shared 10 %, ECC flips 0 per 1000 cycles, vector port 1
+SLOW 4475000: port 0 idx 1 kind 0 @0000000000038090 took 419 cycles (sent at cycle 28)
+SLOW 5245000: port 2 idx 4 kind 1 @000000000000c098 took 490 cycles (sent at cycle 34)
+SLOW 5425000: port 0 idx 2 kind 0 @00000000000100b0 took 463 cycles (sent at cycle 79)
+SLOW 5815000: port 0 idx 7 kind 0 @00000000000380e0 took 487 cycles (sent at cycle 94)
+SLOW 6345000: port 2 idx 7 kind 1 @00000000000101cf took 589 cycles (sent at cycle 45)
+SLOW 6525000: port 1 idx 3 kind 0 @000000000003417b took 616 cycles (sent at cycle 36)
+SLOW 6685000: port 2 idx 3 kind 1 @0000000000018168 took 636 cycles (sent at cycle 32)
+SLOW 6955000: VPU idx 5  load @0000000000038040 took 612 cycles
+SLOW 7125000: VPU idx 2 store @0000000000020140 took 646 cycles
+SLOW 7345000: VPU idx 4  load @00000000000340c0 took 652 cycles
+SLOW 7895000: VPU idx 1  load @000000000002c140 took 474 cycles
+SLOW 8065000: VPU idx 7 store @00000000000180c0 took 552 cycles
+SLOW 8535000: port 2 idx 1 kind 1 @000000000000c060 took 649 cycles (sent at cycle 204)
+SLOW 8635000: port 0 idx 0 kind 0 @000000000000c054 took 651 cycles (sent at cycle 212)
+SLOW 8645000: port 1 idx 4 kind 0 @000000000000c046 took 537 cycles (sent at cycle 327)
+SLOW 8725000: port 0 idx 3 kind 0 @0000000000014146 took 509 cycles (sent at cycle 363)
+SLOW 9665000: port 0 idx 4 kind 0 @00000000000140e8 took 612 cycles (sent at cycle 354)
+SLOW 9845000: port 1 idx 2 kind 0 @00000000000200c0 took 889 cycles (sent at cycle 95)
+SLOW 10315000: VPU idx 0 store @0000000000008140 took 642 cycles
+SLOW 10365000: port 1 idx 7 kind 0 @0000000000004148 took 623 cycles (sent at cycle 413)
+progress: cycle 20000, 1823 requests sent, 1801 answered
+progress: cycle 40000, 3464 requests sent, 3444 answered
+progress: cycle 60000, 5283 requests sent, 5252 answered
+progress: cycle 80000, 7008 requests sent, 6987 answered
+progress: cycle 100000, 8792 requests sent, 8768 answered
+progress: cycle 120000, 10504 requests sent, 10473 answered
+progress: cycle 140000, 12142 requests sent, 12119 answered
+progress: cycle 160000, 13984 requests sent, 13956 answered
+progress: cycle 180000, 15693 requests sent, 15677 answered
+progress: cycle 200000, 17405 requests sent, 17384 answered
+memory matches the reference after final flush
+coverage: 13783 L2 requests, 1 flushes + 5 cleans with the CPU silent, 12885 snoops taken (12885 sent, 6450 invalidate, 6254 present, 1241 dirty answers), ECC flips 0 data + 0 tag, 0 correctable pulses
+EQUIV-DUMP: 113907 lines over 201648 cycles
+stats: 17405 requests (LD 8697, ST 3522, LR 739, SC 237, AMO 444), 17405 answered; max latency per port: P0 1727 P1 1989 P2 1688 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 1319 458 327 362 688 1117 3682 5686
+VPU: 1846 vector loads, 1920 vector stores, 3766 answered; latency max 1639, mean 271, 366 answers in exactly 4 cycles
+TEST PASSED: tb_nc_free_equiv (17405 requests, seed 2)
+cache_v8_nc_free/tb/nc_free_equiv_common.vh:724: $finish called at 2016490000 (1ps)
+exit code 0

@@ -1,0 +1,34 @@
+WARNING: cache_v8/dummy_l2/l2_doc_line_memory.v:86: $readmemh(rom_image.hex): Not enough words in the file for the requested range [0:511].
+WARNING: cache_v8/dummy_l2/l2_doc_line_memory.v:86: $readmemh(rom_image.hex): Not enough words in the file for the requested range [0:511].
+WARNING: cache_v8/dummy_l2/l2_doc_line_memory.v:86: $readmemh(rom_image.hex): Not enough words in the file for the requested range [0:511].
+WARNING: cache_v8/dummy_l2/l2_doc_line_memory.v:86: $readmemh(rom_image.hex): Not enough words in the file for the requested range [0:511].
+L1D-HITMON: timed window START at cycle 6790
+progress: 20000 accesses sent at cycle 26698
+progress: 40000 accesses sent at cycle 57190
+progress: 60000 accesses sent at cycle 88182
+L1D-HITMON: timed window STOP at cycle 102935
+L1D-HITMON: END marker at cycle 106948
+---- window              ALL (reset to end): 106949 cycles ----
+             requests          hit       vc_hit       merged         miss     hit %
+loads           57434        57383            0           26           25    99.911
+stores          16969        16876            0           45           48    99.452
+all             74403        74259            0           71           73    99.806
+miss ratio (merged + miss) = 0.194 %   victim-cache hits = 0.000 %
+replays (later visits, not counted) = 71   prefetch ops seen = 0, fetches issued = 0
+---- window TIMED (start_time to stop_time): 96145 cycles ----
+             requests          hit       vc_hit       merged         miss     hit %
+loads           54362        54362            0            0            0   100.000
+stores          14426        14415            0            5            6    99.924
+all             68788        68777            0            5            6    99.984
+miss ratio (merged + miss) = 0.016 %   victim-cache hits = 0.000 %
+replays (later visits, not counted) = 5   prefetch ops seen = 0, fetches issued = 0
+bank 0: 17009 requests, 16972 hits (ALL window)
+bank 1: 17948 requests, 17910 hits (ALL window)
+bank 2: 18515 requests, 18481 hits (ALL window)
+bank 3: 20931 requests, 20896 hits (ALL window)
+L1D-HITMON: report written to hit_miss_report.txt; simulation stopped
+summary: 74926 accesses sent, 74926 answers, 57443 loads checked against the ISA simulator, 107174 cycles
+summary-nc: 511 of the accesses were non-cacheable (answered by the MMIO model)
+TEST PASSED
+cache_v8_nc_free/tb/tb_coremark_trace_nc_free.v:244: $finish called at 1071945000 (1ps)
+run exit code 0
