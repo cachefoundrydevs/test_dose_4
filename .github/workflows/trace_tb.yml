@@ -2,6 +2,7 @@
 # trace_tb.yml  -  generic trace testbench: ELF -> (ACCESS file, MEM file) -> D-cache with an AXI memory, Icarus
 # ============================================================================
 # Meant for the public test repository layout (the one same_binary_compare.yml way12 uses):
+#   cache_v8/{rtl,dummy_l2,wrapper}, cache_v8/wrapper/files.f                           the cache tested by default (input cache_dir)
 #   cache_v7_freeze/{rtl,dummy_l2,wrapper}, cache_v7_freeze/cache_for_vivado/files_sim.f   the cache (public copy)
 #   coremark_trace/tools/{spike2trace.pl,bin2linehex.pl}                                    used by spike_trace.sh
 #   same_binary_compare/common/{install_spike.sh,spike_trace.sh,elf_tool.pl,hash_binary.sh} Spike build and trace
@@ -31,6 +32,10 @@ on:
         description: 'AXI memory read latency in cycles (adds to the dummy L2 bridge path)'
         required: false
         default: '1'
+      cache_dir:
+        description: 'cache to test: cache_v8 (victim-slot fix, 2026-12-16) or cache_v7_freeze (older public copy)'
+        required: false
+        default: 'cache_v8'
 permissions:
   contents: write
 concurrency:
@@ -39,6 +44,7 @@ concurrency:
 env:
   SPIKE_COMMIT: 129eaa195093de986dda812ba283f923f6883062   # riscv-software-src/riscv-isa-sim (as same_binary_compare)
   SBC: same_binary_compare
+  CACHE_DIR: ${{ inputs.cache_dir || 'cache_v8' }}
 jobs:
   files:
     runs-on: ubuntu-24.04
@@ -126,11 +132,13 @@ jobs:
           gunzip -c files/access.txt.gz > run/access.txt
           cp files/mem.txt run/mem.txt
           # cache files of the public copy, order kept (lines ../rtl, ../dummy_l2, ../wrapper of files_sim.f)
-          FILES=$(perl -ne 's/\r//; s/\s*\/\/.*//; s/^\s+|\s+$//g; print "cache_v7_freeze/$1\n" if m{^(?:\.\./)?((?:rtl|dummy_l2|wrapper)/\S+\.v)$}' \
-                  cache_v7_freeze/cache_for_vivado/files_sim.f | tr '\n' ' ')
-          echo "$(echo $FILES | wc -w) cache files" | tee res/build_info.txt
+          # compile list of the cache under test: cache_v8/wrapper/files.f, or the older copy's cache_for_vivado/files_sim.f
+          if [ -f "$CACHE_DIR/wrapper/files.f" ]; then LIST=$CACHE_DIR/wrapper/files.f; else LIST=$CACHE_DIR/cache_for_vivado/files_sim.f; fi
+          FILES=$(perl -ne 's/\r//; s/\s*\/\/.*//; s/^\s+|\s+$//g; print "$ENV{CACHE_DIR}/$1\n" if m{^(?:\.\./)?((?:rtl|dummy_l2|wrapper)/\S+\.v)$}' \
+                  "$LIST" | tr '\n' ' ')
+          echo "cache $CACHE_DIR (list $LIST): $(echo $FILES | wc -w) cache files" | tee res/build_info.txt
           set +e
-          iverilog -g2012 -Icache_v7_freeze/rtl/include -DHITMON_NO_STOP -DPF=${{ matrix.pf }} -s tb_trace_axi -o tb.vvp \
+          iverilog -g2012 -I$CACHE_DIR/rtl/include -DHITMON_NO_STOP -DPF=${{ matrix.pf }} -s tb_trace_axi -o tb.vvp \
               $FILES trace_tb/tb/axi_mem_slave_file.v trace_tb/tb/l1d_hit_monitor.v trace_tb/tb/tb_trace_axi.v > res/build.log 2>&1
           BUILD_RC=$?
           tail -30 res/build.log
@@ -176,6 +184,7 @@ jobs:
           if ! ls /tmp/out/sim-pf*/result.txt > /dev/null 2>&1; then echo "no results: results branch not changed"; exit 0; fi
           cat /tmp/out/sim-pf*/result.txt | tee /tmp/out/summary.txt
           echo "commit=$(git rev-parse HEAD)" > /tmp/out/run_info.txt
+          echo "cache=$CACHE_DIR" >> /tmp/out/run_info.txt
           git config user.name tester; git config user.email tester@users.noreply.github.com
           git checkout --orphan results-trace-tb; git rm -rq --cached . ; git clean -fdq
           cp -r /tmp/out/. .; git add -A; git commit -qm "trace tb results"; git push -f origin results-trace-tb
