@@ -35,6 +35,8 @@ jobs:
       matrix:
         pf: [0, 1]
     steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
       - uses: actions/checkout@v4
       - name: Verilator, C++ compiler
         run: |
@@ -65,6 +67,8 @@ jobs:
     if: always()
     runs-on: ubuntu-24.04
     steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:

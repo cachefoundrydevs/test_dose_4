@@ -66,6 +66,8 @@ jobs:
       image_sha256: ${{ steps.hash.outputs.image_sha256 }}
       trace_ok: ${{ steps.trace.outputs.trace_ok }}
     steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
       - name: CVA6 sources (pinned, with submodules) - default binary only
         if: inputs.elf_url == ''
         uses: actions/checkout@v4
@@ -167,6 +169,8 @@ jobs:
         pf: [0, 1]
         sim: ${{ fromJSON(inputs.verilator_crosscheck && '["icarus","verilator"]' || '["icarus"]') }}
     steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: binary, path: binary }
@@ -227,6 +231,8 @@ jobs:
       matrix:
         shape: ${{ fromJSON(inputs.cva6_shape == 'both' && '["ours","published"]' || (inputs.cva6_shape == 'published' && '["published"]' || '["ours"]')) }}
     steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
       - name: CVA6 sources (pinned, with submodules)
         uses: actions/checkout@v4
         with:
@@ -369,6 +375,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
       - name: this repository (scripts)
         uses: actions/checkout@v4
         with:
@@ -405,6 +413,8 @@ jobs:
     if: always()
     runs-on: ubuntu-24.04
     steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { pattern: 'way-*', path: artifacts }
