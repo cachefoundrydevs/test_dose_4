@@ -1,0 +1,51 @@
+tb_trace_axi: ACCESS file access.txt, PF 1, L2LAT 7, max in flight 8, MEM_LINES 65536, marker 0x8003ffc0
+AXI memory: 222 lines read from mem.txt (65536 slots, read latency 1, write latency 1)
+WARNING AXI MEMORY: read of line 0x80003780 (not in the MEM file, never written) at cycle 44: zeros returned
+WARNING AXI MEMORY: read of line 0x800037c0 (not in the MEM file, never written) at cycle 75: zeros returned
+WARNING AXI MEMORY: read of line 0x80003800 (not in the MEM file, never written) at cycle 104: zeros returned
+WARNING AXI MEMORY: read of line 0x80003840 (not in the MEM file, never written) at cycle 137: zeros returned
+WARNING AXI MEMORY: read of line 0x80003880 (not in the MEM file, never written) at cycle 167: zeros returned
+WARNING AXI MEMORY: read of line 0x800038c0 (not in the MEM file, never written) at cycle 182: zeros returned
+WARNING AXI MEMORY: read of line 0x80003900 (not in the MEM file, never written) at cycle 186: zeros returned
+WARNING AXI MEMORY: read of line 0x80003940 (not in the MEM file, never written) at cycle 190: zeros returned
+WARNING AXI MEMORY: read of line 0x80003980 (not in the MEM file, never written) at cycle 254: zeros returned
+WARNING AXI MEMORY: read of line 0x800039c0 (not in the MEM file, never written) at cycle 278: zeros returned
+L1D-HITMON: timed window START at cycle 6753
+progress: 20000 accesses sent at cycle 26691
+progress: 40000 accesses sent at cycle 57660
+progress: 60000 accesses sent at cycle 89082
+L1D-HITMON: timed window STOP at cycle 104022
+L1D-HITMON: END marker at cycle 112716
+---- window              ALL (reset to end): 112717 cycles ----
+             requests          hit       vc_hit       merged         miss     hit %
+loads           57435        57381            0           34           20    99.906
+stores          16969        16893            0           39           37    99.552
+all             74404        74274            0           73           57    99.825
+miss ratio (merged + miss) = 0.175 %   victim-cache hits = 0.000 %
+replays (later visits, not counted) = 73   prefetch ops seen = 449, fetches issued = 19
+---- window TIMED (start_time to stop_time): 97269 cycles ----
+             requests          hit       vc_hit       merged         miss     hit %
+loads           54362        54362            0            0            0   100.000
+stores          14426        14416            0            5            5    99.931
+all             68788        68778            0            5            5    99.985
+miss ratio (merged + miss) = 0.015 %   victim-cache hits = 0.000 %
+replays (later visits, not counted) = 5   prefetch ops seen = 366, fetches issued = 5
+bank 0: 13879 requests, 13847 hits (ALL window)
+bank 1: 18574 requests, 18545 hits (ALL window)
+bank 2: 21028 requests, 20991 hits (ALL window)
+bank 3: 20923 requests, 20891 hits (ALL window)
+L1D-HITMON: report written to v8_hit_miss_report.txt; simulation stopped
+AXI memory summary:
+  reads : 77 bursts (77 line bursts, 0 single beats), 308 beats, 4928 bytes
+  writes: 511 bursts (0 line bursts, 511 single beats), 511 beats, 2044 bytes with strobe
+  lines : 222 from the MEM file, 1 made by writes, 223 slots used of 65536
+  unknown-line read bursts (answered with zeros): 49
+  UART characters written to uart_out.txt: 511
+  protocol watch-dog hits: 0, MEM file errors: 0
+summary: ACCESS file access.txt: 74926 accesses sent (57443 loads, 17483 stores, 511 non-cacheable)
+summary: 74926 answers; 57443 loads checked, 0 data mismatches, 0 other answer errors, 0 ACCESS format errors
+summary: 112990 cycles after reset, 112786 from the first request to the last answer
+summary: AXI memory: 49 unknown-line read bursts (warning: zeros returned, as Spike memory), 0 protocol errors, 0 MEM file errors, mem_err 0
+TEST PASSED
+trace_tb/tb/tb_trace_axi.v:701: $finish called at 1130095000 (1ps)
+run exit code 0
