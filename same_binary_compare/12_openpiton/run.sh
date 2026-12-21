@@ -160,7 +160,7 @@ cp "$OUT/mem.image" "$RUN/mem.image"; : > "$RUN/diag.ev"           # my_top.cpp 
 ARGS=("+sb_tohost=$TOHOST" "+sb_program_base=$RAM_BASE_HEX" "+sb_program_bytes=$(printf '%x' $((PROGRAM_LIMIT_BYTES)))"
       "+sb_image_bytes=$(printf '%x' "$PADDED_BYTES")" "+sb_max_cycles=$MAX_CYCLES" "+sb_stall_cycles=$STALL_CYCLES"
       "+sb_never_started=$NEVER_STARTED_CYCLES" "+sb_progress=$PROGRESS_EVERY"
-      "+max_cycle=$(( MAX_CYCLES * UPSTREAM_MAX_CYCLE_FACTOR + 100000 ))" "+TIMEOUT=$(( STALL_CYCLES * UPSTREAM_TIMEOUT_FACTOR ))")
+      "+max_cycle=$(( MAX_CYCLES * UPSTREAM_MAX_CYCLE_FACTOR + 100000 ))" "+TIMEOUT=$(( MAX_CYCLES * UPSTREAM_MAX_CYCLE_FACTOR + 100000 ))")   # upstream +TIMEOUT is an ABSOLUTE cycle limit (run 50729301576: FAIL(TIMEOUT) at 600 000 cycles with the program still running), not a stall limit; hangs are caught by +sb_stall_cycles
 set +e
 ( cd "$RUN" && timeout "$SIM_TIMEOUT" "$BUILD/bin/Vcmp_top" "${ARGS[@]}" ) > "$OUT/log.txt" 2>&1
 RC=$?
