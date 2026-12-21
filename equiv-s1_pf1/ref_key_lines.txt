@@ -1,0 +1,18 @@
+tb_nc_free_equiv: REFERENCE (with NC support) build, seed 1, pf_enable 1, 200000 cycles, snoops 8 %, shared 10 %, ECC flips 0 per 1000 cycles, vector port 0
+progress: cycle 20000, 2054 requests sent, 2030 answered
+progress: cycle 40000, 3973 requests sent, 3951 answered
+progress: cycle 60000, 5867 requests sent, 5843 answered
+progress: cycle 80000, 7970 requests sent, 7953 answered
+progress: cycle 100000, 9906 requests sent, 9882 answered
+progress: cycle 120000, 11943 requests sent, 11919 answered
+progress: cycle 140000, 13992 requests sent, 13976 answered
+progress: cycle 160000, 16036 requests sent, 16012 answered
+progress: cycle 180000, 17996 requests sent, 17983 answered
+progress: cycle 200000, 20124 requests sent, 20101 answered
+memory matches the reference after final flush
+coverage: 13374 L2 requests, 4 flushes + 2 cleans with the CPU silent, 12907 snoops taken (12907 sent, 6571 invalidate, 6211 present, 1037 dirty answers), ECC flips 0 data + 0 tag, 0 correctable pulses
+EQUIV-DUMP: 115180 lines over 201824 cycles
+stats: 20124 requests (LD 13159, ST 4843, LR 1178, SC 342, AMO 602), 20124 answered; max latency per port: P0 1616 P1 1858 P2 1788 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 2826 920 661 711 1221 1812 5428 6545
+TEST PASSED: tb_nc_free_equiv (20124 requests, seed 1)
+exit code 0

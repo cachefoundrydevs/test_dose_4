@@ -1,0 +1,52 @@
+FAIL lint: %Error or non-zero exit in the new cache, see new_*.log
+PASS s1_pf0 (-DSEED=1 -DPF=0 -DRUN_CYCLES=200000): dumps IDENTICAL 132515 lines (last cycle 201592); logs equal; self-check pass
+  speed: 44 cycles/s (201592 cycles in 4538 s, both runs in parallel)
+  ref: TEST PASSED: tb_nc_free_equiv (27257 requests, seed 1); EQUIV-DUMP: 132515 lines over 201612 cycles; coverage: 14187 L2 requests, 3 flushes + 3 cleans with the CPU silent, 13014 snoops taken (13014 sent, 6615 invalidate, 6118 present, 1393 dirty answers), ECC flips 0 data + 0 tag, 0 correctable pulses
+  new: TEST PASSED: tb_nc_free_equiv (27257 requests, seed 1); EQUIV-DUMP: 132515 lines over 201612 cycles; coverage: 14187 L2 requests, 3 flushes + 3 cleans with the CPU silent, 13014 snoops taken (13014 sent, 6615 invalidate, 6118 present, 1393 dirty answers), ECC flips 0 data + 0 tag, 0 correctable pulses
+PASS s1_pf1 (-DSEED=1 -DPF=1 -DRUN_CYCLES=200000): dumps IDENTICAL 115180 lines (last cycle 201804); logs equal; self-check pass
+  speed: 38 cycles/s (201804 cycles in 5235 s, both runs in parallel)
+  ref: TEST PASSED: tb_nc_free_equiv (20124 requests, seed 1); EQUIV-DUMP: 115180 lines over 201824 cycles; coverage: 13374 L2 requests, 4 flushes + 2 cleans with the CPU silent, 12907 snoops taken (12907 sent, 6571 invalidate, 6211 present, 1037 dirty answers), ECC flips 0 data + 0 tag, 0 correctable pulses
+  new: TEST PASSED: tb_nc_free_equiv (20124 requests, seed 1); EQUIV-DUMP: 115180 lines over 201824 cycles; coverage: 13374 L2 requests, 4 flushes + 2 cleans with the CPU silent, 12907 snoops taken (12907 sent, 6571 invalidate, 6211 present, 1037 dirty answers), ECC flips 0 data + 0 tag, 0 correctable pulses
+PASS s2_pf0_vpu (-DSEED=2 -DPF=0 -DEQ_VPU -DRUN_CYCLES=200000): dumps IDENTICAL 130135 lines (last cycle 201622); logs equal; self-check pass
+  speed: 69 cycles/s (201622 cycles in 2888 s, both runs in parallel)
+  ref: TEST PASSED: tb_nc_free_equiv (23737 requests, seed 2); EQUIV-DUMP: 130135 lines over 201642 cycles; coverage: 14513 L2 requests, 3 flushes + 4 cleans with the CPU silent, 12835 snoops taken (12835 sent, 6422 invalidate, 6013 present, 1600 dirty answers), ECC flips 0 data + 0 tag, 0 correctable pulses
+  new: TEST PASSED: tb_nc_free_equiv (23737 requests, seed 2); EQUIV-DUMP: 130135 lines over 201642 cycles; coverage: 14513 L2 requests, 3 flushes + 4 cleans with the CPU silent, 12835 snoops taken (12835 sent, 6422 invalidate, 6013 present, 1600 dirty answers), ECC flips 0 data + 0 tag, 0 correctable pulses
+PASS s2_pf1_vpu (-DSEED=2 -DPF=1 -DEQ_VPU -DRUN_CYCLES=200000): dumps IDENTICAL 113907 lines (last cycle 201628); logs equal; self-check pass
+  speed: 22 cycles/s (201628 cycles in 8833 s, both runs in parallel)
+  ref: TEST PASSED: tb_nc_free_equiv (17405 requests, seed 2); EQUIV-DUMP: 113907 lines over 201648 cycles; coverage: 13783 L2 requests, 1 flushes + 5 cleans with the CPU silent, 12885 snoops taken (12885 sent, 6450 invalidate, 6254 present, 1241 dirty answers), ECC flips 0 data + 0 tag, 0 correctable pulses
+  new: TEST PASSED: tb_nc_free_equiv (17405 requests, seed 2); EQUIV-DUMP: 113907 lines over 201648 cycles; coverage: 13783 L2 requests, 1 flushes + 5 cleans with the CPU silent, 12885 snoops taken (12885 sent, 6450 invalidate, 6254 present, 1241 dirty answers), ECC flips 0 data + 0 tag, 0 correctable pulses
+PASS s3_pf0_ecc (-DSEED=3 -DPF=0 -DECC_PM=1 -DRUN_CYCLES=200000): dumps IDENTICAL 132820 lines (last cycle 201605); logs equal; self-check FAIL (not deciding: ECC flips)
+  speed: 62 cycles/s (201605 cycles in 3203 s, both runs in parallel)
+  ref: TEST FAILED: tb_nc_free_equiv (85 errors); EQUIV-DUMP: 132820 lines over 201625 cycles; coverage: 14208 L2 requests, 2 flushes + 4 cleans with the CPU silent, 12952 snoops taken (12952 sent, 6525 invalidate, 6177 present, 1409 dirty answers), ECC flips 154 data + 40 tag, 66 correctable pulses
+  new: TEST FAILED: tb_nc_free_equiv (85 errors); EQUIV-DUMP: 132820 lines over 201625 cycles; coverage: 14208 L2 requests, 2 flushes + 4 cleans with the CPU silent, 12952 snoops taken (12952 sent, 6525 invalidate, 6177 present, 1409 dirty answers), ECC flips 154 data + 40 tag, 66 correctable pulses
+PASS s3_pf1_ecc (-DSEED=3 -DPF=1 -DECC_PM=1 -DRUN_CYCLES=200000): dumps IDENTICAL 115498 lines (last cycle 201637); logs equal; self-check FAIL (not deciding: ECC flips)
+  speed: 30 cycles/s (201637 cycles in 6545 s, both runs in parallel)
+  ref: TEST FAILED: tb_nc_free_equiv (50 errors); EQUIV-DUMP: 115498 lines over 201657 cycles; coverage: 13327 L2 requests, 5 flushes + 1 cleans with the CPU silent, 12937 snoops taken (12937 sent, 6490 invalidate, 6248 present, 1124 dirty answers), ECC flips 146 data + 41 tag, 60 correctable pulses
+  new: TEST FAILED: tb_nc_free_equiv (50 errors); EQUIV-DUMP: 115498 lines over 201657 cycles; coverage: 13327 L2 requests, 5 flushes + 1 cleans with the CPU silent, 12937 snoops taken (12937 sent, 6490 invalidate, 6248 present, 1124 dirty answers), ECC flips 146 data + 41 tag, 60 correctable pulses
+PASS s4_pf0_vpu_ecc (-DSEED=4 -DPF=0 -DEQ_VPU -DECC_PM=1 -DRUN_CYCLES=200000): dumps IDENTICAL 131246 lines (last cycle 201573); logs equal; self-check FAIL (not deciding: ECC flips)
+  speed: 69 cycles/s (201573 cycles in 2909 s, both runs in parallel)
+  ref: TEST FAILED: tb_nc_free_equiv (46 errors); EQUIV-DUMP: 131246 lines over 201593 cycles; coverage: 14611 L2 requests, 2 flushes + 4 cleans with the CPU silent, 13114 snoops taken (13114 sent, 6535 invalidate, 6200 present, 1594 dirty answers), ECC flips 141 data + 41 tag, 62 correctable pulses
+  new: TEST FAILED: tb_nc_free_equiv (46 errors); EQUIV-DUMP: 131246 lines over 201593 cycles; coverage: 14611 L2 requests, 2 flushes + 4 cleans with the CPU silent, 13114 snoops taken (13114 sent, 6535 invalidate, 6200 present, 1594 dirty answers), ECC flips 141 data + 41 tag, 62 correctable pulses
+PASS s4_pf1_vpu_ecc (-DSEED=4 -DPF=1 -DEQ_VPU -DECC_PM=1 -DRUN_CYCLES=200000): dumps IDENTICAL 113219 lines (last cycle 201720); logs equal; self-check FAIL (not deciding: ECC flips)
+  speed: 22 cycles/s (201720 cycles in 8921 s, both runs in parallel)
+  ref: TEST FAILED: tb_nc_free_equiv (61 errors); EQUIV-DUMP: 113219 lines over 201740 cycles; coverage: 13606 L2 requests, 3 flushes + 4 cleans with the CPU silent, 13007 snoops taken (13007 sent, 6476 invalidate, 6272 present, 1153 dirty answers), ECC flips 134 data + 44 tag, 58 correctable pulses
+  new: TEST FAILED: tb_nc_free_equiv (61 errors); EQUIV-DUMP: 113219 lines over 201740 cycles; coverage: 13606 L2 requests, 3 flushes + 4 cleans with the CPU silent, 13007 snoops taken (13007 sent, 6476 invalidate, 6272 present, 1153 dirty answers), ECC flips 134 data + 44 tag, 58 correctable pulses
+PASS s7_pf1_front_train (-DSEED=7 -DPF=1 -DL1D_PF_TRAIN_FRONT=1 -DRUN_CYCLES=200000): dumps IDENTICAL 114554 lines (last cycle 201677); logs equal; self-check pass
+  speed: 23 cycles/s (201677 cycles in 8538 s, both runs in parallel)
+  ref: TEST PASSED: tb_nc_free_equiv (19854 requests, seed 7); EQUIV-DUMP: 114554 lines over 201697 cycles; coverage: 13268 L2 requests, 2 flushes + 4 cleans with the CPU silent, 12926 snoops taken (12926 sent, 6601 invalidate, 6363 present, 1137 dirty answers), ECC flips 0 data + 0 tag, 0 correctable pulses
+  new: TEST PASSED: tb_nc_free_equiv (19854 requests, seed 7); EQUIV-DUMP: 114554 lines over 201697 cycles; coverage: 13268 L2 requests, 2 flushes + 4 cleans with the CPU silent, 12926 snoops taken (12926 sent, 6601 invalidate, 6363 present, 1137 dirty answers), ECC flips 0 data + 0 tag, 0 correctable pulses
+PASS tiny_s5_pf0_vpu (-DTINY -DSEED=5 -DPF=0 -DEQ_VPU -DMAINT_GAP=8000 -DRUN_CYCLES=200000): dumps IDENTICAL 128458 lines (last cycle 200411); logs equal; self-check pass
+  speed: 111 cycles/s (200411 cycles in 1803 s, both runs in parallel)
+  ref: TEST PASSED: tb_nc_free_equiv (21162 requests, seed 5); EQUIV-DUMP: 128458 lines over 200431 cycles; coverage: 14816 L2 requests, 4 flushes + 11 cleans with the CPU silent, 13067 snoops taken (13067 sent, 6626 invalidate, 4691 present, 1659 dirty answers), ECC flips 0 data + 0 tag, 0 correctable pulses
+  new: TEST PASSED: tb_nc_free_equiv (21162 requests, seed 5); EQUIV-DUMP: 128458 lines over 200431 cycles; coverage: 14816 L2 requests, 4 flushes + 11 cleans with the CPU silent, 13067 snoops taken (13067 sent, 6626 invalidate, 4691 present, 1659 dirty answers), ECC flips 0 data + 0 tag, 0 correctable pulses
+PASS tiny_s6_pf1_snp15 (-DTINY -DSEED=6 -DPF=1 -DSNP=15 -DMAINT_GAP=8000 -DRUN_CYCLES=200000): dumps IDENTICAL 139248 lines (last cycle 200380); logs equal; self-check pass
+  speed: 34 cycles/s (200380 cycles in 5858 s, both runs in parallel)
+  ref: TEST PASSED: tb_nc_free_equiv (18357 requests, seed 6); EQUIV-DUMP: 139248 lines over 200400 cycles; coverage: 13173 L2 requests, 7 flushes + 8 cleans with the CPU silent, 21741 snoops taken (21741 sent, 10893 invalidate, 7374 present, 1705 dirty answers), ECC flips 0 data + 0 tag, 0 correctable pulses
+  new: TEST PASSED: tb_nc_free_equiv (18357 requests, seed 6); EQUIV-DUMP: 139248 lines over 200400 cycles; coverage: 13173 L2 requests, 7 flushes + 8 cleans with the CPU silent, 21741 snoops taken (21741 sent, 10893 invalidate, 7374 present, 1705 dirty answers), ECC flips 0 data + 0 tag, 0 correctable pulses
+PASS new icarus pf=0
+PASS new icarus pf=1
+PASS ref icarus pf=0
+PASS ref icarus pf=1
+PASS coremark compare pf=0: reference and new hit / miss reports and summaries identical
+PASS coremark compare pf=1: reference and new hit / miss reports and summaries identical
+17 PASS, 1 FAIL, 0 INCOMPLETE (time limit)
