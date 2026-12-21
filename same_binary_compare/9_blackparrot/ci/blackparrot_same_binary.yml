@@ -1,0 +1,166 @@
+# ============================================================================
+# blackparrot_same_binary.yml  -  way 9 of same_binary_compare alone: the default binary (CVA6 CoreMark rv64im) on BlackParrot
+# ============================================================================
+# IN SIMPLE WORDS: build BlackParrot's tethered testbench with Verilator (cached), run the default ELF, publish the result
+# files to branch results-blackparrot. Same steps as 9_blackparrot/config/ci_job_way9.yml, but the ELF comes from branch
+# results-cva6-trace (elf/coremark.elf, the default binary of the comparison) and the config is an input.
+# Layout in the public test repository: same_binary_compare/{common,9_blackparrot} (no src/: black-parrot is cloned at the
+# pinned commit, then only external/basejump_stl and external/HardFloat are initialised, not recursive).
+# Caches: tools (Verilator at the black-parrot-tools pin, ~15 min to build) and the built simulator (simsc), saved even when
+# the run fails. Both at fixed absolute paths under /home/runner/sbc_blackparrot (Verilator has its install root compiled in).
+# Not run yet (written offline, 2026-12-18).
+# ============================================================================
+name: blackparrot same binary
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/blackparrot_same_binary.yml', 'same_binary_compare/9_blackparrot/run.sh', 'same_binary_compare/9_blackparrot/config/**']
+  workflow_dispatch:
+    inputs:
+      config:
+        description: 'BlackParrot config: SameBinaryBP32K8W (L1D 32 KB/8/64 B, upstream default) or SameBinaryBP16K4W (16 KB/4/64 B)'
+        required: false
+        default: 'SameBinaryBP32K8W'
+permissions:
+  contents: write
+concurrency:
+  group: blackparrot-same-binary
+  cancel-in-progress: false
+env:
+  SBC: same_binary_compare
+  SBC_BP_HOME: /home/runner/sbc_blackparrot
+  BP_CONFIG: ${{ inputs.config || 'SameBinaryBP32K8W' }}
+  BP_WAY: 9_blackparrot
+jobs:
+  blackparrot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
+      - name: this repository (scripts)
+        uses: actions/checkout@v4
+        with:
+          path: td4
+      - name: disk space, swap, apt tools
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift || true
+          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 > /dev/null && sudo swapon /swapfile2
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq git curl make perl autoconf flex bison help2man libfl2 libfl-dev zlib1g-dev g++ ccache > /dev/null
+          g++ --version | head -1; df -h / ; free -g
+      - name: cache keys
+        id: keys
+        run: |
+          . td4/$SBC/$BP_WAY/config/blackparrot.conf
+          T=$(cat td4/$SBC/$BP_WAY/config/setup_tools.sh | sha256sum | cut -c1-12)
+          echo "tools=sbc-bp-tools-${VERILATOR_COMMIT:0:12}-$TOOL_CXX-$T" >> "$GITHUB_OUTPUT"
+          S=$(bash td4/$SBC/$BP_WAY/run.sh --config "$BP_CONFIG" --print-stamp)
+          echo "sim=sbc-bp-sim-$BP_CONFIG-$S-${VERILATOR_COMMIT:0:12}" >> "$GITHUB_OUTPUT"
+          echo "bp_commit=$BP_COMMIT" >> "$GITHUB_OUTPUT"
+      - name: restore tools
+        id: tools
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/sbc_blackparrot/tools
+          key: ${{ steps.keys.outputs.tools }}
+      - name: restore simulator
+        id: sim
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/sbc_blackparrot/sim/${{ env.BP_CONFIG }}
+          key: ${{ steps.keys.outputs.sim }}
+      - name: Verilator (pinned commit) if not cached
+        run: bash td4/$SBC/$BP_WAY/config/setup_tools.sh "$SBC_BP_HOME/tools"
+      - name: tools complete?
+        id: tools_ok
+        if: always()
+        run: echo "ok=$( [ -x "$SBC_BP_HOME/tools/verilator/bin/verilator" ] && [ -f "$SBC_BP_HOME/tools/env.sh" ] && echo 1 || echo 0 )" >> "$GITHUB_OUTPUT"
+      - name: save tools
+        if: always() && steps.tools.outputs.cache-hit != 'true' && steps.tools_ok.outputs.ok == '1'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: /home/runner/sbc_blackparrot/tools
+          key: ${{ steps.keys.outputs.tools }}
+      - name: black-parrot sources (pinned commit, two submodules, not recursive)
+        if: steps.sim.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          git clone -q https://github.com/black-parrot/black-parrot.git bp
+          git -C bp checkout -q ${{ steps.keys.outputs.bp_commit }}
+          git -C bp submodule update --init external/basejump_stl external/HardFloat
+          git -C bp submodule status
+      - name: the default binary (CVA6 CoreMark rv64im, branch results-cva6-trace elf/coremark.elf)
+        run: |
+          set -eo pipefail
+          mkdir -p binary
+          git -C td4 fetch -q --depth 1 origin results-cva6-trace
+          git -C td4 show FETCH_HEAD:elf/coremark.elf > binary/program.elf
+          bash td4/$SBC/common/hash_binary.sh binary/program.elf binary/elf_sha256.txt
+          cat binary/elf_sha256.txt
+      - name: BlackParrot build (work copy + overlay + Verilator model when it is not cached; no ELF)
+        if: steps.sim.outputs.cache-hit != 'true'
+        timeout-minutes: 240
+        continue-on-error: true
+        run: |
+          . "$SBC_BP_HOME/tools/env.sh"
+          bash td4/$SBC/$BP_WAY/run.sh --build-only --config "$BP_CONFIG" --bp-dir "$GITHUB_WORKSPACE/bp" --out "res/$BP_WAY" 2>&1 | tee build_console.txt
+          mkdir -p "res/$BP_WAY" && mv build_console.txt "res/$BP_WAY/build_console.txt"
+      - name: simulator complete?
+        id: sim_ok
+        if: always()
+        run: echo "ok=$( [ -x "$SBC_BP_HOME/sim/$BP_CONFIG/simsc" ] && [ -f "$SBC_BP_HOME/sim/$BP_CONFIG/stamp" ] && echo 1 || echo 0 )" >> "$GITHUB_OUTPUT"
+      - name: save simulator
+        if: always() && steps.sim.outputs.cache-hit != 'true' && steps.sim_ok.outputs.ok == '1'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: /home/runner/sbc_blackparrot/sim/${{ env.BP_CONFIG }}
+          key: ${{ steps.keys.outputs.sim }}
+      - name: BlackParrot run (the ELF on the built simulator)
+        if: steps.sim_ok.outputs.ok == '1'
+        timeout-minutes: 90
+        continue-on-error: true
+        env:
+          SIM_TIMEOUT: '5000'
+        run: |
+          bash td4/$SBC/$BP_WAY/run.sh binary/program.elf --config "$BP_CONFIG" --out "res/$BP_WAY" 2>&1 | tee console.txt
+          mkdir -p "res/$BP_WAY" && mv console.txt "res/$BP_WAY/console.txt"
+      - name: result
+        if: always()
+        run: |
+          R=res/$BP_WAY
+          cat $R/verdict.txt 2>/dev/null || echo "no verdict.txt"
+          cat $R/shape_rules.txt $R/shape_check.txt 2>/dev/null || true
+          grep MISSING $R/hier_check.txt $R/overlay.txt 2>/dev/null | head -20 || true
+          [ -f $R/build.log ] && { grep -E '%Error' $R/build.log | head -40; tail -20 $R/build.log; }
+          [ -f $R/log.txt ] && tail -40 $R/log.txt
+          for f in $R/log.txt $R/build.log $R/console.txt; do [ -f "$f" ] && [ $(stat -c %s "$f") -gt 5000000 ] && gzip -9 "$f"; done
+          grep -q '^PASS' $R/verdict.txt 2>/dev/null
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blackparrot
+          path: res
+
+  publish:
+    needs: blackparrot
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+        continue-on-error: true
+      - name: publish to branch results-blackparrot (only if the run wrote files)
+        run: |
+          mkdir -p /tmp/out
+          if [ ! -d artifacts/blackparrot/9_blackparrot ]; then echo "no results: branch not changed"; exit 0; fi
+          cp -r artifacts/blackparrot/. /tmp/out/
+          { cat /tmp/out/9_blackparrot/verdict.txt 2>/dev/null || echo "NO VERDICT"; } | tee /tmp/out/summary.txt
+          { echo "commit=$(git rev-parse HEAD)"; echo "config=$BP_CONFIG"; echo "run=${{ github.run_id }}"; } > /tmp/out/run_info.txt
+          git config user.name tester; git config user.email tester@users.noreply.github.com
+          git checkout --orphan results-blackparrot; git rm -rq --cached . ; git clean -fdq
+          cp -r /tmp/out/. .; git add -A; git commit -qm "blackparrot same binary results"; git push -f origin results-blackparrot

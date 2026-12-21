@@ -1,0 +1,87 @@
+# ============================================================================
+# ci_job_way12.yml - GitHub Actions JOB SNIPPET for way 12 (OpenPiton + CVA6), NOT wired into ci/same_binary_compare.yml
+# ============================================================================
+# IN SIMPLE WORDS: run 12_openpiton/run.sh on the binary of the "binary" job, in the style of the way6 job.
+# NAME CLASH: ci/same_binary_compare.yml already has a job "way12" = the trace replay of ways 1 / 2 (matrix pf 0/1,
+# Icarus). This job is therefore named "way12b": to be pasted as job way12b.
+# How to wire it in (later, after the standalone workflow ci/openpiton_same_binary.yml has passed):
+#   1. paste the "way12b:" block below under "jobs:" of ci/same_binary_compare.yml (indent 2 spaces, as way6)
+#   2. add to the workflow env:   PITON_COMMIT: 1c6bfd2d2ea53ddd7b6f933fa2d439d1a540e207   # PrincetonUniversity/openpiton
+#      (XPACK_GCC is already there: 14.2.0-3)
+#   3. add 12 to the "ways" input description / default if wanted, and "way12b" to the "needs:" of the collect job
+# Inputs:  artifact "binary" (program.elf), env SBC, XPACK_GCC, PITON_COMMIT, needs.binary.outputs.{elf,image}_sha256
+# Outputs: artifact way-12_openpiton (res/12_openpiton/: verdict.txt counts.txt elf_sha256.txt log.txt ...)
+# Example: Actions -> "same binary compare" -> Run workflow, ways = 12
+# Tools: Ubuntu 24.04 apt Verilator 5.020 (upstream used 4.014; run.sh adds --no-timing), python3, dtc, xPack gcc,
+#        16 GB swap. Same simulator cache key as ci/openpiton_same_binary.yml (shape piton).
+# NOT RUN (written offline, 2026-12-18).
+# ============================================================================
+  way12b:
+    needs: binary
+    if: contains(format(',{0},', inputs.ways || '1,2,3,4,5,6,7,8'), ',12,')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      PITON_COMMIT: 1c6bfd2d2ea53ddd7b6f933fa2d439d1a540e207
+      SHAPE: piton
+      OP_WORK: /home/runner/op_work
+    steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
+      - name: OpenPiton sources (pinned, no submodules)
+        uses: actions/checkout@v4
+        with:
+          repository: PrincetonUniversity/openpiton
+          ref: ${{ env.PITON_COMMIT }}
+          path: openpiton
+          submodules: false
+          persist-credentials: false
+      - name: the ariane (CVA6) submodule only, recursive
+        run: git -C openpiton submodule update --init --recursive piton/design/chip/tile/ariane
+      - name: this repository (scripts)
+        uses: actions/checkout@v4
+        with:
+          path: td4
+      - name: tools (Verilator, python3, dtc; xPack gcc) and swap
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq verilator make g++ perl python3 device-tree-compiler > /dev/null
+          mkdir -p "$RUNNER_TEMP/xpack"
+          curl --fail --location --retry 3 --max-time 600 -o "$RUNNER_TEMP/xpack.tgz" \
+            "https://github.com/xpack-dev-tools/riscv-none-elf-gcc-xpack/releases/download/v${XPACK_GCC}/xpack-riscv-none-elf-gcc-${XPACK_GCC}-linux-x64.tar.gz"
+          tar -xzf "$RUNNER_TEMP/xpack.tgz" --strip-components=1 -C "$RUNNER_TEMP/xpack"
+          echo "$RUNNER_TEMP/xpack/bin" >> "$GITHUB_PATH"
+          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 > /dev/null && sudo swapon /swapfile2
+      - name: cache key
+        id: keys
+        run: |
+          H=$(cat td4/$SBC/12_openpiton/config/sb_monitor.v td4/$SBC/12_openpiton/config/overlay.pl td4/$SBC/12_openpiton/config/tool_wrappers.sh td4/$SBC/12_openpiton/config/openpiton.conf | sha256sum | cut -c1-16)
+          echo "sim=sbc-op-sim-$SHAPE-${PITON_COMMIT:0:7}-$(verilator --version | cut -d' ' -f2)-$H" >> "$GITHUB_OUTPUT"
+      - name: restore simulator
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/op_work/build_piton/bin
+          key: ${{ steps.keys.outputs.sim }}
+      - uses: actions/download-artifact@v4
+        with: { name: binary, path: binary }
+      - name: same binary as the binary job?
+        run: |
+          H=$(sha256sum < binary/program.elf | cut -c1-64)
+          echo "ELF $H, binary job ${{ needs.binary.outputs.elf_sha256 }}"; [ "$H" = "${{ needs.binary.outputs.elf_sha256 }}" ]
+      - name: OpenPiton run (build if not cached, then the ELF)
+        continue-on-error: true
+        run: |
+          bash td4/$SBC/12_openpiton/run.sh binary/program.elf --shape "$SHAPE" --piton-dir "$GITHUB_WORKSPACE/openpiton" \
+               --work "$OP_WORK" --out res/12_openpiton
+      - name: check the hash of the run
+        if: always()
+        run: |
+          R=res/12_openpiton
+          [ -f $R/mem.image ] && gzip -9 $R/mem.image
+          [ -f $R/counts.txt ] || { echo "no counts"; exit 0; }
+          grep -q "^image_sha256=${{ needs.binary.outputs.image_sha256 }}$" $R/elf_sha256.txt || { echo "IMAGE HASH DIFFERS" | tee -a $R/verdict.txt; exit 1; }
+          cat $R/verdict.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: way-12_openpiton
+          path: res

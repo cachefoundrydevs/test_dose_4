@@ -1,5 +1,7 @@
 # same_binary_compare: one RISC-V binary, four ways, one D-cache table
 
+**Latest results (2026-12-17): [`COMPARISON_2026-12-17.md`](COMPARISON_2026-12-17.md)** (eight L1 D-caches on the same binary: ours PF off / on, CVA6, XiangShan, HPDcache, C910, BOOM, Rocket).
+
 One program (an RV64 ELF) runs on four ways, and ONE table compares their L1 D-cache numbers. The ways are:
 (1) our cache_v8 with prefetch OFF, (2) cache_v8 with prefetch ON, (3) the CVA6 core with its HPDcache, and
 (4) the XiangShan core with its L1D. Every way proves it ran the same loadable image (sha256).
@@ -68,13 +70,14 @@ commit, licence, where the D-cache is, how it would run, and the missing submodu
 | way | folder | D-cache | language | licence | kind of run |
 |---|---|---|---|---|---|
 | 5 | `5_hpdcache` | HPDcache standalone (cv-hpdcache 963b087) | SV | Solderpad 2.1 | cache only: `run.sh <access.txt> <mem.txt>` (same files and AXI memory model as `../trace_tb/`; 64 KB / 4 / 64 B, PLRU, 1 port); **runs, PASS** (2026-12-17), in run_all.sh and the CI workflow |
-| 6 | `6_xuantie_c910` | XuanTie C910 L1D + L2 (openc910 b91c909) | Verilog | Apache 2.0 | full OoO core |
-| 7 | `7_boom` | SonicBOOM non-blocking L1D (riscv-boom 53cf7ac) | Chisel | BSD-3 | full OoO core (Chipyard, not copied) |
-| 8 | `8_rocket` | Rocket DCache / NBDcache (rocket-chip 052ab7b) | Chisel | Apache 2.0 / BSD | full in-order core |
-| 9 | `9_blackparrot` | BlackParrot bp_be_dcache (4a2cef1) | SV | BSD-style | full core |
+| 6 | `6_xuantie_c910` | XuanTie C910 L1D + L2 (openc910 b91c909) | Verilog | Apache 2.0 | full OoO core; **runs, PASS** (2026-12-17): L1D 64 KB / 2-way (fixed), 70 lines fetched, committed loads / stores = golden |
+| 7 | `7_boom` | SonicBOOM non-blocking L1D (riscv-boom 53cf7ac) | Chisel | BSD-3 | full OoO core (Chipyard, not copied); **runs, PASS** (2026-12-17, standalone run, job wired into the CI workflow 2026-12-18) |
+| 8 | `8_rocket` | Rocket DCache / NBDcache (rocket-chip 052ab7b) | Chisel | Apache 2.0 / BSD | full in-order core; **runs, PASS** (2026-12-17, standalone run, job wired into the CI workflow 2026-12-18) |
+| 9 | `9_blackparrot` | BlackParrot bp_be_dcache (4a2cef1) | SV | BSD-style | full core; **scripts written offline 2026-12-18, not built, not run** (real L1D <= 32 KB / 8 / 64 B, see its README) |
+
 | 10 | `10_naxriscv` | NaxRiscv DataCache (9f452d5) | SpinalHDL | MIT | full OoO core |
 | 11 | `11_nutshell` | NutShell Cache (aa012af) | Chisel | Mulan PSL v2 | full in-order core |
-| 12 | `12_openpiton` | OpenPiton L1.5 + L2 (1c6bfd2; `piton/verif/` left out) | Verilog | BSD + GPLv2 parts | full many-core (core CVA6) |
+| 12 | `12_openpiton` | OpenPiton L1.5 + L2 (1c6bfd2; `piton/verif/` left out) | Verilog | BSD + GPLv2 parts | full many-core (core CVA6); **scripts written offline 2026-12-18, not built, not run** (L1D 8 KB, L1.5 8 KB, L2 64 KB; CVA6 L1D cannot be 64 KB) |
 
 Not copied: Sargantana (bsc-loca, its repository has no D-cache), and the L2 / LLC caches (XiangShan CoupledL2 /
 HuanCun / OpenLLC, SiFive InclusiveCache, PULP axi_llc, BaseJump bsg_cache).

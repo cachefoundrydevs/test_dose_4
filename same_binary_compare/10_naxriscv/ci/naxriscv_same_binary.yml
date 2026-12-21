@@ -1,0 +1,164 @@
+# ============================================================================
+# naxriscv_same_binary.yml  -  way 10 of same_binary_compare alone: the default binary (CVA6 CoreMark rv64im) on NaxRiscv
+# ============================================================================
+# Standalone workflow for the first runs of way 10 (same_binary_compare.yml runs every way for hours). Same steps as
+# 10_naxriscv/config/ci_job_way10.yml, but the ELF comes from branch results-cva6-trace (elf/coremark.elf, the default
+# binary of the comparison) instead of the "binary" job, and the config is an input.
+# Layout in the public test repository: same_binary_compare/{common,10_naxriscv} (no src/: NaxRiscv is cloned at the
+# pinned commit with its SpinalHDL / rvls submodules). Result: branch results-naxriscv (only when a run wrote files).
+# Caches: tools (Verilator 4.228, SpinalHDL's Spike fork + package.so, ELFIO, sbt launcher) and the built simulator,
+# keys shared with the job snippet; both are saved even when the run fails. The simulator links
+# /home/runner/sbc_naxriscv/tools/spike/build/package.so by absolute path: both caches use these fixed paths.
+# ============================================================================
+name: naxriscv same binary
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/naxriscv_same_binary.yml', 'same_binary_compare/10_naxriscv/run.sh', 'same_binary_compare/10_naxriscv/config/**']
+  workflow_dispatch:
+    inputs:
+      config:
+        description: 'NaxRiscv config: SameBinaryNax64 (D-cache 64 KB/4/64 B; default) or SameBinaryNax64Default (Gen64 16 KB/4/64 B)'
+        required: false
+        default: 'SameBinaryNax64'
+permissions:
+  contents: write
+concurrency:
+  group: naxriscv-same-binary
+  cancel-in-progress: false
+env:
+  SBC: same_binary_compare
+  SBC_NAX_HOME: /home/runner/sbc_naxriscv
+  NAX_CONFIG: ${{ inputs.config || 'SameBinaryNax64' }}
+  NAX_WAY: 10_naxriscv
+jobs:
+  naxriscv:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
+      - name: this repository (scripts)
+        uses: actions/checkout@v4
+        with:
+          path: td4
+      - name: Java 11 (NaxRiscv's pin; Scala 2.12.18, sbt 1.6.0)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+      - name: disk space, swap, apt tools
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift || true
+          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 > /dev/null && sudo swapon /swapfile2
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq git curl make perl autoconf flex bison help2man libfl2 libfl-dev zlib1g-dev gcc-12 g++-12 \
+               device-tree-compiler libboost-regex-dev libboost-system-dev libsdl2-dev pkg-config > /dev/null
+          echo "NAX_JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          java -version; g++-12 --version | head -1; df -h / ; free -g
+      - name: cache keys
+        id: keys
+        run: |
+          . td4/$SBC/$NAX_WAY/config/naxriscv.conf
+          T=$(cat td4/$SBC/$NAX_WAY/config/setup_tools.sh td4/$SBC/$NAX_WAY/config/naxriscv.conf | sha256sum | cut -c1-12)
+          echo "tools=sbc-nax-tools-$VERILATOR_TAG-${NAX_SPIKE_COMMIT:0:7}-${ELFIO_COMMIT:0:7}-$SBT_LAUNCHER_VERSION-$TOOL_CXX-$T" >> "$GITHUB_OUTPUT"
+          S=$(bash td4/$SBC/$NAX_WAY/config/build_sim.sh --config "$NAX_CONFIG" --print-stamp)
+          echo "sim=sbc-nax-sim-$NAX_CONFIG-$S-$T" >> "$GITHUB_OUTPUT"
+      - name: restore tools
+        id: tools
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/sbc_naxriscv/tools
+          key: ${{ steps.keys.outputs.tools }}
+      - name: restore simulator
+        id: sim
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/sbc_naxriscv/sim/${{ env.NAX_CONFIG }}
+          key: ${{ steps.keys.outputs.sim }}
+      - name: tools (Verilator 4.228, Spike fork, ELFIO, sbt launcher) if not cached
+        run: bash td4/$SBC/$NAX_WAY/config/setup_tools.sh "$SBC_NAX_HOME/tools"
+      - name: tools complete?
+        id: tools_ok
+        if: always()
+        run: |
+          echo "ok=$( [ -f "$SBC_NAX_HOME/tools/env.sh" ] && [ -f "$SBC_NAX_HOME/tools/spike/build/package.so" ] && echo 1 || echo 0 )" >> "$GITHUB_OUTPUT"
+      - name: save tools
+        if: always() && steps.tools.outputs.cache-hit != 'true' && steps.tools_ok.outputs.ok == '1'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: /home/runner/sbc_naxriscv/tools
+          key: ${{ steps.keys.outputs.tools }}
+      - name: the default binary (CVA6 CoreMark rv64im, branch results-cva6-trace elf/coremark.elf)
+        run: |
+          set -eo pipefail
+          mkdir -p binary
+          git -C td4 fetch -q --depth 1 origin results-cva6-trace
+          git -C td4 show FETCH_HEAD:elf/coremark.elf > binary/program.elf
+          bash td4/$SBC/common/hash_binary.sh binary/program.elf binary/elf_sha256.txt
+          cat binary/elf_sha256.txt
+      - name: NaxRiscv build (work copy + generation + Verilator model when it is not cached; no ELF)
+        timeout-minutes: 270
+        continue-on-error: true
+        run: |
+          bash td4/$SBC/$NAX_WAY/run.sh --build-only --setup --config "$NAX_CONFIG" --out "res/$NAX_WAY" 2>&1 | tee build_console.txt
+          mkdir -p "res/$NAX_WAY" && mv build_console.txt "res/$NAX_WAY/build_console.txt"
+      - name: simulator complete?
+        id: sim_ok
+        if: always()
+        run: |
+          echo "ok=$( [ -x "$SBC_NAX_HOME/sim/$NAX_CONFIG/VNaxRiscv" ] && [ -f "$SBC_NAX_HOME/sim/$NAX_CONFIG/stamp" ] && echo 1 || echo 0 )" >> "$GITHUB_OUTPUT"
+      - name: save simulator
+        if: always() && steps.sim.outputs.cache-hit != 'true' && steps.sim_ok.outputs.ok == '1'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: /home/runner/sbc_naxriscv/sim/${{ env.NAX_CONFIG }}
+          key: ${{ steps.keys.outputs.sim }}
+      - name: NaxRiscv run (the ELF on the built simulator)
+        if: steps.sim_ok.outputs.ok == '1'
+        timeout-minutes: 50
+        continue-on-error: true
+        env:
+          SIM_TIMEOUT: '2700'
+        run: |
+          bash td4/$SBC/$NAX_WAY/run.sh binary/program.elf --config "$NAX_CONFIG" --out "res/$NAX_WAY" 2>&1 | tee console.txt
+          mkdir -p "res/$NAX_WAY" && mv console.txt "res/$NAX_WAY/console.txt"
+      - name: result
+        if: always()
+        run: |
+          R=res/$NAX_WAY
+          cat $R/verdict.txt 2>/dev/null || echo "no verdict.txt"
+          cat $R/shape_check.txt $R/ldd.txt 2>/dev/null || true
+          [ -f $R/build_gen.log ] && { grep -n -E '\[error\]|Exception|SBC_SHAPE' $R/build_gen.log | head -40; tail -20 $R/build_gen.log; }
+          [ -f $R/build_sim.log ] && { grep -E '%Error|error:' $R/build_sim.log | head -40; tail -20 $R/build_sim.log; }
+          [ -f $R/log.txt ] && tail -30 $R/log.txt
+          for f in $R/log.txt $R/build_gen.log $R/build_sim.log $R/console.txt; do [ -f "$f" ] && [ $(stat -c %s "$f") -gt 5000000 ] && gzip -9 "$f"; done
+          grep -q '^PASS' $R/verdict.txt 2>/dev/null
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: naxriscv
+          path: res
+
+  publish:
+    needs: naxriscv
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+        continue-on-error: true
+      - name: publish to branch results-naxriscv (only if the run wrote files)
+        run: |
+          mkdir -p /tmp/out
+          if [ ! -d artifacts/naxriscv/10_naxriscv ]; then echo "no results: branch not changed"; exit 0; fi
+          cp -r artifacts/naxriscv/. /tmp/out/
+          { cat /tmp/out/10_naxriscv/verdict.txt 2>/dev/null || echo "NO VERDICT"; } | tee /tmp/out/summary.txt
+          { echo "commit=$(git rev-parse HEAD)"; echo "config=$NAX_CONFIG"; echo "run=${{ github.run_id }}"; } > /tmp/out/run_info.txt
+          git config user.name tester; git config user.email tester@users.noreply.github.com
+          git checkout --orphan results-naxriscv; git rm -rq --cached . ; git clean -fdq
+          cp -r /tmp/out/. .; git add -A; git commit -qm "naxriscv same binary results"; git push -f origin results-naxriscv

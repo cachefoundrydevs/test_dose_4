@@ -39,7 +39,7 @@ tree again:
 ## Running it
 
 ```
-cd same_binary_compare
+cd src_development/cache_v8_simulation_test/same_binary_compare
 bash 5_hpdcache/run.sh <access.txt> <mem.txt> --out /tmp/r/5_hpdcache                 # prefetcher off (default)
 bash 5_hpdcache/run.sh <access.txt> <mem.txt> --out /tmp/r/5_hpdcache_pf --pf 1       # prefetcher on
 # optional: --elf coremark.elf (same-binary hashes for collect.pl), --trace-summary <spike_trace out>/trace_summary.txt,

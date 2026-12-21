@@ -1,0 +1,116 @@
+# ============================================================================
+# ci_job_way9.yml - GitHub Actions JOB SNIPPET for way 9 (BlackParrot), NOT yet wired into ci/same_binary_compare.yml
+# ============================================================================
+# IN SIMPLE WORDS: run 9_blackparrot/run.sh on the binary of the "binary" job, in the style of the way6 / way10 jobs.
+# How to wire it in (later, after review and a green run of ci/blackparrot_same_binary.yml):
+#   1. paste the "way9:" block below under "jobs:" of ci/same_binary_compare.yml (indent 2 spaces, as way6)
+#   2. add 9 to the "ways" input description / default if wanted, and "way9" to the "needs:" of the collect job
+# Inputs:  artifact "binary" (program.elf), env SBC (= same_binary_compare), needs.binary.outputs.{elf,image}_sha256
+# Outputs: artifact way-9_blackparrot (res/9_blackparrot/: verdict.txt counts.txt elf_sha256.txt log.txt ...)
+# Caches:  sbc-bp-tools-... (Verilator at the black-parrot-tools pin) and sbc-bp-sim-<CONFIG>-<stamp>-... (simsc); the same
+#          keys as ci/blackparrot_same_binary.yml, so both share them; fixed paths under /home/runner/sbc_blackparrot.
+# Tools:   apt (g++, flex / bison / autoconf for Verilator), 16 GB swap for the C++ compile.
+#          Not tested on GitHub yet (written offline, 2026-12-18).
+# ============================================================================
+  way9:
+    needs: binary
+    if: contains(format(',{0},', inputs.ways || '1,2,3,4,5,6'), ',9,')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      SBC_BP_HOME: /home/runner/sbc_blackparrot
+      BP_CONFIG: SameBinaryBP32K8W
+      BP_WAY: 9_blackparrot
+    steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
+      - name: this repository (scripts)
+        uses: actions/checkout@v4
+        with:
+          path: td4
+      - name: disk space, swap, apt tools
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift || true
+          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 > /dev/null && sudo swapon /swapfile2
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq git curl make perl autoconf flex bison help2man libfl2 libfl-dev zlib1g-dev g++ ccache > /dev/null
+      - name: cache keys
+        id: keys
+        run: |
+          . td4/$SBC/$BP_WAY/config/blackparrot.conf
+          T=$(cat td4/$SBC/$BP_WAY/config/setup_tools.sh | sha256sum | cut -c1-12)
+          echo "tools=sbc-bp-tools-${VERILATOR_COMMIT:0:12}-$TOOL_CXX-$T" >> "$GITHUB_OUTPUT"
+          S=$(bash td4/$SBC/$BP_WAY/run.sh --config "$BP_CONFIG" --print-stamp)
+          echo "sim=sbc-bp-sim-$BP_CONFIG-$S-${VERILATOR_COMMIT:0:12}" >> "$GITHUB_OUTPUT"
+          echo "bp_commit=$BP_COMMIT" >> "$GITHUB_OUTPUT"
+      - name: restore tools
+        id: tools
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/sbc_blackparrot/tools
+          key: ${{ steps.keys.outputs.tools }}
+      - name: restore simulator
+        id: sim
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/sbc_blackparrot/sim/${{ env.BP_CONFIG }}
+          key: ${{ steps.keys.outputs.sim }}
+      - name: Verilator (pinned commit) if not cached
+        run: bash td4/$SBC/$BP_WAY/config/setup_tools.sh "$SBC_BP_HOME/tools"
+      - name: save tools
+        if: success() && steps.tools.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: /home/runner/sbc_blackparrot/tools
+          key: ${{ steps.keys.outputs.tools }}
+      - name: black-parrot sources (pinned commit, two submodules, not recursive)
+        if: steps.sim.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          git clone -q https://github.com/black-parrot/black-parrot.git bp
+          git -C bp checkout -q ${{ steps.keys.outputs.bp_commit }}
+          git -C bp submodule update --init external/basejump_stl external/HardFloat
+      - uses: actions/download-artifact@v4
+        with: { name: binary, path: binary }
+      - name: same binary as the binary job?
+        run: |
+          H=$(sha256sum < binary/program.elf | cut -c1-64)
+          echo "ELF $H, binary job ${{ needs.binary.outputs.elf_sha256 }}"; [ "$H" = "${{ needs.binary.outputs.elf_sha256 }}" ]
+      - name: BlackParrot build (when not cached; no ELF)
+        if: steps.sim.outputs.cache-hit != 'true'
+        timeout-minutes: 240
+        continue-on-error: true
+        run: |
+          . "$SBC_BP_HOME/tools/env.sh"
+          bash td4/$SBC/$BP_WAY/run.sh --build-only --config "$BP_CONFIG" --bp-dir "$GITHUB_WORKSPACE/bp" --out "res/$BP_WAY"
+      - name: simulator complete?
+        id: sim_ok
+        if: always()
+        run: echo "ok=$( [ -x "$SBC_BP_HOME/sim/$BP_CONFIG/simsc" ] && [ -f "$SBC_BP_HOME/sim/$BP_CONFIG/stamp" ] && echo 1 || echo 0 )" >> "$GITHUB_OUTPUT"
+      - name: save simulator
+        if: always() && steps.sim.outputs.cache-hit != 'true' && steps.sim_ok.outputs.ok == '1'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: /home/runner/sbc_blackparrot/sim/${{ env.BP_CONFIG }}
+          key: ${{ steps.keys.outputs.sim }}
+      - name: BlackParrot run (the ELF)
+        if: steps.sim_ok.outputs.ok == '1'
+        timeout-minutes: 90
+        continue-on-error: true
+        env:
+          SIM_TIMEOUT: '5000'
+        run: bash td4/$SBC/$BP_WAY/run.sh binary/program.elf --config "$BP_CONFIG" --out "res/$BP_WAY"
+      - name: check the hash of the run
+        if: always()
+        run: |
+          R=res/$BP_WAY
+          [ -f $R/counts.txt ] || { echo "no counts"; exit 0; }
+          grep -q "^image_sha256=${{ needs.binary.outputs.image_sha256 }}$" $R/elf_sha256.txt || { echo "IMAGE HASH DIFFERS" | tee -a $R/verdict.txt; exit 1; }
+          cat $R/verdict.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: way-9_blackparrot
+          path: res

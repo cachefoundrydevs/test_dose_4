@@ -1,8 +1,6 @@
 # Way 8: Rocket (Berkeley / SiFive / CHIPS Alliance), the ELF on the full in-order core in Chipyard
 
-**Status (2026-12-17): config, scripts and CI written and checked offline; not built, not run yet.** First run:
-workflow `ci/rocket_same_binary.yml` (standalone, result branch `results-rocket`); job snippet `config/ci_job_way8.yml`
-for `../ci/same_binary_compare.yml` (not wired in). Not yet in `../run_all.sh`.
+**Status (2026-12-18): runs, PASS.** GitHub run 50021383246 (workflow `ci/rocket_same_binary.yml`, branch `results-rocket` e4ab95b): tohost = 1, 723 819 instructions to cycle 911 042, committed loads / stores 110 361 / 30 177 (= golden), 61 lines fetched (15 load + 46 store misses), image sha256 equal to the other ways. Job `way8` is now wired into `../ci/same_binary_compare.yml` (2026-12-18; not yet run inside the combined workflow). Not in `../run_all.sh` (a Chipyard build is a CI job).
 
 | item | value |
 |---|---|

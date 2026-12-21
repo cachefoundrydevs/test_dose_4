@@ -1,8 +1,6 @@
 # Way 7: SonicBOOM v3 (UC Berkeley), the ELF on the full out-of-order core in Chipyard
 
-**Status (2026-12-17): config, scripts and CI written and checked offline; not built, not run yet.** First run:
-workflow `ci/boom_same_binary.yml` (standalone, result branch `results-boom`); job snippet `config/ci_job_way7.yml`
-for `../ci/same_binary_compare.yml` (not wired in). Not yet in `../run_all.sh`.
+**Status (2026-12-18): runs, PASS.** GitHub run 50021731832 (workflow `ci/boom_same_binary.yml`, branch `results-boom` 39eb4ce): tohost = 1, 723 819 instructions to cycle 511 032, committed loads / stores 110 361 / 30 177 (= golden), 59 lines fetched (13 load + 46 store misses), image sha256 equal to the other ways. Job `way7` is now wired into `../ci/same_binary_compare.yml` (2026-12-18; not yet run inside the combined workflow). Not in `../run_all.sh` (a Chipyard build is a CI job).
 
 | item | value |
 |---|---|

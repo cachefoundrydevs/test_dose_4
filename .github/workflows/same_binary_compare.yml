@@ -24,9 +24,9 @@ on:
         required: false
         default: ''
       ways:
-        description: 'ways to run, comma separated (1 = pf off, 2 = pf on, 3 = CVA6, 4 = XiangShan, 5 = HPDcache standalone)'
+        description: 'ways to run, comma separated (1 = pf off, 2 = pf on, 3 = CVA6, 4 = XiangShan, 5 = HPDcache standalone, 6 = XuanTie C910, 7 = BOOM, 8 = Rocket)'
         required: false
-        default: '1,2,3,4,5'
+        default: '1,2,3,4,5,6,7,8'
       cva6_shape:
         description: 'way 3 HPDcache shape: ours (64 KB 4-way 64 B), published (32 KB 8-way 16 B) or both'
         required: false
@@ -56,7 +56,7 @@ env:
   SPIKE_COMMIT: 129eaa195093de986dda812ba283f923f6883062   # riscv-software-src/riscv-isa-sim (trace of ways 1 / 2)
   XS_COMMIT: ab701884f1d5605f18db29888a8f1bcfaba12080      # OpenXiangShan/XiangShan
   XS_CONFIG: MinimalL1D64Config
-  WAYS: ${{ inputs.ways || '1,2,3,4,5' }}
+  WAYS: ${{ inputs.ways || '1,2,3,4,5,6,7,8' }}
 jobs:
   binary:
     runs-on: ubuntu-24.04
@@ -160,7 +160,7 @@ jobs:
 
   way12:
     needs: binary
-    if: needs.binary.outputs.trace_ok == 'true' && (contains(format(',{0},', inputs.ways || '1,2,3,4,5'), ',1,') || contains(format(',{0},', inputs.ways || '1,2,3,4,5'), ',2,'))
+    if: needs.binary.outputs.trace_ok == 'true' && (contains(format(',{0},', inputs.ways || '1,2,3,4,5,6,7,8'), ',1,') || contains(format(',{0},', inputs.ways || '1,2,3,4,5,6,7,8'), ',2,'))
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     strategy:
@@ -223,7 +223,7 @@ jobs:
 
   way3:
     needs: binary
-    if: contains(format(',{0},', inputs.ways || '1,2,3,4,5'), ',3,')
+    if: contains(format(',{0},', inputs.ways || '1,2,3,4,5,6,7,8'), ',3,')
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     strategy:
@@ -294,7 +294,7 @@ jobs:
 
   way4:
     needs: binary
-    if: contains(format(',{0},', inputs.ways || '1,2,3,4,5'), ',4,')
+    if: contains(format(',{0},', inputs.ways || '1,2,3,4,5,6,7,8'), ',4,')
     runs-on: ubuntu-latest
     timeout-minutes: 355
     container:
@@ -371,7 +371,7 @@ jobs:
 
   way5:
     needs: binary
-    if: needs.binary.outputs.trace_ok == 'true' && contains(format(',{0},', inputs.ways || '1,2,3,4,5'), ',5,')
+    if: needs.binary.outputs.trace_ok == 'true' && contains(format(',{0},', inputs.ways || '1,2,3,4,5,6,7,8'), ',5,')
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     steps:
@@ -408,8 +408,277 @@ jobs:
           name: way-5_hpdcache
           path: res
 
+  way6:
+    needs: binary
+    if: contains(format(',{0},', inputs.ways || '1,2,3,4,5,6,7,8'), ',6,')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      C910_COMMIT: b91c90914c19f114d35c8f6b73408eb241ed847c
+    steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
+      - name: openc910 sources (pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: XUANTIE-RV/openc910
+          ref: ${{ env.C910_COMMIT }}
+          path: openc910
+          persist-credentials: false
+      - name: this repository (scripts)
+        uses: actions/checkout@v4
+        with:
+          path: td4
+      - name: tools (Verilator from apt) and swap for the C++ compile
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq verilator make g++ perl > /dev/null
+          verilator --version
+          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 > /dev/null && sudo swapon /swapfile2
+          free -g
+      - uses: actions/download-artifact@v4
+        with: { name: binary, path: binary }
+      - name: same binary as the binary job?
+        run: |
+          H=$(sha256sum < binary/program.elf | cut -c1-64)
+          echo "ELF $H, binary job ${{ needs.binary.outputs.elf_sha256 }}"; [ "$H" = "${{ needs.binary.outputs.elf_sha256 }}" ]
+      - name: C910 run (overlay, Verilator build, the ELF)
+        continue-on-error: true
+        run: |
+          bash td4/$SBC/6_xuantie_c910/run.sh binary/program.elf --out res/6_xuantie_c910 --c910-dir "$GITHUB_WORKSPACE/openc910" \
+               --work "$RUNNER_TEMP/c910_work"
+      - name: check the hash of the run
+        if: always()
+        run: |
+          R=res/6_xuantie_c910
+          [ -f $R/counts.txt ] || { echo "no counts"; exit 0; }
+          grep -q "^image_sha256=${{ needs.binary.outputs.image_sha256 }}$" $R/elf_sha256.txt || { echo "IMAGE HASH DIFFERS" | tee -a $R/verdict.txt; exit 1; }
+          cat $R/verdict.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: way-6_xuantie_c910
+          path: res
+
+  way7:
+    needs: binary
+    if: contains(format(',{0},', inputs.ways || '1,2,3,4,5,6,7,8'), ',7,')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      SBC_CY_HOME: /home/runner/sbc_chipyard
+      CY_CONFIG: SameBinaryMediumBoomConfig
+      CY_WAY: 7_boom
+      CY_SCALA: 7_boom/config/SameBinaryBoomConfigs.scala
+    steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
+      - name: this repository (scripts)
+        uses: actions/checkout@v4
+        with:
+          path: td4
+      - name: disk space, swap, apt tools
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift || true
+          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 > /dev/null && sudo swapon /swapfile2
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq git curl make g++ perl python3 jq device-tree-compiler autoconf flex bison help2man \
+               libfl2 libfl-dev zlib1g-dev ccache > /dev/null
+          command -v java > /dev/null || sudo apt-get install -y -qq openjdk-17-jdk-headless > /dev/null
+          java -version; dtc --version; df -h / ; free -g
+      - name: cache keys
+        id: keys
+        run: |
+          . td4/$SBC/common/chipyard/chipyard.conf
+          T=$(sha256sum < td4/$SBC/common/chipyard/setup_tools.sh | cut -c1-12)
+          echo "tools=sbc-cy-tools-v$VERILATOR_VERSION-$VERILATOR_SOURCE-$FIRTOOL_VERSION-${CY_SPIKE_COMMIT:0:7}-$T" >> "$GITHUB_OUTPUT"
+          S=$(bash td4/$SBC/common/chipyard/build_sim.sh --config "$CY_CONFIG" --scala "td4/$SBC/$CY_SCALA" --print-stamp)
+          echo "sim=sbc-cy-sim-$CY_CONFIG-$S-$T" >> "$GITHUB_OUTPUT"
+      - name: restore tools
+        id: tools
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/sbc_chipyard/tools
+          key: ${{ steps.keys.outputs.tools }}
+      - name: restore simulator
+        id: sim
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/sbc_chipyard/sim/${{ env.CY_CONFIG }}
+          key: ${{ steps.keys.outputs.sim }}
+      - name: tools (Verilator 5.022, firtool 1.75.0, Spike libs) if not cached
+        run: bash td4/$SBC/common/chipyard/setup_tools.sh "$SBC_CY_HOME/tools"
+      - name: tools complete?
+        id: tools_ok
+        if: always()
+        run: |
+          echo "ok=$( [ -f "$SBC_CY_HOME/tools/env.sh" ] && echo 1 || echo 0 )" >> "$GITHUB_OUTPUT"
+      - name: save tools
+        if: always() && steps.tools.outputs.cache-hit != 'true' && steps.tools_ok.outputs.ok == '1'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: /home/runner/sbc_chipyard/tools
+          key: ${{ steps.keys.outputs.tools }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: binary
+          path: binary
+      - name: same binary as the binary job?
+        run: |
+          H=$(sha256sum < binary/program.elf | cut -c1-64)
+          echo "ELF $H, binary job ${{ needs.binary.outputs.elf_sha256 }}"; [ "$H" = "${{ needs.binary.outputs.elf_sha256 }}" ]
+      - name: BOOM build (Chipyard setup + simulator build when it is not cached; no ELF)
+        timeout-minutes: 270
+        continue-on-error: true
+        run: |
+          bash td4/$SBC/$CY_WAY/run.sh --build-only --setup --config "$CY_CONFIG" --out "res/$CY_WAY" 2>&1 | tee build_console.txt
+          mkdir -p "res/$CY_WAY" && mv build_console.txt "res/$CY_WAY/build_console.txt"
+      - name: simulator complete?
+        id: sim_ok
+        if: always()
+        run: |
+          echo "ok=$( [ -x "$SBC_CY_HOME/sim/$CY_CONFIG/simulator" ] && [ -f "$SBC_CY_HOME/sim/$CY_CONFIG/stamp" ] && echo 1 || echo 0 )" >> "$GITHUB_OUTPUT"
+      - name: save simulator
+        if: always() && steps.sim.outputs.cache-hit != 'true' && steps.sim_ok.outputs.ok == '1'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: /home/runner/sbc_chipyard/sim/${{ env.CY_CONFIG }}
+          key: ${{ steps.keys.outputs.sim }}
+      - name: BOOM run (the ELF on the built simulator)
+        if: steps.sim_ok.outputs.ok == '1'
+        timeout-minutes: 50
+        continue-on-error: true
+        env:
+          SIM_TIMEOUT: '2700'
+        run: |
+          bash td4/$SBC/$CY_WAY/run.sh binary/program.elf --config "$CY_CONFIG" --out "res/$CY_WAY" 2>&1 | tee console.txt
+          mkdir -p "res/$CY_WAY" && mv console.txt "res/$CY_WAY/console.txt"
+      - name: check the hash of the run
+        if: always()
+        run: |
+          R=res/$CY_WAY
+          for f in $R/log.txt $R/build_verilog.log $R/build_sim.log; do [ -f "$f" ] && [ $(stat -c %s "$f") -gt 5000000 ] && gzip -9 "$f"; done
+          [ -f $R/counts.txt ] || { echo "no counts"; exit 0; }
+          grep -q "^image_sha256=${{ needs.binary.outputs.image_sha256 }}$" $R/elf_sha256.txt || { echo "IMAGE HASH DIFFERS" | tee -a $R/verdict.txt; exit 1; }
+          cat $R/verdict.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: way-7_boom
+          path: res
+
+  way8:
+    needs: binary
+    if: contains(format(',{0},', inputs.ways || '1,2,3,4,5,6,7,8'), ',8,')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      SBC_CY_HOME: /home/runner/sbc_chipyard
+      CY_CONFIG: SameBinaryRocketConfig
+      CY_WAY: 8_rocket
+      CY_SCALA: 8_rocket/config/SameBinaryRocketConfigs.scala
+    steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
+      - name: this repository (scripts)
+        uses: actions/checkout@v4
+        with:
+          path: td4
+      - name: disk space, swap, apt tools
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift || true
+          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 > /dev/null && sudo swapon /swapfile2
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq git curl make g++ perl python3 jq device-tree-compiler autoconf flex bison help2man \
+               libfl2 libfl-dev zlib1g-dev ccache > /dev/null
+          command -v java > /dev/null || sudo apt-get install -y -qq openjdk-17-jdk-headless > /dev/null
+          java -version; dtc --version; df -h / ; free -g
+      - name: cache keys
+        id: keys
+        run: |
+          . td4/$SBC/common/chipyard/chipyard.conf
+          T=$(sha256sum < td4/$SBC/common/chipyard/setup_tools.sh | cut -c1-12)
+          echo "tools=sbc-cy-tools-v$VERILATOR_VERSION-$VERILATOR_SOURCE-$FIRTOOL_VERSION-${CY_SPIKE_COMMIT:0:7}-$T" >> "$GITHUB_OUTPUT"
+          S=$(bash td4/$SBC/common/chipyard/build_sim.sh --config "$CY_CONFIG" --scala "td4/$SBC/$CY_SCALA" --print-stamp)
+          echo "sim=sbc-cy-sim-$CY_CONFIG-$S-$T" >> "$GITHUB_OUTPUT"
+      - name: restore tools
+        id: tools
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/sbc_chipyard/tools
+          key: ${{ steps.keys.outputs.tools }}
+      - name: restore simulator
+        id: sim
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/sbc_chipyard/sim/${{ env.CY_CONFIG }}
+          key: ${{ steps.keys.outputs.sim }}
+      - name: tools (Verilator 5.022, firtool 1.75.0, Spike libs) if not cached
+        run: bash td4/$SBC/common/chipyard/setup_tools.sh "$SBC_CY_HOME/tools"
+      - name: tools complete?
+        id: tools_ok
+        if: always()
+        run: |
+          echo "ok=$( [ -f "$SBC_CY_HOME/tools/env.sh" ] && echo 1 || echo 0 )" >> "$GITHUB_OUTPUT"
+      - name: save tools
+        if: always() && steps.tools.outputs.cache-hit != 'true' && steps.tools_ok.outputs.ok == '1'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: /home/runner/sbc_chipyard/tools
+          key: ${{ steps.keys.outputs.tools }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: binary
+          path: binary
+      - name: same binary as the binary job?
+        run: |
+          H=$(sha256sum < binary/program.elf | cut -c1-64)
+          echo "ELF $H, binary job ${{ needs.binary.outputs.elf_sha256 }}"; [ "$H" = "${{ needs.binary.outputs.elf_sha256 }}" ]
+      - name: Rocket build (Chipyard setup + simulator build when it is not cached; no ELF)
+        timeout-minutes: 270
+        continue-on-error: true
+        run: |
+          bash td4/$SBC/$CY_WAY/run.sh --build-only --setup --config "$CY_CONFIG" --out "res/$CY_WAY" 2>&1 | tee build_console.txt
+          mkdir -p "res/$CY_WAY" && mv build_console.txt "res/$CY_WAY/build_console.txt"
+      - name: simulator complete?
+        id: sim_ok
+        if: always()
+        run: |
+          echo "ok=$( [ -x "$SBC_CY_HOME/sim/$CY_CONFIG/simulator" ] && [ -f "$SBC_CY_HOME/sim/$CY_CONFIG/stamp" ] && echo 1 || echo 0 )" >> "$GITHUB_OUTPUT"
+      - name: save simulator
+        if: always() && steps.sim.outputs.cache-hit != 'true' && steps.sim_ok.outputs.ok == '1'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: /home/runner/sbc_chipyard/sim/${{ env.CY_CONFIG }}
+          key: ${{ steps.keys.outputs.sim }}
+      - name: Rocket run (the ELF on the built simulator)
+        if: steps.sim_ok.outputs.ok == '1'
+        timeout-minutes: 50
+        continue-on-error: true
+        env:
+          SIM_TIMEOUT: '2700'
+        run: |
+          bash td4/$SBC/$CY_WAY/run.sh binary/program.elf --config "$CY_CONFIG" --out "res/$CY_WAY" 2>&1 | tee console.txt
+          mkdir -p "res/$CY_WAY" && mv console.txt "res/$CY_WAY/console.txt"
+      - name: check the hash of the run
+        if: always()
+        run: |
+          R=res/$CY_WAY
+          for f in $R/log.txt $R/build_verilog.log $R/build_sim.log; do [ -f "$f" ] && [ $(stat -c %s "$f") -gt 5000000 ] && gzip -9 "$f"; done
+          [ -f $R/counts.txt ] || { echo "no counts"; exit 0; }
+          grep -q "^image_sha256=${{ needs.binary.outputs.image_sha256 }}$" $R/elf_sha256.txt || { echo "IMAGE HASH DIFFERS" | tee -a $R/verdict.txt; exit 1; }
+          cat $R/verdict.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: way-8_rocket
+          path: res
+
   collect:
-    needs: [binary, way12, way3, way4, way5]
+    needs: [binary, way12, way3, way4, way5, way6, way7, way8]
     if: always()
     runs-on: ubuntu-24.04
     steps:

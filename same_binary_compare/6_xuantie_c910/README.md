@@ -1,8 +1,14 @@
 # Way 6: XuanTie C910 (T-Head), the ELF on the full out-of-order core
 
-**Status (2026-12-17): written and checked offline; never built or run.** `run.sh`, `config/` and the CI job snippet
-exist; nothing here has met a simulator yet (no Verilator / Icarus on the machine where it was written). Not yet in
-`run_all.sh` or `ci/same_binary_compare.yml` (the job is in `config/ci_job_way6.yml`, ready to paste).
+**Status (2026-12-17): built and run on GitHub Actions: PASS** (test_dose_4 run 50013250471, workflow
+`ci/c910_same_binary.yml`, Verilator 5.020, default binary = CVA6 CoreMark rv64im, image sha256 12b31438...5335):
+`tohost = 1` (exit code 0) after 484 586 cycles. Committed loads / stores **110 361 / 30 177** (= golden), retired
+instructions 723 827 (= golden; 723 819 up to the tohost store). L1D 64 KB / **2-way** / 64 B (fixed in the RTL):
+70 lines fetched, 118 312 load accesses + 33 213 store accesses at the L1D (wrong-path / replays included), hit 99.458 %
+(vendor events). `fill_check` differs: 450 line requests vs 70 fills, so `load_misses` / `store_misses` (401 / 49) count
+line REQUESTS of the read buffer (repeats included), not distinct misses; `lines_fetched` (70) is the line count to
+compare. First run 50012772744 stopped on `-Os` (Verilator 5 has no -Os; now -O3 -CFLAGS -O1). Job snippet
+`config/ci_job_way6.yml` wired into `../ci/same_binary_compare.yml` (job way6) on 2026-12-17.
 
 | item | value |
 |---|---|

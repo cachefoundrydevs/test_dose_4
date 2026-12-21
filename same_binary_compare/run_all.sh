@@ -7,9 +7,10 @@
 #          3. runs <way>/run.sh for each chosen way into <out>/<way>/ (a failing way does not stop the others)
 #          4. common/collect.pl -> <out>/comparison.md and comparison.csv
 #          Every way's run.sh also runs alone (see its README); this script only chains them.
-# INPUTS   run_all.sh <elf> [--ways 1,2,3,4,5] [--out DIR] [--cva6-shape ours|published|both] [--sim icarus|verilator]
+# INPUTS   run_all.sh <elf> [--ways 1,2,3,4,5,6] [--out DIR] [--cva6-shape ours|published|both] [--sim icarus|verilator]
 #                     [--cva6-args "..."] [--xs-args "..."]
-#            --ways        which ways (default 1,2,3,4,5; 5 = HPDcache standalone, replays the same Spike trace)
+#            --ways        which ways (default 1,2,3,4,5,6; 5 = HPDcache standalone, replays the same Spike trace;
+#                          6 = XuanTie C910 full core, needs Verilator and many GB of memory, see 6_xuantie_c910/README.md)
 #            --out         result folder (default: results/<date_time> next to this script)
 #            --cva6-shape  way 3: ours (default), published, or both (two columns)
 #            --sim         simulator of ways 1 / 2 (default: config/replay.conf, icarus)
@@ -25,7 +26,7 @@ TOP="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 usage() { sed -n '/^# INPUTS/,/^# OUTPUTS/p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 [ $# -ge 1 ] || usage
 ELF="$1"; shift
-WAYS="1,2,3,4,5"; OUT="$TOP/results/$(date +%Y%m%d_%H%M%S)"; SHAPE=ours; SIM_OPT=(); CVA6_ARGS=""; XS_ARGS=""
+WAYS="1,2,3,4,5,6"; OUT="$TOP/results/$(date +%Y%m%d_%H%M%S)"; SHAPE=ours; SIM_OPT=(); CVA6_ARGS=""; XS_ARGS=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --ways) WAYS="$2"; shift 2 ;;
@@ -90,6 +91,9 @@ if has 5 && [ "$TRACE_OK" = 1 ]; then
   perl "$TOP/../trace_tb/tools/elf2mem.pl" "$ELF" "$OUT/trace/mem.txt" > "$OUT/trace/mem_summary.txt"
   run_way 5_hpdcache bash "$TOP/5_hpdcache/run.sh" "$OUT/trace/access.txt" "$OUT/trace/mem.txt" --out "$OUT/5_hpdcache" \
       --elf "$ELF" --trace-summary "$OUT/trace/trace_summary.txt"
+fi
+if has 6; then
+  run_way 6_xuantie_c910 bash "$TOP/6_xuantie_c910/run.sh" "$ELF" --out "$OUT/6_xuantie_c910"
 fi
 
 # ---- 4. table ----

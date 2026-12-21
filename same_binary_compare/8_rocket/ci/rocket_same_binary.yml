@@ -1,0 +1,158 @@
+# ============================================================================
+# rocket_same_binary.yml  -  way 8 of same_binary_compare alone: the default binary (CVA6 CoreMark rv64im) on Rocket (Chipyard)
+# ============================================================================
+# Standalone workflow for the first runs of way 8 (same_binary_compare.yml runs every way for hours). Same steps as
+# 8_rocket/config/ci_job_way8.yml, but the ELF comes from branch results-cva6-trace (elf/coremark.elf, the default
+# binary of the comparison) instead of the "binary" job, and the Chipyard config is an input.
+# Layout in the public test repository: same_binary_compare/{common,8_rocket} (no src/: Chipyard 1.15.0 is cloned at
+# the pinned commit and generates Rocket from its own rocket-chip submodule). Result: branch results-rocket (only when
+# a run wrote files). Caches: tools (Verilator / firtool / Spike libs) and the built simulator, keys shared with the job
+# snippet; both are saved even when the run fails.
+# ============================================================================
+name: rocket same binary
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/rocket_same_binary.yml', 'same_binary_compare/8_rocket/run.sh', 'same_binary_compare/8_rocket/config/**', 'same_binary_compare/common/chipyard/**']
+  workflow_dispatch:
+    inputs:
+      config:
+        description: 'Chipyard config: SameBinaryRocketConfig (blocking DCache 64 KB/4/64 B, no VM; default), SameBinaryRocketNBConfig, SameBinaryRocket16WayConfig'
+        required: false
+        default: 'SameBinaryRocketConfig'
+permissions:
+  contents: write
+concurrency:
+  group: rocket-same-binary
+  cancel-in-progress: false
+env:
+  SBC: same_binary_compare
+  SBC_CY_HOME: /home/runner/sbc_chipyard
+  CY_CONFIG: ${{ inputs.config || 'SameBinaryRocketConfig' }}
+  CY_WAY: 8_rocket
+  CY_SCALA: 8_rocket/config/SameBinaryRocketConfigs.scala
+jobs:
+  rocket:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
+      - name: this repository (scripts)
+        uses: actions/checkout@v4
+        with:
+          path: td4
+      - name: disk space, swap, apt tools
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift || true
+          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 > /dev/null && sudo swapon /swapfile2
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq git curl make g++ perl python3 jq device-tree-compiler autoconf flex bison help2man \
+               libfl2 libfl-dev zlib1g-dev ccache > /dev/null
+          command -v java > /dev/null || sudo apt-get install -y -qq openjdk-17-jdk-headless > /dev/null
+          java -version; dtc --version; df -h / ; free -g
+      - name: cache keys
+        id: keys
+        run: |
+          . td4/$SBC/common/chipyard/chipyard.conf
+          T=$(sha256sum < td4/$SBC/common/chipyard/setup_tools.sh | cut -c1-12)
+          echo "tools=sbc-cy-tools-v$VERILATOR_VERSION-$VERILATOR_SOURCE-$FIRTOOL_VERSION-${CY_SPIKE_COMMIT:0:7}-$T" >> "$GITHUB_OUTPUT"
+          S=$(bash td4/$SBC/common/chipyard/build_sim.sh --config "$CY_CONFIG" --scala "td4/$SBC/$CY_SCALA" --print-stamp)
+          echo "sim=sbc-cy-sim-$CY_CONFIG-$S-$T" >> "$GITHUB_OUTPUT"
+      - name: restore tools
+        id: tools
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/sbc_chipyard/tools
+          key: ${{ steps.keys.outputs.tools }}
+      - name: restore simulator
+        id: sim
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/sbc_chipyard/sim/${{ env.CY_CONFIG }}
+          key: ${{ steps.keys.outputs.sim }}
+      - name: tools (Verilator 5.022, firtool 1.75.0, Spike libs) if not cached
+        run: bash td4/$SBC/common/chipyard/setup_tools.sh "$SBC_CY_HOME/tools"
+      - name: tools complete?
+        id: tools_ok
+        if: always()
+        run: |
+          echo "ok=$( [ -f "$SBC_CY_HOME/tools/env.sh" ] && echo 1 || echo 0 )" >> "$GITHUB_OUTPUT"
+      - name: save tools
+        if: always() && steps.tools.outputs.cache-hit != 'true' && steps.tools_ok.outputs.ok == '1'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: /home/runner/sbc_chipyard/tools
+          key: ${{ steps.keys.outputs.tools }}
+      - name: the default binary (CVA6 CoreMark rv64im, branch results-cva6-trace elf/coremark.elf)
+        run: |
+          set -eo pipefail
+          mkdir -p binary
+          git -C td4 fetch -q --depth 1 origin results-cva6-trace
+          git -C td4 show FETCH_HEAD:elf/coremark.elf > binary/program.elf
+          bash td4/$SBC/common/hash_binary.sh binary/program.elf binary/elf_sha256.txt
+          cat binary/elf_sha256.txt
+      - name: Rocket build (Chipyard setup + simulator build when it is not cached; no ELF)
+        timeout-minutes: 270
+        continue-on-error: true
+        run: |
+          bash td4/$SBC/$CY_WAY/run.sh --build-only --setup --config "$CY_CONFIG" --out "res/$CY_WAY" 2>&1 | tee build_console.txt
+          mkdir -p "res/$CY_WAY" && mv build_console.txt "res/$CY_WAY/build_console.txt"
+      - name: simulator complete?
+        id: sim_ok
+        if: always()
+        run: |
+          echo "ok=$( [ -x "$SBC_CY_HOME/sim/$CY_CONFIG/simulator" ] && [ -f "$SBC_CY_HOME/sim/$CY_CONFIG/stamp" ] && echo 1 || echo 0 )" >> "$GITHUB_OUTPUT"
+      - name: save simulator
+        if: always() && steps.sim.outputs.cache-hit != 'true' && steps.sim_ok.outputs.ok == '1'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: /home/runner/sbc_chipyard/sim/${{ env.CY_CONFIG }}
+          key: ${{ steps.keys.outputs.sim }}
+      - name: Rocket run (the ELF on the built simulator)
+        if: steps.sim_ok.outputs.ok == '1'
+        timeout-minutes: 50
+        continue-on-error: true
+        env:
+          SIM_TIMEOUT: '2700'
+        run: |
+          bash td4/$SBC/$CY_WAY/run.sh binary/program.elf --config "$CY_CONFIG" --out "res/$CY_WAY" 2>&1 | tee console.txt
+          mkdir -p "res/$CY_WAY" && mv console.txt "res/$CY_WAY/console.txt"
+      - name: result
+        if: always()
+        run: |
+          R=res/$CY_WAY
+          cat $R/verdict.txt 2>/dev/null || echo "no verdict.txt"
+          cat $R/dts_check.txt $R/tl_clients.txt 2>/dev/null || true
+          [ -f $R/build_verilog.log ] && { grep -n -E '\[error\]|Exception|requirement failed' $R/build_verilog.log | head -40; tail -20 $R/build_verilog.log; }
+          [ -f $R/build_sim.log ] && { grep -E '%Error|error:' $R/build_sim.log | head -40; tail -20 $R/build_sim.log; }
+          for f in $R/log.txt $R/build_verilog.log $R/build_sim.log $R/console.txt; do [ -f "$f" ] && [ $(stat -c %s "$f") -gt 5000000 ] && gzip -9 "$f"; done
+          grep -q '^PASS' $R/verdict.txt 2>/dev/null
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rocket
+          path: res
+
+  publish:
+    needs: rocket
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+        continue-on-error: true
+      - name: publish to branch results-rocket (only if the run wrote files)
+        run: |
+          mkdir -p /tmp/out
+          if [ ! -d artifacts/rocket/8_rocket ]; then echo "no results: branch not changed"; exit 0; fi
+          cp -r artifacts/rocket/. /tmp/out/
+          { cat /tmp/out/8_rocket/verdict.txt 2>/dev/null || echo "NO VERDICT"; } | tee /tmp/out/summary.txt
+          { echo "commit=$(git rev-parse HEAD)"; echo "config=$CY_CONFIG"; echo "run=${{ github.run_id }}"; } > /tmp/out/run_info.txt
+          git config user.name tester; git config user.email tester@users.noreply.github.com
+          git checkout --orphan results-rocket; git rm -rq --cached . ; git clean -fdq
+          cp -r /tmp/out/. .; git add -A; git commit -qm "rocket same binary results"; git push -f origin results-rocket

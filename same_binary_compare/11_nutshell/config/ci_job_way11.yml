@@ -1,0 +1,115 @@
+# ============================================================================
+# ci_job_way11.yml - GitHub Actions JOB SNIPPET for way 11 (NutShell), NOT yet wired into ci/same_binary_compare.yml
+# ============================================================================
+# Purpose: run 11_nutshell/run.sh on the binary of the "binary" job, in the style of the way4 / way6 / way8 jobs.
+# How to wire it in (later, after review):
+#   1. paste the "way11:" block below under "jobs:" of ci/same_binary_compare.yml (indent 2 spaces, as way6)
+#   2. add 11 to the "ways" input description / default if wanted, and "way11" to the "needs:" of the collect job
+# Inputs:  artifact "binary" (program.elf), env SBC (= same_binary_compare), needs.binary.outputs.{elf,image}_sha256
+# Outputs: artifact way-11_nutshell (res/11_nutshell/: verdict.txt counts.txt elf_sha256.txt log.txt ...)
+# Container: XiangShan's xs-env pinned by digest (= XS_ENV_IMAGE of 11_nutshell/config/nutshell.conf; GitHub allows no
+#          env context in jobs.<id>.container.image, so the digest is written out here: keep the three files in step).
+# Cache:   sbc-ns-emu-<CONFIG>-<stamp>-<image hash> (the built emu; with a hit the job skips mill and Verilator). Same key
+#          as ci/nutshell_same_binary.yml, so the standalone workflow and this job share it. Saved even when the run fails.
+# Not tested on GitHub yet (written offline, 2026-12-17).
+# ============================================================================
+  way11:
+    needs: binary
+    if: contains(format(',{0},', inputs.ways || '1,2,3,4,5,6'), ',11,')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    container:
+      image: ghcr.io/openxiangshan/xs-env@sha256:8cd1632fc1f4927e08cca25af0c2016c44cc6c453f2dfc22455f57c53192dd9d
+      volumes:
+        - /mnt:/mnt
+      options: --privileged
+    env:
+      COURSIER_CACHE: /github/home/.cache/coursier/v1
+      NS_CONFIG: SameBinaryNutShellConfig
+      NS_IMAGE: ghcr.io/openxiangshan/xs-env@sha256:8cd1632fc1f4927e08cca25af0c2016c44cc6c453f2dfc22455f57c53192dd9d
+      NUTSHELL_COMMIT: aa012afae711e2a496c13a17f49eaba380715a37
+    steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; normally absent in the container)
+        run: rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources 2> /dev/null || sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources 2> /dev/null || true
+      - name: this repository (scripts)
+        uses: actions/checkout@v4
+        with:
+          path: td4
+      - name: NutShell sources (pinned) with the difftest submodule (gitlink 29e80f8)
+        uses: actions/checkout@v4
+        with:
+          repository: OSCPU/NutShell
+          ref: ${{ env.NUTSHELL_COMMIT }}
+          path: nutshell
+          submodules: recursive
+          persist-credentials: false
+      - name: tools in the container, swap
+        run: |
+          git config --global --add safe.directory '*'
+          command -v perl > /dev/null || { apt-get update -qq && apt-get install -y -qq perl > /dev/null; }
+          perl -v | sed -n 2p; java -version 2>&1 | head -1; verilator --version || echo "verilator MISSING"
+          command -v mill || echo "mill MISSING"; make --version | head -1
+          { fallocate -l 16G /mnt/ns-swapfile && chmod 600 /mnt/ns-swapfile && mkswap /mnt/ns-swapfile > /dev/null && swapon /mnt/ns-swapfile; } || echo "no swap added"
+          df -h . ; free -g
+      - name: cache key
+        id: keys
+        run: |
+          S=$(bash td4/$SBC/11_nutshell/run.sh --print-stamp --config "$NS_CONFIG")
+          D=$(echo "$NS_IMAGE" | sha256sum | cut -c1-12)
+          echo "emu=sbc-ns-emu-$NS_CONFIG-$S-$D" >> "$GITHUB_OUTPUT"
+      - name: restore emu
+        id: emu
+        uses: actions/cache/restore@v4
+        with:
+          path: sbc_nutshell/emu/${{ env.NS_CONFIG }}
+          key: ${{ steps.keys.outputs.emu }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: binary
+          path: binary
+      - name: same binary as the binary job?
+        run: |
+          H=$(sha256sum < binary/program.elf | cut -c1-64)
+          echo "ELF $H, binary job ${{ needs.binary.outputs.elf_sha256 }}"; [ "$H" = "${{ needs.binary.outputs.elf_sha256 }}" ]
+      - name: NutShell build (overlay, mill / Chisel, Verilator emu) when not cached; no ELF
+        timeout-minutes: 150
+        continue-on-error: true
+        run: |
+          bash td4/$SBC/11_nutshell/run.sh --build-only --config "$NS_CONFIG" --nutshell-dir nutshell --home "$GITHUB_WORKSPACE/sbc_nutshell" \
+               --out "res/11_nutshell" 2>&1 | tee build_console.txt
+          mkdir -p res/11_nutshell && mv build_console.txt res/11_nutshell/build_console.txt
+      - name: emu complete?
+        id: emu_ok
+        if: always()
+        run: |
+          echo "ok=$( [ -x "sbc_nutshell/emu/$NS_CONFIG/emu" ] && [ -f "sbc_nutshell/emu/$NS_CONFIG/stamp" ] && echo 1 || echo 0 )" >> "$GITHUB_OUTPUT"
+      - name: save emu
+        if: always() && steps.emu.outputs.cache-hit != 'true' && steps.emu_ok.outputs.ok == '1'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: sbc_nutshell/emu/${{ env.NS_CONFIG }}
+          key: ${{ steps.keys.outputs.emu }}
+      - name: NutShell run (the ELF on the built emu)
+        if: steps.emu_ok.outputs.ok == '1'
+        timeout-minutes: 60
+        continue-on-error: true
+        env:
+          SIM_TIMEOUT: '3000'
+        run: |
+          bash td4/$SBC/11_nutshell/run.sh binary/program.elf --config "$NS_CONFIG" --nutshell-dir nutshell \
+               --home "$GITHUB_WORKSPACE/sbc_nutshell" --out "res/11_nutshell" 2>&1 | tee console.txt
+          mkdir -p res/11_nutshell && mv console.txt res/11_nutshell/console.txt
+      - name: check the hash of the run
+        if: always()
+        run: |
+          R=res/11_nutshell
+          for f in $R/log.txt $R/build_verilog.log $R/build_emu.log; do [ -f "$f" ] && [ $(stat -c %s "$f") -gt 5000000 ] && gzip -9 "$f"; done
+          [ -f $R/counts.txt ] || { echo "no counts"; exit 0; }
+          grep -q "^image_sha256=${{ needs.binary.outputs.image_sha256 }}$" $R/elf_sha256.txt || { echo "IMAGE HASH DIFFERS" | tee -a $R/verdict.txt; exit 1; }
+          cat $R/verdict.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: way-11_nutshell
+          path: res

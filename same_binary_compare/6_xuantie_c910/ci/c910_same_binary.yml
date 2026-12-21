@@ -1,0 +1,101 @@
+# ============================================================================
+# c910_same_binary.yml  -  way 6 of same_binary_compare alone: the default binary (CVA6 CoreMark rv64im) on XuanTie C910
+# ============================================================================
+# Standalone workflow for the first runs of way 6 (same_binary_compare.yml runs every way for hours). Same steps as
+# 6_xuantie_c910/config/ci_job_way6.yml, but the ELF comes from branch results-cva6-trace (elf/coremark.elf, the default
+# binary of the comparison) instead of the "binary" job.
+# Layout in the public test repository: same_binary_compare/{common,6_xuantie_c910} (no src/: the C910 sources are
+# checked out from XUANTIE-RV/openc910 at the pinned commit). Result: branch results-c910 (only when a run wrote files).
+# ============================================================================
+name: c910 same binary
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/c910_same_binary.yml', 'same_binary_compare/6_xuantie_c910/run.sh', 'same_binary_compare/6_xuantie_c910/config/**']
+  workflow_dispatch:
+    inputs:
+      boot:
+        description: 'reset (prefetchers off, default) or crt0 (L1D / L2 prefetchers on, as smart_run crt0.s)'
+        required: false
+        default: 'reset'
+permissions:
+  contents: write
+concurrency:
+  group: c910-same-binary
+  cancel-in-progress: false
+env:
+  SBC: same_binary_compare
+  C910_COMMIT: b91c90914c19f114d35c8f6b73408eb241ed847c      # XUANTIE-RV/openc910
+  BOOT: ${{ inputs.boot || 'reset' }}
+jobs:
+  c910:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
+      - name: openc910 sources (pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: XUANTIE-RV/openc910
+          ref: ${{ env.C910_COMMIT }}
+          path: openc910
+          persist-credentials: false
+      - name: this repository (scripts)
+        uses: actions/checkout@v4
+        with:
+          path: td4
+      - name: tools (Verilator from apt) and swap for the C++ compile
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq verilator make g++ perl > /dev/null
+          verilator --version
+          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 > /dev/null && sudo swapon /swapfile2
+          free -g
+      - name: the default binary (CVA6 CoreMark rv64im, branch results-cva6-trace elf/coremark.elf)
+        run: |
+          set -eo pipefail
+          mkdir -p binary
+          git -C td4 fetch -q --depth 1 origin results-cva6-trace
+          git -C td4 show FETCH_HEAD:elf/coremark.elf > binary/program.elf
+          bash td4/$SBC/common/hash_binary.sh binary/program.elf binary/elf_sha256.txt
+          cat binary/elf_sha256.txt
+      - name: C910 run (overlay, Verilator build, the ELF; boot ${{ env.BOOT }})
+        continue-on-error: true
+        run: |
+          bash td4/$SBC/6_xuantie_c910/run.sh binary/program.elf --out res/6_xuantie_c910 --c910-dir "$GITHUB_WORKSPACE/openc910" \
+               --work "$RUNNER_TEMP/c910_work" --boot "$BOOT" 2>&1 | tee res_console.txt
+          mkdir -p res/6_xuantie_c910 && mv res_console.txt res/6_xuantie_c910/console.txt
+      - name: result
+        if: always()
+        run: |
+          R=res/6_xuantie_c910
+          cat $R/verdict.txt 2>/dev/null || echo "no verdict.txt"
+          [ -f $R/build.log ] && { grep -E '%Error' $R/build.log | head -40; tail -30 $R/build.log; }
+          for f in $R/log.txt $R/build.log; do [ -f "$f" ] && [ $(stat -c %s "$f") -gt 5000000 ] && gzip -9 "$f"; done
+          grep -q '^PASS' $R/verdict.txt 2>/dev/null
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c910
+          path: res
+
+  publish:
+    needs: c910
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+        continue-on-error: true
+      - name: publish to branch results-c910 (only if the run wrote files)
+        run: |
+          mkdir -p /tmp/out
+          if [ ! -d artifacts/c910/6_xuantie_c910 ]; then echo "no results: branch not changed"; exit 0; fi
+          cp -r artifacts/c910/. /tmp/out/
+          { cat /tmp/out/6_xuantie_c910/verdict.txt 2>/dev/null || echo "NO VERDICT"; } | tee /tmp/out/summary.txt
+          { echo "commit=$(git rev-parse HEAD)"; echo "boot=$BOOT"; echo "run=${{ github.run_id }}"; } > /tmp/out/run_info.txt
+          git config user.name tester; git config user.email tester@users.noreply.github.com
+          git checkout --orphan results-c910; git rm -rq --cached . ; git clean -fdq
+          cp -r /tmp/out/. .; git add -A; git commit -qm "c910 same binary results"; git push -f origin results-c910

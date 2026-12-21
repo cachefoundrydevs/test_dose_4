@@ -1,0 +1,154 @@
+# ============================================================================
+# openpiton_same_binary.yml  -  way 12 of same_binary_compare alone: the default binary (CVA6 CoreMark rv64im) on
+#                               OpenPiton (1 x 1 tile, CVA6 core, L1.5 + L2), Verilator through OpenPiton's sims flow
+# ============================================================================
+# IN SIMPLE WORDS: standalone workflow for the first runs of way 12 (same_binary_compare.yml runs every way for hours).
+# Same steps as 12_openpiton/config/ci_job_way12.yml, but the ELF comes from branch results-cva6-trace
+# (elf/coremark.elf, the default binary of the comparison) instead of the "binary" job, and the cache shape is an input.
+# Layout in the public test repository: same_binary_compare/{common,12_openpiton} (no src/: OpenPiton is checked out at
+# the pinned commit, then ONLY its ariane submodule is initialised, recursively; the u-boot submodule has an SSH URL and
+# the aws one is not needed). Result: branch results-openpiton (only when a run wrote files).
+# Cache: the built simulator (12_openpiton/run.sh keeps <work>/build_<shape>/bin/Vcmp_top + .stamp), saved even when
+# the run fails. Inputs: shape (piton | target). Outputs: artifact "openpiton", branch results-openpiton.
+# Example: Actions -> "openpiton same binary" -> Run workflow, shape = piton
+# NOT RUN yet (written offline, 2026-12-18).
+# ============================================================================
+name: openpiton same binary
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/openpiton_same_binary.yml', 'same_binary_compare/12_openpiton/run.sh', 'same_binary_compare/12_openpiton/config/**']
+  workflow_dispatch:
+    inputs:
+      shape:
+        description: 'piton (upstream: L1D 8 KB/4, L1.5 8 KB/4, L2 64 KB/4; default) or target (L1D 16 KB/4, L1.5 64 KB/4, L2 256 KB/4)'
+        required: false
+        default: 'piton'
+permissions:
+  contents: write
+concurrency:
+  group: openpiton-same-binary
+  cancel-in-progress: false
+env:
+  SBC: same_binary_compare
+  PITON_COMMIT: 1c6bfd2d2ea53ddd7b6f933fa2d439d1a540e207     # PrincetonUniversity/openpiton
+  ARIANE_COMMIT: 4c01614f83cd9dd91d115aa190bd4fc6a284b59e    # its piton/design/chip/tile/ariane gitlink (checked by run.sh)
+  XPACK_GCC: 14.2.0-3                                        # riscv-none-elf-gcc for the OpenPiton boot ROMs
+  SHAPE: ${{ inputs.shape || 'piton' }}
+  OP_WORK: /home/runner/op_work
+jobs:
+  openpiton:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
+      - name: OpenPiton sources (pinned, no submodules)
+        uses: actions/checkout@v4
+        with:
+          repository: PrincetonUniversity/openpiton
+          ref: ${{ env.PITON_COMMIT }}
+          path: openpiton
+          submodules: false
+          persist-credentials: false
+      - name: the ariane (CVA6) submodule only, recursive
+        run: |
+          git -C openpiton submodule update --init --recursive piton/design/chip/tile/ariane
+          echo "gitlink $(git -C openpiton rev-parse HEAD:piton/design/chip/tile/ariane), checked out $(git -C openpiton/piton/design/chip/tile/ariane rev-parse HEAD)"
+      - name: this repository (scripts)
+        uses: actions/checkout@v4
+        with:
+          path: td4
+      - name: tools (Verilator, python3, dtc from apt; xPack RISC-V gcc for the boot ROMs) and swap
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq verilator make g++ perl python3 device-tree-compiler > /dev/null
+          verilator --version; python3 --version; dtc --version
+          mkdir -p "$RUNNER_TEMP/xpack"
+          curl --fail --location --retry 3 --max-time 600 -o "$RUNNER_TEMP/xpack.tgz" \
+            "https://github.com/xpack-dev-tools/riscv-none-elf-gcc-xpack/releases/download/v${XPACK_GCC}/xpack-riscv-none-elf-gcc-${XPACK_GCC}-linux-x64.tar.gz"
+          tar -xzf "$RUNNER_TEMP/xpack.tgz" --strip-components=1 -C "$RUNNER_TEMP/xpack"
+          echo "$RUNNER_TEMP/xpack/bin" >> "$GITHUB_PATH"
+          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 > /dev/null && sudo swapon /swapfile2
+          free -g; df -h /
+      - name: cache key
+        id: keys
+        run: |
+          H=$(cat td4/$SBC/12_openpiton/config/sb_monitor.v td4/$SBC/12_openpiton/config/overlay.pl td4/$SBC/12_openpiton/config/tool_wrappers.sh td4/$SBC/12_openpiton/config/openpiton.conf | sha256sum | cut -c1-16)
+          echo "sim=sbc-op-sim-$SHAPE-${PITON_COMMIT:0:7}-$(verilator --version | cut -d' ' -f2)-$H" >> "$GITHUB_OUTPUT"
+      - name: restore simulator
+        id: sim
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/op_work/build_${{ env.SHAPE }}/bin
+          key: ${{ steps.keys.outputs.sim }}
+      - name: the default binary (CVA6 CoreMark rv64im, branch results-cva6-trace elf/coremark.elf)
+        run: |
+          set -eo pipefail
+          mkdir -p binary
+          git -C td4 fetch -q --depth 1 origin results-cva6-trace
+          git -C td4 show FETCH_HEAD:elf/coremark.elf > binary/program.elf
+          bash td4/$SBC/common/hash_binary.sh binary/program.elf binary/elf_sha256.txt
+          cat binary/elf_sha256.txt
+      - name: OpenPiton build (sims -vlt_build when not cached; no ELF)
+        timeout-minutes: 270
+        continue-on-error: true
+        run: |
+          bash td4/$SBC/12_openpiton/run.sh --build-only --shape "$SHAPE" --piton-dir "$GITHUB_WORKSPACE/openpiton" \
+               --work "$OP_WORK" --out res/12_openpiton 2>&1 | tee build_console.txt
+          mkdir -p res/12_openpiton && mv build_console.txt res/12_openpiton/build_console.txt
+      - name: simulator complete?
+        id: sim_ok
+        if: always()
+        run: |
+          echo "ok=$( [ -x "$OP_WORK/build_$SHAPE/bin/Vcmp_top" ] && [ -f "$OP_WORK/build_$SHAPE/bin/.stamp" ] && echo 1 || echo 0 )" >> "$GITHUB_OUTPUT"
+      - name: save simulator
+        if: always() && steps.sim.outputs.cache-hit != 'true' && steps.sim_ok.outputs.ok == '1'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: /home/runner/op_work/build_${{ env.SHAPE }}/bin
+          key: ${{ steps.keys.outputs.sim }}
+      - name: OpenPiton run (the ELF on the built simulator)
+        if: steps.sim_ok.outputs.ok == '1'
+        timeout-minutes: 250
+        continue-on-error: true
+        run: |
+          bash td4/$SBC/12_openpiton/run.sh binary/program.elf --shape "$SHAPE" --piton-dir "$GITHUB_WORKSPACE/openpiton" \
+               --work "$OP_WORK" --out res/12_openpiton 2>&1 | tee console.txt
+          mkdir -p res/12_openpiton && mv console.txt res/12_openpiton/console.txt
+      - name: result
+        if: always()
+        run: |
+          R=res/12_openpiton
+          cat $R/verdict.txt 2>/dev/null || echo "no verdict.txt"
+          cat $R/hier_check.txt 2>/dev/null | tail -3 || true
+          [ -f $R/build.log ] && { grep -n -E '%Error|DIE|error:' $R/build.log | head -40; tail -30 $R/build.log; }
+          rm -f $R/mem.image.gz; [ -f $R/mem.image ] && gzip -9 $R/mem.image
+          for f in $R/log.txt $R/build.log $R/console.txt; do [ -f "$f" ] && [ $(stat -c %s "$f") -gt 5000000 ] && gzip -9 "$f"; done
+          grep -q '^PASS' $R/verdict.txt 2>/dev/null
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: openpiton
+          path: res
+
+  publish:
+    needs: openpiton
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+        continue-on-error: true
+      - name: publish to branch results-openpiton (only if the run wrote files)
+        run: |
+          mkdir -p /tmp/out
+          if [ ! -d artifacts/openpiton/12_openpiton ]; then echo "no results: branch not changed"; exit 0; fi
+          cp -r artifacts/openpiton/. /tmp/out/
+          { cat /tmp/out/12_openpiton/verdict.txt 2>/dev/null || echo "NO VERDICT"; } | tee /tmp/out/summary.txt
+          { echo "commit=$(git rev-parse HEAD)"; echo "shape=$SHAPE"; echo "openpiton=$PITON_COMMIT"; echo "ariane=$ARIANE_COMMIT"; echo "run=${{ github.run_id }}"; } > /tmp/out/run_info.txt
+          git config user.name tester; git config user.email tester@users.noreply.github.com
+          git checkout --orphan results-openpiton; git rm -rq --cached . ; git clean -fdq
+          cp -r /tmp/out/. .; git add -A; git commit -qm "openpiton same binary results"; git push -f origin results-openpiton
