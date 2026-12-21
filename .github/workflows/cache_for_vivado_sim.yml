@@ -46,6 +46,7 @@ jobs:
             mkdir -p "/tmp/out/$n"
             cp "$d/result.txt" "/tmp/out/$n/" 2>/dev/null || true
             tail -n 60 "$d/run.log" > "/tmp/out/$n/run_tail.log" 2>/dev/null || true
+            tail -n 40 "$d/compile.log" > "/tmp/out/$n/compile_tail.log" 2>/dev/null || true
             [ -f "$d/debug/first_error.txt" ] && cp "$d/debug/first_error.txt" "/tmp/out/$n/" || true
           done
           { echo "passed: $(grep -c '^PASS' /tmp/out/summary.txt)  failed: $(grep -c '^FAIL' /tmp/out/summary.txt)"; cat /tmp/out/summary.txt; } | tee /tmp/out/verdict.txt
