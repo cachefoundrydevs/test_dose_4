@@ -14,7 +14,7 @@ module snoop_gen #(
     parameter INV_PCT    = 50,
     parameter READY_PCT  = 80,
     parameter FOCUS_PCT  = 40,
-    parameter PEND_N     = 1
+    parameter PEND_N     = 1,
     parameter EV_PORTS   = 4,
     parameter EV_PKT_W   = 588
 ) (
