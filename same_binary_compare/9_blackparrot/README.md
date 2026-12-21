@@ -10,7 +10,7 @@
 | Verilator | commit `afacb7a` (gitlink of black-parrot-tools master `6cfe142`, between v5.052 and v5.054), built from source; >= 5.036 required, Ubuntu 24.04 apt (5.020) is refused |
 | licence | BSD-style (Univ. of Washington) (see `src/` licence file) |
 | D-cache source | `src/bp_be/src/v/bp_be_dcache/bp_be_dcache.sv` (+ `_decoder`, `_wbuf`) |
-| testbench | BlackParrot's own `bp_top/test/tb/bp_tethered` (config loader starts the core at `0x8000_0000`, DRAM model loads `+init_mem`) |
+| testbench | BlackParrot's own `bp_top/test/tb/bp_tethered` (config loader starts the core at `0x8000_0000`, DRAM model loads `+init_mem`; `+elf_file=prog.riscv` is also required, because the testbench always binds `bp_be_nonsynth_cosim`, which calls `$finish` at time 0 without it (`bp_be_nonsynth_cosim.sv` lines 175-178; first CI run 50725041745 failed this way). Only `null_cosim.cpp` is linked, so the ELF is not read by it) |
 
 `src/` = the repository's tracked files at that commit, without `.git` and without submodules.
 

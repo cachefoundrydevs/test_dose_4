@@ -20,7 +20,8 @@
 #               check_hier_paths.pl; overlay.pl (UART stub, monitor bind, file list); verilator --binary with the
 #               options of BlackParrot's mk/Makefile.verilator (BlackParrot's make is NOT used: it needs a git
 #               checkout of the superproject and a bsg_cadenv clone)
-#            3. run: simsc +init_mem=prog.mem +tohost=<hex> +sb_max_cycles +sb_drain_cycles; the monitor prints
+#            3. run: simsc +init_mem=prog.mem +elf_file=prog.riscv (the ELF; the bound cosim module needs the plusarg)
+#               +tohost=<hex> +sb_max_cycles +sb_drain_cycles; the monitor prints
 #               "SB key=value" lines (snapshot at the tohost store commit) and ends the run after DRAIN_CYCLES
 #            4. counts: SB lines -> counts_raw.txt -> counts.txt (config/blackparrot_counts.pl); shape_check.txt
 #               from the SB_SHAPE line (config/check_shape.pl log)
@@ -218,7 +219,16 @@ if [ "$BUILD_ONLY" = 1 ]; then echo "BUILT $WAY_ID $CONFIG: $SIM (stamp $STAMP)"
 # ---- 3. run ----
 RUN="$OUT/sim"; rm -rf "$RUN"; mkdir -p "$RUN"
 mv "$OUT/prog.mem" "$RUN/prog.mem"
-ARGS=("+init_mem=prog.mem" "+tohost=$TOHOST" "+sb_max_cycles=$MAX_CYCLES" "+sb_drain_cycles=$DRAIN_CYCLES")
+# +elf_file is REQUIRED by the testbench even without co-simulation: testbench.sv binds bp_be_nonsynth_cosim into
+# bp_be_top unconditionally (bp_top/test/tb/bp_tethered/testbench.sv lines 298-315), and its initial block calls
+# $finish at time 0 when the plusarg is missing (bp_be/test/common/bp_be_nonsynth_cosim.sv lines 175-178: "FATAL:
+# +elf_file=<filename> plusarg not found!"). That was the cause of the first CI failure (run 50725041745: $finish at
+# 0 s, 0 instructions). Upstream always passes it: bp_top/test/tb/bp_tethered/Makefile.collateral lines 16-17
+# (RUN_COLLATERAL += prog.riscv, RUN_PLUSARGS += +elf_file=prog.riscv). Our build links only null_cosim.cpp (the
+# tethered flist.vcs line 42; dromajo/spike are added only with DROMAJO_COSIM / SPIKE_COSIM in mk/Makefile.verilator),
+# whose weak cosim_init ignores the name, so the file is not read; the GIVEN ELF is copied anyway, as upstream does.
+cp "$ELF" "$RUN/prog.riscv"
+ARGS=("+init_mem=prog.mem" "+elf_file=prog.riscv" "+tohost=$TOHOST" "+sb_max_cycles=$MAX_CYCLES" "+sb_drain_cycles=$DRAIN_CYCLES")
 echo "running: simsc ${ARGS[*]}"
 T0=$(date +%s)
 set +e
@@ -235,7 +245,9 @@ val() { grep -m1 "^$1=" "$OUT/counts_raw.txt" | cut -d= -f2- || true; }
 isnum() { [[ "${1:-}" =~ ^[0-9]+$ ]]; }
 SHAPE_OK=0
 perl "$CFG/check_shape.pl" log "$OUT/log.txt" "$DCACHE_SETS" "$DCACHE_ASSOC" "$DCACHE_BLOCK_BITS" > "$OUT/shape_check.txt" && SHAPE_OK=1
-TB_END="$(grep -m1 -E 'BSG-FAIL|BSG-PASS|max (cycles|instructions) reached|stalled for|PC has become X' "$OUT/log.txt" || true)"
+# the first testbench end message; FATAL / BSG-ERROR added after run 50725041745, where the cosim "FATAL: +elf_file"
+# line ended the run but the verdict said "no message"
+TB_END="$(grep -m1 -E 'FATAL|BSG-ERROR|BSG-FAIL|BSG-PASS|max (cycles|instructions) reached|stalled for|PC has become X' "$OUT/log.txt" || true)"
 
 VERDICT=FAIL; WHY=""; TOHOST_VALUE=n/c
 if [ "$RC" -eq 124 ]; then WHY="timeout (wall clock, $SIM_TIMEOUT s)"
