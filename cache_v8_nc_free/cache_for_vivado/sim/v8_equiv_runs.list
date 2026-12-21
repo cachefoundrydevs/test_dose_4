@@ -1,0 +1,14 @@
+# run list of scripts/run_v8_suites.sh "equiv": the old-vs-new equivalence runs of ../../sim_ci/public (Icarus only;
+# NOT a list for run_sim.sh). The same 11 runs as the CI workflow nc_free_sim.yml (job "equiv").
+# Line: <name> <iverilog defines...>   (RUN_CYCLES is added by the script: EQUIV_CYCLES, default 200000)
+s1_pf0              -DSEED=1 -DPF=0
+s1_pf1              -DSEED=1 -DPF=1
+s2_pf0_vpu          -DSEED=2 -DPF=0 -DEQ_VPU
+s2_pf1_vpu          -DSEED=2 -DPF=1 -DEQ_VPU
+s3_pf0_ecc          -DSEED=3 -DPF=0 -DECC_PM=1
+s3_pf1_ecc          -DSEED=3 -DPF=1 -DECC_PM=1
+s4_pf0_vpu_ecc      -DSEED=4 -DPF=0 -DEQ_VPU -DECC_PM=1
+s4_pf1_vpu_ecc      -DSEED=4 -DPF=1 -DEQ_VPU -DECC_PM=1
+tiny_s5_pf0_vpu     -DTINY -DSEED=5 -DPF=0 -DEQ_VPU -DMAINT_GAP=8000
+tiny_s6_pf1_snp15   -DTINY -DSEED=6 -DPF=1 -DSNP=15 -DMAINT_GAP=8000
+s7_pf1_front_train  -DSEED=7 -DPF=1 -DL1D_PF_TRAIN_FRONT=1

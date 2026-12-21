@@ -1,0 +1,64 @@
+# cache_for_vivado: the cache under test = cache_v8_NC_unsupport/rtl (NOT copied: every path starts with ${NCF}, which
+# scripts/make_filelist.sh replaces by the folder of the NC-free cache, default ".." = cache_v8_NC_unsupport/).
+# Same files and same order as ${NCF}/rtl/files.f (leaf modules first, l1d_top last); make_filelist.sh stops if they differ.
+# Include folder first: l1d_defines.vh, l1d_encodings.vh, l1d_fields.vh are pulled in by `include in the files.
+-i ${NCF}/rtl/include
+${NCF}/rtl/common/l1d_fifo.v
+${NCF}/rtl/common/l1d_pri_enc.v
+${NCF}/rtl/common/l1d_arb_rr.v
+${NCF}/rtl/common/l1d_arb_rr_flat.v
+${NCF}/rtl/common/l1d_age_matrix.v
+${NCF}/rtl/common/l1d_sram_tdp.v
+${NCF}/rtl/common/l1d_ecc_enc.v
+${NCF}/rtl/common/l1d_ecc_syn.v
+${NCF}/rtl/common/l1d_ecc_fix.v
+${NCF}/rtl/Prefetch/l1d_pf3_rep.v
+${NCF}/rtl/Prefetch/l1d_pf3_fifo.v
+${NCF}/rtl/Prefetch/l1d_pf3_or_rows.v
+${NCF}/rtl/Prefetch/l1d_pf3_fold.v
+${NCF}/rtl/Prefetch/l1d_pf3_keep_or.v
+${NCF}/rtl/Prefetch/l1d_pf3_mux2.v
+${NCF}/rtl/Prefetch/l1d_pf3_mux4oh.v
+${NCF}/rtl/Prefetch/l1d_pf3_ffs.v
+${NCF}/rtl/Prefetch/l1d_pf3_ks_add.v
+${NCF}/rtl/Prefetch/l1d_pf3_stride_anew.v
+${NCF}/rtl/Prefetch/l1d_pf3_stride_entry.v
+${NCF}/rtl/Prefetch/l1d_pf3_stride.v
+${NCF}/rtl/Prefetch/l1d_pf3_stream_card.v
+${NCF}/rtl/Prefetch/l1d_pf3_stream.v
+${NCF}/rtl/Prefetch/l1d_pf3_sms_way_pick.v
+${NCF}/rtl/Prefetch/l1d_pf3_sms_core.v
+${NCF}/rtl/Prefetch/l1d_pf3_sms_expand.v
+${NCF}/rtl/Prefetch/l1d_pf3_rank_low.v
+${NCF}/rtl/Prefetch/l1d_pf3_rank.v
+${NCF}/rtl/Prefetch/l1d_pf3_train_queue.v
+${NCF}/rtl/front/l1d_bank_order.v
+${NCF}/rtl/front/l1d_port_front.v
+${NCF}/rtl/front/l1d_resp_merge.v
+${NCF}/rtl/bank/fifo/l1d_snoop_buf.v
+${NCF}/rtl/bank/fifo/l1d_vec_store_buf.v
+${NCF}/rtl/bank/s0/l1d_req_tracker.v
+${NCF}/rtl/bank/s0/l1d_book_select.v
+${NCF}/rtl/bank/s0/l1d_bank_s0.v
+${NCF}/rtl/bank/s1/l1d_plru.v
+${NCF}/rtl/bank/s1/l1d_meta_flops.v
+${NCF}/rtl/bank/s1/l1d_s1_lookup.v
+${NCF}/rtl/bank/s1/l1d_mesi_next.v
+${NCF}/rtl/bank/s1/l1d_reservation_unit.v
+${NCF}/rtl/bank/s2/l1d_resp_gen.v
+${NCF}/rtl/bank/s2/l1d_amo_alu.v
+${NCF}/rtl/bank/s1/l1d_bank_s1.v
+${NCF}/rtl/bank/s2/l1d_bank_s2.v
+${NCF}/rtl/bank/s3/l1d_bank_s3.v
+${NCF}/rtl/bank/arrays/l1d_tag_array.v
+${NCF}/rtl/bank/arrays/l1d_data_array.v
+${NCF}/rtl/bank/arrays/l1d_bank_r.v
+${NCF}/rtl/bank/miss/l1d_mshr_entry.v
+${NCF}/rtl/bank/miss/l1d_mshr.v
+${NCF}/rtl/bank/miss/l1d_victim_cache.v
+${NCF}/rtl/bank/l1d_maint.v
+${NCF}/rtl/bank/l1d_bank.v
+${NCF}/rtl/snoop/l1d_snoop_ctrl.v
+${NCF}/rtl/l2/l1d_l2_port.v
+${NCF}/rtl/top/l1d_prefetch_unit.v
+${NCF}/rtl/top/l1d_top.v

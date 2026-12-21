@@ -17,7 +17,7 @@ module l1d_l2_port #(
     bank_read_data_valid, bank_read_data_sub_id, bank_read_line_data,
     bank_read_data_error, bank_read_data_shared, bank_read_data_dirty,
     bank_write_req_valid, bank_write_req_ready, bank_write_req_addr, bank_write_req_burst_len, bank_write_req_size,
-    bank_write_req_sub_id, bank_write_req_data,
+    bank_write_req_sub_id, bank_write_req_data, bank_write_req_keep,
     bank_write_rsp_valid, bank_write_rsp_sub_id,
     bank_refill_handover_busy,
     l2_error_pulse,
@@ -82,6 +82,7 @@ module l1d_l2_port #(
     input  wire [SIZE_CODE_WIDTH-1:0]    bank_write_req_size;
     input  wire [AXI_SUB_ID_WIDTH-1:0]   bank_write_req_sub_id;
     input  wire [LINE_WIDTH-1:0]         bank_write_req_data;
+    input  wire                          bank_write_req_keep;
     output wire                          bank_write_rsp_valid;
     output wire [AXI_SUB_ID_WIDTH-1:0]   bank_write_rsp_sub_id;
     output wire                          bank_refill_handover_busy;
@@ -267,7 +268,7 @@ module l1d_l2_port #(
     assign read_candidate[CANDIDATE_DATA_LSB +: LINE_WIDTH]         = {LINE_WIDTH{1'b0}};
     assign write_candidate[CANDIDATE_ADDR_LSB +: AXI_ADDR_WIDTH]     = bank_write_req_addr;
     assign write_candidate[CANDIDATE_SUB_ID_LSB +: AXI_SUB_ID_WIDTH] = bank_write_req_sub_id;
-    assign write_candidate[CANDIDATE_UNIQUE_BIT]                     = 1'b0;
+    assign write_candidate[CANDIDATE_UNIQUE_BIT]                     = bank_write_req_keep;
     assign write_candidate[CANDIDATE_DIRTY_BIT]                      = 1'b1;
     assign write_candidate[CANDIDATE_DATA_LSB +: LINE_WIDTH]         = bank_write_req_data;
     assign sel_candidate = pick_write ? write_candidate : read_candidate;

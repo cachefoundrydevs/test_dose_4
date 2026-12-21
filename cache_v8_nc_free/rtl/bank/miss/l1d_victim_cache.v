@@ -4,12 +4,12 @@ module l1d_victim_cache #(`L1D_PARAMS) (
     clk, rst,
     lookup_line_addr_next, lookup_line_addr, lookup_hit, lookup_slot, lookup_slot_state, lookup_line_data, lookup_dirty, lookup_shared,
     victim_slot_available, victim_slot_index,
-    insert_valid, insert_slot, insert_line_addr, insert_line_data, insert_dirty, insert_shared, insert_as_writeback_pending,
+    insert_valid, insert_slot, insert_line_addr, insert_line_data, insert_dirty, insert_shared, insert_as_writeback_pending, insert_keep,
     swap_start_valid, swap_start_slot,
     release_valid, release_slot,
     snoop_hit_valid, snoop_hit_slot, snoop_invalidate,
     drain_enable,
-    writeback_req_valid, writeback_req_ready, writeback_req_line_addr, writeback_req_slot_id, writeback_req_data,
+    writeback_req_valid, writeback_req_ready, writeback_req_line_addr, writeback_req_slot_id, writeback_req_data, writeback_req_keep,
     writeback_done_valid, writeback_done_slot_id,
     all_slots_free, slot_freed_pulses,
     writeback_pending_mask, slot_line_addr_flat
@@ -37,6 +37,7 @@ module l1d_victim_cache #(`L1D_PARAMS) (
     input  wire                   insert_dirty;
     input  wire                   insert_shared;
     input  wire                   insert_as_writeback_pending;
+    input  wire                   insert_keep;
     input  wire                   swap_start_valid;
     input  wire [VC_ID_WIDTH-1:0]     swap_start_slot;
     input  wire                   release_valid;
@@ -50,6 +51,7 @@ module l1d_victim_cache #(`L1D_PARAMS) (
     output wire [LINE_ADDR_WIDTH-1:0] writeback_req_line_addr;
     output wire [VC_ID_WIDTH-1:0]     writeback_req_slot_id;
     output wire [LINE_WIDTH-1:0]      writeback_req_data;
+    output wire                   writeback_req_keep;
     input  wire                   writeback_done_valid;
     input  wire [VC_ID_WIDTH-1:0]     writeback_done_slot_id;
     output wire                   all_slots_free;
@@ -62,6 +64,7 @@ module l1d_victim_cache #(`L1D_PARAMS) (
     reg                   slot_shared  [0:SLOTS-1];
     reg                   slot_wb_sent  [0:SLOTS-1];
     reg [LINE_WIDTH-1:0]      slot_line_data [0:SLOTS-1];
+    reg [SLOTS-1:0]           slot_keep;
     wire [SLOTS-1:0]             slot_in_use, free_candidate, clean_candidate, dirty_candidate, wb_pend_candidate;
     reg  [SLOTS-1:0]             slot_in_use_q;
     wire [SLOTS-1:0]             slot_excluded;
@@ -200,6 +203,7 @@ module l1d_victim_cache #(`L1D_PARAMS) (
     assign writeback_req_line_addr  = wb_line_addr;
     assign writeback_req_slot_id   = wb_slot;
     assign writeback_req_data  = wb_data;
+    assign writeback_req_keep  = |(wb_slot_onehot & slot_keep);
     reg  [2:0]             slot_state_next [0:SLOTS-1];
     reg  [SLOTS-1:0]           lookup_line_match_next;
     reg  [SLOTS-1:0]           slot_wb_sent_next;
@@ -271,6 +275,7 @@ module l1d_victim_cache #(`L1D_PARAMS) (
         if (rst) begin
             lookup_line_match_q <= {SLOTS{1'b0}};
             slot_in_use_q     <= {SLOTS{1'b0}};
+            slot_keep         <= {SLOTS{1'b0}};
             for (flop_slot_idx = 0; flop_slot_idx < SLOTS; flop_slot_idx = flop_slot_idx + 1) begin
                 slot_state[flop_slot_idx]  <= VC_SLOT_FREE[1:0];
                 slot_dirty[flop_slot_idx] <= 1'b0;
@@ -308,6 +313,7 @@ module l1d_victim_cache #(`L1D_PARAMS) (
                 slot_dirty[insert_slot]  <= insert_dirty;
                 slot_shared[insert_slot]  <= insert_shared;
                 slot_line_data[insert_slot] <= insert_line_data;
+                slot_keep[insert_slot] <= insert_keep;
             end
         end
     end

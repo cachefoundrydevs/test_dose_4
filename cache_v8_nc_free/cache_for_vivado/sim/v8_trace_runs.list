@@ -1,0 +1,14 @@
+# run list of scripts/run_v8_suites.sh "trace": the CoreMark trace replay of ../../trace_tb_nc_free (NOT a list for run_sim.sh).
+# Line: <config> <pf> [new|ref] [plusargs without "+" ...]
+#   config  4bank (four dummy L2 banks) | single_l2 (l2_port_arbiter + one dummy L2 bank)
+#   pf      1 = prefetch unit built and on, 0 = not built
+#   new|ref new (default) = the NC-free cache; ref = cache_v8 in the same setup (a new / ref pair is compared: identical
+#           hit / miss reports expected, the NC-free cache is cycle-equivalent for cacheable traffic)
+# Data pair: TRACE_DATA (default CoreMark, cache_v8_simulation_test/trace_tb/data/coremark/rom_20000).
+4bank     0 new
+4bank     1 new
+single_l2 0 new
+single_l2 1 new
+# reference pairs (uncomment to compare the hit / miss report with cache_v8; doubles the run time)
+# 4bank     1 ref
+# single_l2 1 ref

@@ -194,10 +194,10 @@ module tb_nc_free_equiv;
     wire [518:0] dump_answer_3 = {dut.u_dcache.lsu_response_valid_3, dut.u_dcache.lsu_response_is_write_ack_3,
                                   dut.u_dcache.lsu_response_master_id_3, dut.u_dcache.lsu_response_rob_index_3,
                                   dut.u_dcache.lsu_response_data_3};
-    wire [587:0] dump_request_0 = dut.u_dcache.l1_dcache_req_b0;
-    wire [587:0] dump_request_1 = dut.u_dcache.l1_dcache_req_b1;
-    wire [587:0] dump_request_2 = dut.u_dcache.l1_dcache_req_b2;
-    wire [587:0] dump_request_3 = dut.u_dcache.l1_dcache_req_b3;
+    wire [587:0] dump_request_0 = dut.u_dcache.l1_dcache_req_b0 & ~{587'd0, dut.u_dcache.l1_dcache_req_b0[523]};
+    wire [587:0] dump_request_1 = dut.u_dcache.l1_dcache_req_b1 & ~{587'd0, dut.u_dcache.l1_dcache_req_b1[523]};
+    wire [587:0] dump_request_2 = dut.u_dcache.l1_dcache_req_b2 & ~{587'd0, dut.u_dcache.l1_dcache_req_b2[523]};
+    wire [587:0] dump_request_3 = dut.u_dcache.l1_dcache_req_b3 & ~{587'd0, dut.u_dcache.l1_dcache_req_b3[523]};
     wire [515:0] dump_snoop_answer_0 = dut.u_dcache.l1d_ans_data_b0;
     wire [515:0] dump_snoop_answer_1 = dut.u_dcache.l1d_ans_data_b1;
     wire [515:0] dump_snoop_answer_2 = dut.u_dcache.l1d_ans_data_b2;

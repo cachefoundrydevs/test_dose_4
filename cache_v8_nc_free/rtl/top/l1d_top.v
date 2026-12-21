@@ -344,6 +344,7 @@ module l1d_top #(
     wire [BANKS*3-1:0]             bank_write_req_size;
     wire [BANKS*AXI_SUB_ID_WIDTH-1:0]   bank_write_req_sub_id;
     wire [BANKS*LINE_WIDTH-1:0]        bank_write_req_data;
+    wire [BANKS-1:0]               bank_write_req_keep;
     wire [BANKS-1:0]               bank_write_rsp_valid;
     wire [BANKS*AXI_SUB_ID_WIDTH-1:0] bank_write_rsp_sub_id;
     reg                         maintenance_start_q;
@@ -428,6 +429,7 @@ module l1d_top #(
                 .axi_write_req_size           (bank_write_req_size[bank_idx*3 +: 3]),
                 .axi_write_req_sub_id         (bank_write_req_sub_id[bank_idx*AXI_SUB_ID_WIDTH +: AXI_SUB_ID_WIDTH]),
                 .axi_write_req_data           (bank_write_req_data[bank_idx*LINE_WIDTH +: LINE_WIDTH]),
+                .axi_write_req_keep           (bank_write_req_keep[bank_idx]),
                 .axi_write_rsp_valid         (bank_write_rsp_valid[bank_idx]),
                 .axi_write_rsp_sub_id        (bank_write_rsp_sub_id[bank_idx*AXI_SUB_ID_WIDTH +: AXI_SUB_ID_WIDTH]),
                 .refill_handover_busy         (bank_refill_handover_busy[bank_idx]),
@@ -668,6 +670,7 @@ module l1d_top #(
                 .bank_write_req_size           (bank_write_req_size[l2_bank_idx*3 +: 3]),
                 .bank_write_req_sub_id         (bank_write_req_sub_id[l2_bank_idx*AXI_SUB_ID_WIDTH +: AXI_SUB_ID_WIDTH]),
                 .bank_write_req_data           (bank_write_req_data[l2_bank_idx*LINE_WIDTH +: LINE_WIDTH]),
+                .bank_write_req_keep           (bank_write_req_keep[l2_bank_idx]),
                 .bank_write_rsp_valid          (bank_write_rsp_valid[l2_bank_idx]),
                 .bank_write_rsp_sub_id         (bank_write_rsp_sub_id[l2_bank_idx*AXI_SUB_ID_WIDTH +: AXI_SUB_ID_WIDTH]),
                 .bank_refill_handover_busy     (bank_refill_handover_busy[l2_bank_idx]),

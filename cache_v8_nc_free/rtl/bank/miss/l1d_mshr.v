@@ -6,8 +6,8 @@ module l1d_mshr #(`L1D_PARAMS) (
     lookup_line_addr_next, lookup_line_addr, lookup_hit, lookup_entry_id, lookup_entry_has_data,
     allocate_valid, allocate_line_addr, allocate_is_swap, allocate_swap_line_data, allocate_swap_dirty, allocate_swap_shared, allocate_swap_vc_slot,
     allocate_unique_read, allocate_seat, allocate_is_write, allocate_no_response, allocate_is_prefetch, allocate_access_size, allocate_master_id, allocate_rob_index, allocate_port, allocate_byte_offset, allocate_store_data, can_allocate, allocate_entry_id, prefetch_can_allocate,
-    axi_read_req_valid, axi_read_req_ready, axi_read_req_line_addr, axi_read_req_sub_id, axi_read_req_unique,
-    axi_read_beat_valid, axi_read_beat_sub_id, axi_read_line_data, axi_read_beat_error, axi_read_beat_shared, axi_read_beat_dirty,
+    l2_read_request_valid, l2_read_request_ready, l2_read_request_line_addr, l2_read_request_entry_id, l2_read_request_unique,
+    l2_fill_valid, l2_fill_entry_id, l2_fill_line_data, l2_fill_error, l2_fill_shared, l2_fill_dirty,
     response_valid, response_packet, response_seat, response_taken,
     refill_token_valid, refill_token_entry_id, refill_token_line_addr, refill_token_granted,
     s1_install_entry_id, s1_install_state, s1_install_is_swap, s1_install_vc_slot, s1_install_is_prefetch,
@@ -46,17 +46,17 @@ module l1d_mshr #(`L1D_PARAMS) (
     output wire                        can_allocate;
     output wire [MSHR_ID_WIDTH-1:0]        allocate_entry_id;
     output wire                        prefetch_can_allocate;
-    output wire                        axi_read_req_valid;
-    input  wire                        axi_read_req_ready;
-    output wire [LINE_ADDR_WIDTH-1:0]      axi_read_req_line_addr;
-    output wire [MSHR_ID_WIDTH-1:0]        axi_read_req_sub_id;
-    output wire                        axi_read_req_unique;
-    input  wire                        axi_read_beat_valid;
-    input  wire [MSHR_ID_WIDTH-1:0]        axi_read_beat_sub_id;
-    input  wire [LINE_WIDTH-1:0]           axi_read_line_data;
-    input  wire                        axi_read_beat_error;
-    input  wire                        axi_read_beat_shared;
-    input  wire                        axi_read_beat_dirty;
+    output wire                        l2_read_request_valid;
+    input  wire                        l2_read_request_ready;
+    output wire [LINE_ADDR_WIDTH-1:0]      l2_read_request_line_addr;
+    output wire [MSHR_ID_WIDTH-1:0]        l2_read_request_entry_id;
+    output wire                        l2_read_request_unique;
+    input  wire                        l2_fill_valid;
+    input  wire [MSHR_ID_WIDTH-1:0]        l2_fill_entry_id;
+    input  wire [LINE_WIDTH-1:0]           l2_fill_line_data;
+    input  wire                        l2_fill_error;
+    input  wire                        l2_fill_shared;
+    input  wire                        l2_fill_dirty;
     output wire                        response_valid;
     output wire [RSP_WIDTH-1:0]           response_packet;
     output wire [SEAT_IDX_WIDTH-1:0]           response_seat;
@@ -110,7 +110,7 @@ module l1d_mshr #(`L1D_PARAMS) (
     wire [ENTRIES-1:0]         read_addr_gnt_onehot, rsp_gnt_onehot, token_gnt_onehot;
     wire [MSHR_ID_WIDTH-1:0] read_addr_gnt_idx, rsp_gnt_idx, token_gnt_idx;
     l1d_arb_rr #(.REQUESTERS(ENTRIES), .IDX_WIDTH(MSHR_ID_WIDTH)) u_read_addr_arbiter (
-        .clk(clk), .rst(rst), .request_bits(entry_read_addr_req), .grant_taken(axi_read_req_ready), .grant_onehot(read_addr_gnt_onehot), .grant_index(read_addr_gnt_idx), .any_request(axi_read_req_valid)
+        .clk(clk), .rst(rst), .request_bits(entry_read_addr_req), .grant_taken(l2_read_request_ready), .grant_onehot(read_addr_gnt_onehot), .grant_index(read_addr_gnt_idx), .any_request(l2_read_request_valid)
     );
     l1d_arb_rr #(.REQUESTERS(ENTRIES), .IDX_WIDTH(MSHR_ID_WIDTH)) u_rsp_arbiter (
         .clk(clk), .rst(rst), .request_bits(entry_rsp_req), .grant_taken(response_taken), .grant_onehot(rsp_gnt_onehot), .grant_index(rsp_gnt_idx), .any_request(response_valid)
@@ -121,7 +121,7 @@ module l1d_mshr #(`L1D_PARAMS) (
     wire [ENTRIES-1:0] entry_read_addr_req_control, entry_rsp_req_control, entry_token_req_control;
     wire [ENTRIES-1:0] read_addr_control_gnt_onehot, rsp_control_gnt_onehot, token_control_gnt_onehot;
     l1d_arb_rr #(.REQUESTERS(ENTRIES), .IDX_WIDTH(MSHR_ID_WIDTH)) u_read_addr_arbiter_control (
-        .clk(clk), .rst(rst), .request_bits(entry_read_addr_req_control), .grant_taken(axi_read_req_ready), .grant_onehot(read_addr_control_gnt_onehot), .grant_index(), .any_request()
+        .clk(clk), .rst(rst), .request_bits(entry_read_addr_req_control), .grant_taken(l2_read_request_ready), .grant_onehot(read_addr_control_gnt_onehot), .grant_index(), .any_request()
     );
     l1d_arb_rr #(.REQUESTERS(ENTRIES), .IDX_WIDTH(MSHR_ID_WIDTH)) u_rsp_arbiter_control (
         .clk(clk), .rst(rst), .request_bits(entry_rsp_req_control), .grant_taken(response_taken), .grant_onehot(rsp_control_gnt_onehot), .grant_index(), .any_request()
@@ -149,7 +149,7 @@ module l1d_mshr #(`L1D_PARAMS) (
     endgenerate
     always @(posedge clk) begin
         if (rst) read_addr_round_mask <= {ENTRIES{1'b0}};
-        else if (axi_read_req_ready && axi_read_req_valid) read_addr_round_mask <= read_addr_round_mask_next;
+        else if (l2_read_request_ready && l2_read_request_valid) read_addr_round_mask <= read_addr_round_mask_next;
     end
     assign read_addr_masked_req = entry_read_addr_req & read_addr_round_mask;
     assign read_addr_masked_sel = {read_addr_masked_gnt[ENTRIES-1:1], ~|read_addr_masked_gnt[ENTRIES-1:1]};
@@ -237,9 +237,9 @@ module l1d_mshr #(`L1D_PARAMS) (
     assign token_line_addr = token_use_masked ? token_line_masked : token_line_unmasked;
     assign rsp_packet_pick = rsp_use_masked ? rsp_packet_masked : rsp_packet_unmasked;
     assign rsp_seat_pick = rsp_use_masked ? rsp_seat_masked : rsp_seat_unmasked;
-    assign axi_read_req_line_addr   = read_line_addr;
-    assign axi_read_req_sub_id    = read_addr_gnt_idx;
-    assign axi_read_req_unique = read_addr_unique;
+    assign l2_read_request_line_addr   = read_line_addr;
+    assign l2_read_request_entry_id    = read_addr_gnt_idx;
+    assign l2_read_request_unique = read_addr_unique;
     assign response_packet  = rsp_packet_pick;
     assign response_seat = rsp_seat_pick;
     assign refill_token_entry_id    = token_gnt_idx;
@@ -319,25 +319,25 @@ module l1d_mshr #(`L1D_PARAMS) (
                 .allocate_port           (allocate_port),
                 .allocate_byte_offset    (allocate_byte_offset),
                 .allocate_store_data     (allocate_store_data),
-                .axi_read_addr_accepted  (axi_read_req_ready && read_addr_control_gnt_onehot[entry_idx]),
-                .axi_read_beat_valid     (axi_read_beat_valid && (axi_read_beat_sub_id == entry_idx)),
-                .axi_read_line_data      (axi_read_line_data),
-                .axi_read_beat_error     (axi_read_beat_error),
-                .axi_read_beat_shared    (axi_read_beat_shared),
-                .axi_read_beat_dirty     (axi_read_beat_dirty),
+                .l2_read_request_accepted  (l2_read_request_ready && read_addr_control_gnt_onehot[entry_idx]),
+                .l2_fill_valid     (l2_fill_valid && (l2_fill_entry_id == entry_idx)),
+                .l2_fill_line_data      (l2_fill_line_data),
+                .l2_fill_error     (l2_fill_error),
+                .l2_fill_shared    (l2_fill_shared),
+                .l2_fill_dirty     (l2_fill_dirty),
                 .response_taken          (response_taken && rsp_control_gnt_onehot[entry_idx]),
                 .refill_token_granted    (refill_token_granted && token_control_gnt_onehot[entry_idx]),
                 .refill_token_held_by_s1 (s1_token_held_valid && (s1_token_held_entry_id == entry_idx)),
                 .install_done_by_s2      (s2_install_done_valid && (s2_install_done_entry_id == entry_idx)),
                 .entry_busy              (entry_busy[entry_idx]),
                 .entry_line_addr         (entry_line_addr[entry_idx*LINE_ADDR_WIDTH +: LINE_ADDR_WIDTH]),
-                .axi_read_addr_request   (entry_read_addr_req[entry_idx]),
-                .axi_read_is_unique      (entry_unique_read[entry_idx]),
+                .l2_read_request_offer   (entry_read_addr_req[entry_idx]),
+                .l2_read_is_unique      (entry_unique_read[entry_idx]),
                 .response_request        (entry_rsp_req[entry_idx]),
                 .response_packet         (entry_rsp_packet[entry_idx*RSP_WIDTH +: RSP_WIDTH]),
                 .response_seat           (entry_rsp_seat[entry_idx*SEAT_IDX_WIDTH +: SEAT_IDX_WIDTH]),
                 .refill_token_request    (entry_token_req[entry_idx]),
-                .axi_read_addr_request_control (entry_read_addr_req_control[entry_idx]),
+                .l2_read_request_offer_control (entry_read_addr_req_control[entry_idx]),
                 .response_request_control      (entry_rsp_req_control[entry_idx]),
                 .refill_token_request_control  (entry_token_req_control[entry_idx]),
                 .line_buffer_data        (entry_line_data[entry_idx*LINE_WIDTH +: LINE_WIDTH]),

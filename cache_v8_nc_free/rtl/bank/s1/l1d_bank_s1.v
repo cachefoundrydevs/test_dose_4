@@ -17,7 +17,7 @@ module l1d_bank_s1 #(
     s2_valid, s2_kind, s2_seat, s2_req, s2_mshr_id, s2_line_addr, s2_snp_inv, s2_snp_id,
     s2_hit, s2_sc_fail, s2_snp_hit, s2_snp_hands_data, s2_way, s2_token_held, s2_refill_is_swap, s2_kill,
     s2_load_words, s2_lines, s2_store_byte_en, s2_store_line_data,
-    s2_victim_wb_pend, s2_victim_valid, s2_victim_dirty, s2_victim_shared, s2_victim_line_addr, s2_victim_vc_slot,
+    s2_victim_wb_pend, s2_victim_keep, s2_victim_valid, s2_victim_dirty, s2_victim_shared, s2_victim_line_addr, s2_victim_vc_slot,
     s2_tag_hit, s2_pf_hit,
     s2_data_syndrome, s2_data_granule_correctable, s2_data_way_correctable, s2_data_way_uncorrectable, s2_stored_check,
     s2_tag_syndrome, s2_tag_correctable_raw, s2_tag_correctable, s2_tag_uncorrectable, s2_tag_blocked,
@@ -89,6 +89,7 @@ module l1d_bank_s1 #(
     output reg  [LINE_BYTES-1:0]       s2_store_byte_en;
     output reg  [LINE_WIDTH-1:0]           s2_store_line_data;
     output reg                         s2_victim_wb_pend;
+    output reg                         s2_victim_keep;
     output reg                         s2_victim_valid;
     output reg                         s2_victim_dirty;
     output reg                         s2_victim_shared;
@@ -640,6 +641,7 @@ module l1d_bank_s1 #(
             s2_store_byte_en       <= s1_store_byte_en;
             s2_store_line_data      <= store_line_data;
             s2_victim_wb_pend      <= s1_maintenance_valid;
+            s2_victim_keep         <= s1_maintenance_valid && (s1_maintenance_is_flush == MAINTENANCE_CLEAN);
             s2_tag_hit     <= s1_lsu && tag_hit;
             s2_pf_hit      <= pf_demand_hit;
             s2_data_syndrome   <= data_syndrome;

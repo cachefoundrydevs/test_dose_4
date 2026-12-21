@@ -1,0 +1,68 @@
+name: cache_for_vivado_sim
+# The whole-cache test set of cache_v8_nc_free/cache_for_vivado (the same files and scripts a workstation runs in Vivado xsim),
+# run here with Icarus Verilog. One job runs every line of the chosen list in parallel and publishes the summary and the
+# failure dumps to the branch results-cache-for-vivado (only that branch).
+on:
+  workflow_dispatch:
+    inputs:
+      list:
+        description: 'test list of cache_for_vivado/sim (without .txt): tests_quick, tests_all, tests_spec, tests_long'
+        default: 'tests_quick'
+      jobs:
+        description: 'tests at the same time'
+        default: '4'
+permissions:
+  contents: write
+jobs:
+  sim:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - name: drop the Microsoft apt repository (it answered 403 / 'no longer signed' on 2026-12-17 and stops every apt-get update; not used here)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
+      - uses: actions/checkout@v4
+      - name: tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq iverilog > /dev/null
+          iverilog -V | head -1
+      - name: file list check
+        working-directory: cache_v8_nc_free/cache_for_vivado
+        run: bash scripts/make_filelist.sh --rtl ncf --out /tmp/files_check.f
+      - name: run the list
+        working-directory: cache_v8_nc_free/cache_for_vivado
+        run: |
+          set +e
+          JOBS=${{ inputs.jobs || '4' }} bash scripts/run_icarus_sim.sh file sim/${{ inputs.list || 'tests_quick' }}.txt
+          echo "run_sim exit code $?"
+          true
+      - name: collect
+        if: always()
+        working-directory: cache_v8_nc_free/cache_for_vivado
+        run: |
+          mkdir -p /tmp/out
+          cp sim_out_icarus/summary.txt /tmp/out/ 2>/dev/null || true
+          for d in sim_out_icarus/*/; do
+            n=$(basename "$d")
+            mkdir -p "/tmp/out/$n"
+            cp "$d/result.txt" "/tmp/out/$n/" 2>/dev/null || true
+            tail -n 60 "$d/run.log" > "/tmp/out/$n/run_tail.log" 2>/dev/null || true
+            [ -f "$d/debug/first_error.txt" ] && cp "$d/debug/first_error.txt" "/tmp/out/$n/" || true
+          done
+          { echo "passed: $(grep -c '^PASS' /tmp/out/summary.txt)  failed: $(grep -c '^FAIL' /tmp/out/summary.txt)"; cat /tmp/out/summary.txt; } | tee /tmp/out/verdict.txt
+          cat /tmp/out/verdict.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sim_out_icarus
+          path: /tmp/out
+      - name: publish to results-cache-for-vivado
+        if: always()
+        run: |
+          git config user.name tester && git config user.email tester@users.noreply.github.com
+          git checkout --orphan results-cache-for-vivado && git rm -rf . > /dev/null 2>&1 || true
+          mkdir -p results && cp -r /tmp/out/. results/
+          git add results && git commit -q -m "cache_for_vivado_sim ${{ inputs.list || 'tests_quick' }} run ${{ github.run_id }} [skip ci]"
+          git push -f origin results-cache-for-vivado
+      - name: verdict
+        run: |
+          grep -q '^failed: 0' /tmp/out/verdict.txt

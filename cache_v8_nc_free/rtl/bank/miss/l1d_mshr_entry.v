@@ -5,10 +5,10 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
     clk, rst,
     allocate_valid, allocate_line_addr, allocate_is_swap, allocate_swap_line_data, allocate_swap_dirty, allocate_swap_shared, allocate_swap_vc_slot,
     allocate_unique_read, allocate_seat, allocate_is_write, allocate_no_response, allocate_is_prefetch, allocate_access_size, allocate_master_id, allocate_rob_index, allocate_port, allocate_byte_offset, allocate_store_data,
-    axi_read_addr_accepted, axi_read_beat_valid, axi_read_line_data, axi_read_beat_error, axi_read_beat_shared, axi_read_beat_dirty,
+    l2_read_request_accepted, l2_fill_valid, l2_fill_line_data, l2_fill_error, l2_fill_shared, l2_fill_dirty,
     response_taken, refill_token_granted, refill_token_held_by_s1, install_done_by_s2,
-    entry_busy, entry_line_addr, axi_read_addr_request, axi_read_is_unique, response_request, response_packet, response_seat, refill_token_request,
-    axi_read_addr_request_control, response_request_control, refill_token_request_control,
+    entry_busy, entry_line_addr, l2_read_request_offer, l2_read_is_unique, response_request, response_packet, response_seat, refill_token_request,
+    l2_read_request_offer_control, response_request_control, refill_token_request_control,
     line_buffer_data, install_state, line_buffer_has_data, entry_is_swap, entry_swap_vc_slot, entry_freed_pulse, entry_is_prefetch,
     entry_busy_prefetch
 );
@@ -34,25 +34,25 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
     input  wire [PORT_IDX_WIDTH-1:0]           allocate_port;
     input  wire [OFFSET_WIDTH-1:0]         allocate_byte_offset;
     input  wire [WRITE_DATA_WIDTH-1:0] allocate_store_data;
-    input  wire                        axi_read_addr_accepted;
-    input  wire                        axi_read_beat_valid;
-    input  wire [LINE_WIDTH-1:0]           axi_read_line_data;
-    input  wire                        axi_read_beat_error;
-    input  wire                        axi_read_beat_shared;
-    input  wire                        axi_read_beat_dirty;
+    input  wire                        l2_read_request_accepted;
+    input  wire                        l2_fill_valid;
+    input  wire [LINE_WIDTH-1:0]           l2_fill_line_data;
+    input  wire                        l2_fill_error;
+    input  wire                        l2_fill_shared;
+    input  wire                        l2_fill_dirty;
     input  wire                        response_taken;
     input  wire                        refill_token_granted;
     input  wire                        refill_token_held_by_s1;
     input  wire                        install_done_by_s2;
     output wire                        entry_busy;
     output wire [LINE_ADDR_WIDTH-1:0]      entry_line_addr;
-    output wire                        axi_read_addr_request;
-    output wire                        axi_read_is_unique;
+    output wire                        l2_read_request_offer;
+    output wire                        l2_read_is_unique;
     output wire                        response_request;
     output wire [RSP_WIDTH-1:0]           response_packet;
     output wire [SEAT_IDX_WIDTH-1:0]           response_seat;
     output wire                        refill_token_request;
-    output wire                        axi_read_addr_request_control;
+    output wire                        l2_read_request_offer_control;
     output wire                        response_request_control;
     output wire                        refill_token_request_control;
     output wire [LINE_WIDTH-1:0]           line_buffer_data;
@@ -200,11 +200,11 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
                     end
                   end
                 end
-                ENTRY_SEND_READ_ADDR: if (axi_read_addr_accepted) entry_state <= ENTRY_WAIT_LINE;
-                ENTRY_WAIT_LINE: if (axi_read_beat_valid) begin
-                    read_error_q <= read_error_q | axi_read_beat_error;
-                    install_shared_q <= install_shared_q | (axi_read_beat_shared && !unique_read_q);
-                    install_dirty_q  <= install_dirty_q | axi_read_beat_dirty;
+                ENTRY_SEND_READ_ADDR: if (l2_read_request_accepted) entry_state <= ENTRY_WAIT_LINE;
+                ENTRY_WAIT_LINE: if (l2_fill_valid) begin
+                    read_error_q <= read_error_q | l2_fill_error;
+                    install_shared_q <= install_shared_q | (l2_fill_shared && !unique_read_q);
+                    install_dirty_q  <= install_dirty_q | l2_fill_dirty;
                     entry_state <= ENTRY_MERGE_STORE;
                 end
                 ENTRY_MERGE_STORE: begin
@@ -242,8 +242,8 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
     assign entry_busy_prefetch = busy_prefetch_q;
     assign entry_line_addr      = line_addr_q;
     wire line_arrived;
-    assign line_arrived = in_wait_line_q && axi_read_beat_valid;
-    wire in_send_addr_next = (!busy_q && allocate_valid && !allocate_is_swap) || (in_send_addr_q && !axi_read_addr_accepted);
+    assign line_arrived = in_wait_line_q && l2_fill_valid;
+    wire in_send_addr_next = (!busy_q && allocate_valid && !allocate_is_swap) || (in_send_addr_q && !l2_read_request_accepted);
     assign skip_response        = no_response_q && !read_error_q;
     assign drop_failed_prefetch = is_prefetch_q && read_error_q;
     wire in_respond_next = (in_merge_q && !skip_response && !drop_failed_prefetch) || (in_respond_q && !response_taken);
@@ -263,7 +263,7 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
             in_send_addr_q   <= in_send_addr_next;
             in_respond_q   <= in_respond_next;
             in_wait_token_q   <= in_wait_token_next;
-            in_wait_line_q <= (in_send_addr_q && axi_read_addr_accepted) || (in_wait_line_q && !line_arrived);
+            in_wait_line_q <= (in_send_addr_q && l2_read_request_accepted) || (in_wait_line_q && !line_arrived);
             in_merge_q  <= line_arrived;
             in_install_q <= (in_wait_token_q && refill_token_granted) || (in_install_q && !refill_token_held_by_s1 && !install_done_by_s2);
         end
@@ -290,7 +290,7 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
         if (!busy_q) begin
             line_buffer_q <= allocate_swap_line_data;
         end else if (line_arrived) begin
-            line_buffer_q <= axi_read_line_data;
+            line_buffer_q <= l2_fill_line_data;
         end else if (in_merge_q && (primary_is_write == OPERATION_WRITE)) begin
             line_buffer_q <= merged_line;
         end
@@ -300,7 +300,7 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
         for (access_beat_idx = 0; access_beat_idx < BEATS_PER_LINE; access_beat_idx = access_beat_idx + 1) begin
             line_access_beat = line_access_beat |
                 ({AXI_DATA_WIDTH{offset_beat_onehot_q[access_beat_idx]}} &
-                 axi_read_line_data[access_beat_idx*AXI_DATA_WIDTH +: AXI_DATA_WIDTH]);
+                 l2_fill_line_data[access_beat_idx*AXI_DATA_WIDTH +: AXI_DATA_WIDTH]);
         end
     end
     always @(posedge clk) begin : load_beat_capture_proc
@@ -308,11 +308,11 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
             load_beat_q <= line_access_beat;
         end
     end
-    assign axi_read_addr_request    = in_send_addr_arb_q;
-    assign axi_read_is_unique   = unique_read_q;
+    assign l2_read_request_offer    = in_send_addr_arb_q;
+    assign l2_read_is_unique   = unique_read_q;
     assign response_request  = in_respond_arb_q;
     assign refill_token_request   = in_wait_token_arb_q;
-    assign axi_read_addr_request_control = in_send_addr_control_q;
+    assign l2_read_request_offer_control = in_send_addr_control_q;
     assign response_request_control      = in_respond_control_q;
     assign refill_token_request_control  = in_wait_token_control_q;
     assign line_buffer_data      = line_buffer_q;

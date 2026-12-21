@@ -13,11 +13,11 @@ module l1d_bank_s3 #(
     miss_rsp_push_ok, lsu_response_fifo_free_0, lsu_response_fifo_free_1, lsu_response_fifo_free_2, lsu_response_fifo_free_3,
     lsu_response_valid, lsu_response_packet, own_response_push_port, done_valid, done_seat,
     mshr_rd_valid, mshr_rd_ready, mshr_rd_line_addr, mshr_rd_entry_id, mshr_rd_unique,
-    vc_wr_valid, vc_wr_ready, vc_wr_line_addr, vc_wr_slot_id, vc_wr_data,
+    vc_wr_valid, vc_wr_ready, vc_wr_line_addr, vc_wr_slot_id, vc_wr_data, vc_wr_keep,
     axi_read_req_valid, axi_read_req_ready, axi_read_req_addr, axi_read_req_burst_len,
     axi_read_req_sub_id, axi_read_req_unique,
     axi_write_req_valid, axi_write_req_ready, axi_write_req_addr, axi_write_req_burst_len, axi_write_req_size,
-    axi_write_req_sub_id, axi_write_req_data
+    axi_write_req_sub_id, axi_write_req_data, axi_write_req_keep
 );
     `include "l1d_encodings.vh"
     `include "l1d_fields.vh"
@@ -59,6 +59,7 @@ module l1d_bank_s3 #(
     input  wire [LINE_ADDR_WIDTH-1:0]      vc_wr_line_addr;
     input  wire [VC_ID_WIDTH-1:0]          vc_wr_slot_id;
     input  wire [LINE_WIDTH-1:0]           vc_wr_data;
+    input  wire                        vc_wr_keep;
     output wire                        axi_read_req_valid;
     input  wire                        axi_read_req_ready;
     output wire [AXI_ADDR_WIDTH-1:0]       axi_read_req_addr;
@@ -72,6 +73,7 @@ module l1d_bank_s3 #(
     output wire [2:0]                  axi_write_req_size;
     output wire [AXI_SUB_ID_WIDTH-1:0]      axi_write_req_sub_id;
     output wire [LINE_WIDTH-1:0]           axi_write_req_data;
+    output wire                        axi_write_req_keep;
     localparam WORD_BYTES        = WRITE_DATA_WIDTH / 8;
     localparam WORD_LOW_WIDTH    = $clog2(WORD_BYTES);
     localparam WORDS_PER_LINE    = LINE_BYTES / WORD_BYTES;
@@ -132,6 +134,7 @@ module l1d_bank_s3 #(
     assign axi_write_req_size     = FULL_BEAT_SIZE;
     assign axi_write_req_sub_id      = vc_wr_valid ? vc_wr_slot_id : {AXI_SUB_ID_WIDTH{1'b0}};
     assign axi_write_req_data     = vc_wr_data;
+    assign axi_write_req_keep     = vc_wr_keep;
 endmodule
 `default_nettype wire
 `endif

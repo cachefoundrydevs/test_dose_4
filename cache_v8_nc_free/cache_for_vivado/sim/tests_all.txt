@@ -1,0 +1,114 @@
+# cache_v8_NC_unsupport/cache_for_vivado: the complete list. From cache_v7_freeze/cache_for_vivado/sim/tests_all.txt (= the cache_v6
+# CI list on the document-packet L2 side), minus the lines the NC-free cache cannot run:
+#   tb_l1d_soc -d L1D_V14_COMPAT_TOP (2 lines) and tb_v7_compat_soc (3 lines): the SoC compat wrapper dcache_v7_v14_compat is not
+#   carried over (open item R1 of ../README.md); plus the Keep-bit test (new). NC traffic of the random benches is set to 0
+#   inside the benches (comments "NC-free adaptation:"), so the lines themselves are unchanged.
+# Line: <test module> [-d NAME[=VALUE]]...   (bench file tb/tests/<test module>.v or .sv)
+# cache_v7_freeze/cache_for_vivado: copied from cache_v6/cache_for_vivado/sim/tests_all.txt (2026-12-04); same test lines on the frozen v7 cache,
+# except: the CB-7 / CB-10 unit benches (tb_vc_lookup_flags, tb_cb10_store_be, tb_cb10_meta_early) are moved to tests_disabled.txt (README).
+# one test per line: <testbench top> [extra xvlog options]; quote options containing "="
+# cache_v2_bank_pipe: the self-checking tests of cache_v2_name_changed. The pin-exact lockstep against cache_v2 (tb_name_equiv)
+# is left out: the hit takes 4 cycles instead of 7, so the pins cannot match cycle by cycle (STUDY_4_CYCLE_HIT.md section 10).
+# --- v1 tests (new v2 pins tied off) ---
+tb_smoke
+tb_l1d_random
+tb_l1d_random -d TINY
+tb_l1d_random -d TINY -d "SEED=5"
+tb_latency
+tb_l1d_soc
+tb_l1d_soc -d L1D_DEBUG -d "NOPS=200"
+tb_l1d_random -d TINY -d L1D_DEBUG -d "NOPS=300"
+# --- v2: MESI without snoops (shared reads, S installs, upgrades) ---
+tb_l1d_random -d "SHARED=30"
+tb_l1d_random -d TINY -d "SHARED=40" -d "SEED=7"
+# --- v2: directed atomics and snoops ---
+tb_l1d_atomic
+tb_l1d_snoop
+# --- v2: random coherence (atomics + snoops; mode B = outside writer) ---
+tb_l1d_coh
+tb_l1d_coh -d MODEB
+tb_l1d_coh -d TINY
+tb_l1d_coh -d TINY -d MODEB -d "SEED=3"
+tb_l1d_coh -d TINY -d MODEB -d "SNP=20" -d "SEED=11"
+tb_l1d_coh -d TINY -d L1D_DEBUG -d "NOPS=300"
+# --- (lean S0, 2026-11-09: l1d_inflight_tracker and its test tb_inflight_tracker are retired: no seats any more) ---
+# --- cache_v2_bank_pipe: extra seeds in the TINY configuration, where same-line conflicts (fast issue cancelled), stores in
+#     flight before snoops / refills, and refill skips are frequent ---
+tb_l1d_random -d TINY -d "SEED=11" -d "NOPS=6000"
+tb_l1d_random -d TINY -d "SEED=23" -d "SHARED=40" -d "NOPS=6000"
+tb_l1d_coh -d TINY -d "SEED=21"
+tb_l1d_coh -d TINY -d MODEB -d "SEED=33" -d "SNP=30"
+tb_l1d_coh -d "SEED=45" -d "SNP=25"
+# --- cache_v5 phase A2: four request ports (tb_ports* use l1d_top_axi_ports and tb/common/tb_ports_common.vh) ---
+#     tb_ports: hit timing on 4 ports (CC-1, CC-2), global LR/SC across ports (CC-9), random traffic, clean / flush
+tb_ports
+tb_ports -d TINY
+tb_ports -d TINY -d "SEED=9" -d "NOPS=8000"
+tb_ports -d "SEED=4" -d "NOPS=10000"
+#     tb_ports_order: same bytes from different ports keep the send order (CC-4, CC-5, byte merge), back-pressure, one bank
+tb_ports_order -d NOPS=1500
+tb_ports_order -d TINY -d ONEBANK -d STALL -d NOPS=1500 -d SEED=2
+#     tb_ports_amo: all AMO operations, AMO counter race, LR/SC rounds a..g (typed ports: AMOs, SC, stores on P2; loads, LR on P0 / P1)
+tb_ports_amo -d NOPS=600 -d NLR=70
+tb_ports_amo -d TINY -d NOPS=600 -d NLR=70 -d SEED=3
+#     tb_ports_coh: four ports with snoops; mode B (outside writes) and flush / clean under load
+tb_ports_coh -d TINY -d NOPS=1200 -d SEED=2
+tb_ports_coh -d TINY -d MODEB -d MAINT -d NOPS=1200 -d SEED=4
+#     tb_ports_stall: response stalls, late stop, a stalled port vs. the others, fairness on one bank
+tb_ports_stall
+tb_ports_stall -d TINY
+tb_ports_vpu
+tb_ports_vpu -d TINY -d "SEED=3" -d "NOPS=4000"
+tb_ports_vpu -d TINY -d SNOOP -d "SEED=5" -d "NOPS=2500"
+tb_ports_vpu -d TINY -d "TBP_SHARED=30" -d "SEED=7"
+tb_s0_skid
+tb_s0_skid -d TINY -d SEED=2
+tb_s0_order
+tb_s0_order -d TINY -d SEED=4
+tb_s0_replay -d TINY
+tb_s0_replay -d SEED=6
+tb_s0_replay -d TINY -d SEED=9 -d NCYC=3000
+tb_s0_sameset
+tb_s0_sameset -d TINY -d SEED=5
+tb_s0_stress
+tb_s0_stress -d TINY -d SEED=3
+tb_s0_stress -d TINY -d SEED=8 -d NOPS=5000
+# --- cache_v5_port_managed (2026-11-09): the v2 single-port tests on the D-cache wrapper rtl/top/l1d_top_single_port.v
+#     (test top dummy_l2/l1d_top_single_port_axi.v, chosen by -DL1D_SINGLE_PORT_TOP in tb/common/tb_top_select.vh) ---
+tb_smoke -d L1D_SINGLE_PORT_TOP
+tb_latency -d L1D_SINGLE_PORT_TOP
+tb_l1d_random -d L1D_SINGLE_PORT_TOP
+tb_l1d_random -d L1D_SINGLE_PORT_TOP -d TINY -d "SEED=5"
+tb_l1d_random -d L1D_SINGLE_PORT_TOP -d TINY -d "SHARED=40" -d "SEED=7"
+tb_l1d_atomic -d L1D_SINGLE_PORT_TOP
+tb_l1d_snoop -d L1D_SINGLE_PORT_TOP
+tb_l1d_coh -d L1D_SINGLE_PORT_TOP
+tb_l1d_coh -d L1D_SINGLE_PORT_TOP -d TINY -d MODEB -d "SEED=3"
+#     (NC-free: the two tb_l1d_soc -d L1D_V14_COMPAT_TOP lines of the SoC compat wrapper are removed; tb_l1d_soc runs on l1d_top_soc)
+# --- cache_v6 (2026-11-10, session 59): new tests of the v6 features ---
+#     tb_tracker: 3 ports to one bank in one cycle (4, 5, 6), tracker full -> skids, same-bytes store -> loads across ports, random + flush
+tb_tracker
+tb_tracker -d "SEED=7" -d "NOPS=6000"
+#     tb_ecc: single-bit data / check-bit / tag errors corrected and scrubbed, double-bit error -> sticky flag
+tb_ecc
+#     tb_prefetch: sequential walk, prefetch off (0 hits) vs on (lines fetched ahead, first-use feedback)
+tb_prefetch
+# --- CB-7 (2026-11-29, docs/CB7_DESIGN.md section 7): R1 victim-cache lookup outcome flops, R2 tracker free count ---
+#     tb_vc_lookup_flags: l1d_victim_cache alone, 20,000 random cycles over 6 lines; lookup_hit_valid / _wbpend against a reference
+#     from the slot records and against lookup_hit && lookup_slot_state; corners (a)-(e) must all occur
+#     tb_tracker -d CB7_COUNT: the free count of every bank against a test counter and the free entries in every cycle, then every
+#     (count 0..15, n 0..4, S2 free 0/1) of bank 2 by force, the modulo-16 wrap included
+tb_vc_lookup_flags
+tb_vc_lookup_flags -d L1D_DEBUG -d SEED=7
+tb_tracker -d CB7_COUNT -d NOPS=300
+# --- CB-10 (2026-11-29, docs/CB10_DESIGN.md section 8): R1 store byte enables made in R, R2 early S1 metadata read ---
+#     tb_cb10_store_be: every offset x size x line bit (512): the one-hot form and the real l1d_bank_r s1_st_be against the
+#     old S1 formula (adder + compare) on s1_req
+#     tb_cb10_meta_early: l1d_meta_flops READ_EARLY = 1 and READ_EARLY = 0 against a frozen pre-CB-10 copy
+#     (tb/common/l1d_meta_flops_cb10_old.v), every read output every cycle, random writes / resets, parent rule P
+tb_cb10_store_be
+# (tb_cb10_meta_early stays disabled: READ_EARLY / next_read_set no longer exist in the frozen l1d_meta_flops, see tests_disabled.txt)
+# (NC-free: the 3 tb_v7_compat_soc lines are removed: the SoC wrapper dcache_v7_v14_compat is not carried over, R1)
+# --- cache_v8_NC_unsupport (2026-12-21): the Keep bit, request packet bit [0] (README.md section 6) ---
+tb_keep_bit
+tb_keep_bit -d L1D_SINGLE_PORT_TOP

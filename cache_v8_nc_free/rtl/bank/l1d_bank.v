@@ -18,6 +18,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
     axi_read_req_valid, axi_read_req_ready, axi_read_req_addr, axi_read_req_burst_len, axi_read_req_sub_id, axi_read_req_unique,
     axi_read_data_valid, axi_read_data_sub_id, axi_read_line_data, axi_read_data_error, axi_read_data_shared, axi_read_data_dirty,
     axi_write_req_valid, axi_write_req_ready, axi_write_req_addr, axi_write_req_burst_len, axi_write_req_size, axi_write_req_sub_id, axi_write_req_data,
+    axi_write_req_keep,
     axi_write_rsp_valid, axi_write_rsp_sub_id,
     refill_handover_busy,
     maintenance_start, maintenance_is_flush, maintenance_done,
@@ -104,6 +105,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
     output wire [2:0]               axi_write_req_size;
     output wire [AXI_SUB_ID_WIDTH-1:0]   axi_write_req_sub_id;
     output wire [LINE_WIDTH-1:0]        axi_write_req_data;
+    output wire                     axi_write_req_keep;
     input  wire                     axi_write_rsp_valid;
     input  wire [AXI_SUB_ID_WIDTH-1:0]   axi_write_rsp_sub_id;
     input  wire                     maintenance_start;
@@ -191,6 +193,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
     wire [LINE_BYTES-1:0]   s2_store_byte_en;
     wire [LINE_WIDTH-1:0]       s2_store_line_data;
     wire                    s2_victim_wb_pend;
+    wire                    s2_victim_keep;
     wire                    s2_victim_valid;
     wire                    s2_victim_dirty;
     wire                    s2_victim_shared;
@@ -291,6 +294,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
     wire [LINE_ADDR_WIDTH-1:0]  vc_wr_line_addr;
     wire [VC_ID_WIDTH-1:0]      vc_wr_slot_id;
     wire [LINE_WIDTH-1:0]       vc_wr_data;
+    wire                        vc_wr_keep;
     wire                    vc_empty;
     wire [VC_SLOTS-1:0]     vc_freed;
     wire [VC_SLOTS-1:0]     vc_writeback_pending_mask;
@@ -440,6 +444,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .s2_token_held (s2_token_held), .s2_refill_is_swap (s2_refill_is_swap), .s2_kill (s2_kill),
         .s2_load_words (s2_load_words), .s2_lines (s2_lines), .s2_store_byte_en (s2_store_byte_en), .s2_store_line_data (s2_store_line_data),
         .s2_victim_wb_pend (s2_victim_wb_pend), .s2_victim_valid (s2_victim_valid), .s2_victim_dirty (s2_victim_dirty), .s2_victim_shared (s2_victim_shared),
+        .s2_victim_keep (s2_victim_keep),
         .s2_victim_line_addr (s2_victim_line_addr), .s2_victim_vc_slot (s2_victim_vc_slot),
         .s2_tag_hit (s2_tag_hit), .s2_pf_hit (s2_pf_hit),
         .s2_data_syndrome (s2_data_syndrome), .s2_data_granule_correctable (s2_data_granule_correctable), .s2_data_way_correctable (s2_data_way_correctable), .s2_data_way_uncorrectable (s2_data_way_uncorrectable),
@@ -509,13 +514,15 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .done_valid (done_valid), .done_seat (done_seat),
         .mshr_rd_valid (mshr_rd_valid), .mshr_rd_ready (mshr_rd_ready), .mshr_rd_line_addr (mshr_rd_line_addr), .mshr_rd_entry_id (mshr_rd_entry_id), .mshr_rd_unique (mshr_rd_unique),
         .vc_wr_valid (vc_wr_valid), .vc_wr_ready (vc_wr_ready), .vc_wr_line_addr (vc_wr_line_addr), .vc_wr_slot_id (vc_wr_slot_id), .vc_wr_data (vc_wr_data),
+        .vc_wr_keep (vc_wr_keep),
         .axi_read_req_valid (axi_read_req_valid), .axi_read_req_ready (axi_read_req_ready),
         .axi_read_req_addr (axi_read_req_addr), .axi_read_req_burst_len (axi_read_req_burst_len),
         .axi_read_req_sub_id (axi_read_req_sub_id), .axi_read_req_unique (axi_read_req_unique),
         .axi_write_req_valid (axi_write_req_valid), .axi_write_req_ready (axi_write_req_ready),
         .axi_write_req_addr (axi_write_req_addr), .axi_write_req_burst_len (axi_write_req_burst_len),
         .axi_write_req_size (axi_write_req_size), .axi_write_req_sub_id (axi_write_req_sub_id),
-        .axi_write_req_data (axi_write_req_data)
+        .axi_write_req_data (axi_write_req_data),
+        .axi_write_req_keep (axi_write_req_keep)
     );
     l1d_reservation_unit #(`L1D_PARAMS_PASS) u_reservation_unit (
         .clk                    (clk),
@@ -573,17 +580,17 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .can_allocate             (mshr_can_allocate),
         .allocate_entry_id        (mshr_allocate_entry_id),
         .prefetch_can_allocate    (prefetch_can_allocate),
-        .axi_read_req_valid       (mshr_rd_valid),
-        .axi_read_req_ready       (mshr_rd_ready),
-        .axi_read_req_line_addr   (mshr_rd_line_addr),
-        .axi_read_req_sub_id      (mshr_rd_entry_id),
-        .axi_read_req_unique      (mshr_rd_unique),
-        .axi_read_beat_valid      (axi_read_data_valid),
-        .axi_read_beat_sub_id     (axi_read_data_sub_id[MSHR_ID_WIDTH-1:0]),
-        .axi_read_line_data       (axi_read_line_data),
-        .axi_read_beat_error      (axi_read_data_error),
-        .axi_read_beat_shared     (axi_read_data_shared),
-        .axi_read_beat_dirty      (axi_read_data_dirty),
+        .l2_read_request_valid       (mshr_rd_valid),
+        .l2_read_request_ready       (mshr_rd_ready),
+        .l2_read_request_line_addr   (mshr_rd_line_addr),
+        .l2_read_request_entry_id      (mshr_rd_entry_id),
+        .l2_read_request_unique      (mshr_rd_unique),
+        .l2_fill_valid      (axi_read_data_valid),
+        .l2_fill_entry_id     (axi_read_data_sub_id[MSHR_ID_WIDTH-1:0]),
+        .l2_fill_line_data       (axi_read_line_data),
+        .l2_fill_error      (axi_read_data_error),
+        .l2_fill_shared     (axi_read_data_shared),
+        .l2_fill_dirty      (axi_read_data_dirty),
         .response_valid           (mshr_rsp_valid),
         .response_packet          (mshr_rsp_packet),
         .response_seat            (mshr_rsp_seat),
@@ -627,6 +634,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .insert_dirty                (s2_victim_dirty),
         .insert_shared               (s2_victim_shared),
         .insert_as_writeback_pending (s2_victim_wb_pend),
+        .insert_keep                 (s2_victim_keep),
         .swap_start_valid            (vc_swap_start),
         .swap_start_slot             (vc_hit_slot),
         .release_valid               (vc_release),
@@ -640,6 +648,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .writeback_req_line_addr     (vc_wr_line_addr),
         .writeback_req_slot_id       (vc_wr_slot_id),
         .writeback_req_data          (vc_wr_data),
+        .writeback_req_keep          (vc_wr_keep),
         .writeback_done_valid        (axi_write_rsp_valid),
         .writeback_done_slot_id      (axi_write_rsp_sub_id[VC_ID_WIDTH-1:0]),
         .all_slots_free              (vc_empty),

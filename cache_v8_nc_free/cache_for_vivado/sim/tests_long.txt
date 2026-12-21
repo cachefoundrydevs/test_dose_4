@@ -1,0 +1,8 @@
+# cache_v8_NC_unsupport/cache_for_vivado: the long random runs of tests_all.txt (6000 to 10000 operations), hours on xsim.
+# Same lines as cache_v7_freeze / cache_v6 tests_long.txt.
+tb_l1d_random -d TINY -d "SEED=11" -d "NOPS=6000"
+tb_l1d_random -d TINY -d "SEED=23" -d "SHARED=40" -d "NOPS=6000"
+tb_ports -d TINY -d "SEED=9" -d "NOPS=8000"
+tb_ports -d "SEED=4" -d "NOPS=10000"
+tb_s0_replay -d TINY -d SEED=9 -d NCYC=3000
+tb_tracker -d "SEED=7" -d "NOPS=6000"
