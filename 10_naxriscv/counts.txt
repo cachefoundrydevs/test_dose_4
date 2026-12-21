@@ -1,0 +1,90 @@
+way=10_naxriscv
+label=NaxRiscv DataCache 64 KB
+design=NaxRiscv 9f452d5 (SameBinaryNax64; SpinalHDL c362657)
+cache_shape=64 KB / 4 / 64 B
+cache_shape_generated=bytes 65536 ways 4 line 64 refill_slots 2 writeback_slots 2 xlen 64 rvc 
+line_bytes=64
+l2_shape=none: the testbench answers line reads / writes from its C++ memory (DataCached, 1-cycle latency + random stalls, seed 1)
+prefetch=off (Lsu2Plugin's PrefetchPredictor has slotCount = 0: the dummy predictor, no prefetch commands)
+driver=full NaxRiscv core (OoO, 2-decode, 2-commit, RV64IMA SU, Lsu2, MMU present, program in M-mode; Gen64 options)
+simulator=Verilator (Verilator 4.228 2022-10-01 rev UNKNOWN.REV), NaxRiscv testbench (lock-step Spike 5b37ab6) + overlay
+verdict=PASS
+elf_sha256=068bdf9e5505dd900ebbe49669c9a7a270db8260d184558f73cd6d5269aa72f5
+image_sha256=12b31438a4626e89ae580218fb50e1fdb7ecc749bd6e14c7114901158f1c5335
+committed_instr=723819
+committed_loads=110361
+committed_stores=30177
+committed_amos=0
+committed_basis=committed ROB entries (commit_mask), PC in the program window, decoded from the whitebox instruction, up to and including the commit that wrote tohost (LR = load, SC = store, AMOs apart)
+loads_seen=158926
+loads_seen_basis=D-cache load-port commands (io.load.cmd fire): LSU loads incl. redo re-sends and wrong-path loads, plus MMU walks (none in M-mode)
+wrongpath_loads=n/c
+wrongpath_note=not separable: loads_seen - committed_loads = 48565 (redo re-sends + wrong path)
+uncached_loads=0
+uncached_loads_basis=LsuPlugin_peripheralBus reads (the 16550 LSR polls of the default binary)
+uncached_stores=0
+read_req=-
+stores_seen=30499
+stores_seen_basis=D-cache store-port commands from the store queue after commit (io.store.cmd fire, without IO / prefetch / flush), incl. redo re-sends after a miss
+lines_fetched=56
+lines_fetched_basis=line read commands on the D-cache memory bus (DataCachePlugin_mem_read_cmd fire, one per 64-byte line)
+load_misses=13
+store_misses=43
+misses_basis=refill slots taken (refill.push), split by the pushing pipeline: load (unique = 0) / store (unique = 1); wrong-path load misses included
+prefetch_fills=0
+merged=n/c
+merged_loads=n/c
+merged_stores=n/c
+merged_note=an access to a line already in refill waits for that refill slot (REDO + refillSlot) and fetches nothing; not counted apart (inside dc_load_redo / dc_store_redo)
+vc_hits=-
+loadpipe_hits=158750
+loadpipe_misses=176
+loadpipe_basis=load-port responses without / with redo (redo = miss, line in refill, bank busy, hazard)
+load_requests=110361
+load_hits=110348
+store_requests=30177
+store_hits=30134
+exact_basis=committed loads / stores; miss = a refill slot taken by that pipeline (wrong-path load misses included); accesses waiting on a refill count as hits
+hit_pct_own=99.960
+hit_pct_basis=(committed loads + stores - refill slots taken) / (committed loads + stores)
+fill_check=equal (refill pushes 56, read commands 56, read beats 448 / 8 = 56 lines)
+writebacks=0
+writebacks_basis=writeback slots taken (dirty victims; flushes would count too)
+writeback_lines_on_bus=0
+dc_refill_push=56
+dc_refill_load=13
+dc_refill_store=43
+dc_writeback_push=0
+dc_mem_read_cmd=56
+dc_mem_read_beats=448
+dc_mem_write_beats=0
+dc_load_cmd=158926
+dc_load_rsp=158926
+dc_load_redo=176
+dc_store_cmd=30499
+dc_store_cmd_io=0
+dc_store_cmd_prefetch=0
+dc_store_cmd_flush=0
+dc_store_redo=112
+dc_io_read=0
+dc_io_write=0
+dc_uart_chars=0
+dc_refill_push_at_end=56
+dc_mem_read_cmd_at_end=56
+dc_refill_load_at_end=13
+dc_refill_store_at_end=43
+committed_lr=0
+committed_sc=0
+committed_fp_loads=0
+committed_fp_stores=0
+tohost_value=1
+dut_tohost_value=1
+end_source=spike_memory_after_commit
+cycles=541279
+cycles_note=core cycles from reset release to the tohost commit (NaxRiscv boots at 0x8000_0000, no boot ROM; memory = C++ model, 1-cycle latency + seeded random stalls)
+program_cycles=541190
+retired_instr_total=725813
+retired_outside_window=0
+cycles_total=543280
+program_output=n/c
+sim_wall_seconds=2

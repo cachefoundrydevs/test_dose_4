@@ -1,0 +1,19 @@
+config=SameBinaryNax64
+expected=bytes 65536 ways 4 line 64
+nax_h=bytes 65536 ways 4 line 64 refill_slots 2 writeback_slots 2 xlen 64 rvc 
+generator=SBC_SHAPE dcache_bytes=65536 ways=4 line_bytes=64 sets=256 refill_slots=2 writeback_slots=2[0m
+probe sbDcacheRefillPush ok (verilator public)
+probe sbDcacheRefillPushUnique ok (verilator public)
+probe sbDcacheWritebackPush ok (verilator public)
+probe sbDcacheLoadCmdFire ok (verilator public)
+probe sbDcacheLoadRspValid ok (verilator public)
+probe sbDcacheLoadRspRedo ok (verilator public)
+probe sbDcacheStoreCmdFire ok (verilator public)
+probe sbDcacheStoreCmdAddress ok (verilator public)
+probe sbDcacheStoreCmdData ok (verilator public)
+probe sbDcacheStoreCmdMask ok (verilator public)
+probe sbDcacheStoreCmdIo ok (verilator public)
+probe sbDcacheStoreCmdPrefetch ok (verilator public)
+probe sbDcacheStoreCmdFlush ok (verilator public)
+probe sbDcacheStoreRspRedo ok (verilator public)
+dcache_shape=64 KB / 4 / 64 B (256 sets), generated as configured

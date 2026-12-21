@@ -1,0 +1,43 @@
+== 10_naxriscv: ELF (none, build only) -> /home/runner/work/test_dose_4/test_dose_4/res/10_naxriscv (config SameBinaryNax64, 64 KB / 4 / 64 B)
+cloning NaxRiscv into /home/runner/sbc_naxriscv/naxriscv
+submodules: ext/SpinalHDL ext/rvls (one level)
+Submodule 'ext/SpinalHDL' (https://github.com/SpinalHDL/SpinalHDL.git) registered for path 'ext/SpinalHDL'
+Submodule 'ext/rvls' (https://github.com/SpinalHDL/rvls.git) registered for path 'ext/rvls'
+Cloning into '/home/runner/sbc_naxriscv/naxriscv/ext/SpinalHDL'...
+Cloning into '/home/runner/sbc_naxriscv/naxriscv/ext/rvls'...
+Submodule path 'ext/SpinalHDL': checked out 'c362657003fa178350d6955055867e9ab363c44a'
+Submodule path 'ext/rvls': checked out 'db0e5acbc941e4bef416c151dc19c47574a80f3b'
+ext/SpinalHDL c362657003fa178350d6955055867e9ab363c44a ok
+ext/rvls db0e5acbc941e4bef416c151dc19c47574a80f3b ok
+NaxRiscv work copy ready: /home/runner/sbc_naxriscv/naxriscv
+generating NaxRiscv (SameBinaryNax64: D-cache 65536 B / 4 ways; first run: SpinalHDL compile, 15-30 min; log build_gen.log)
+config=SameBinaryNax64
+expected=bytes 65536 ways 4 line 64
+nax_h=bytes 65536 ways 4 line 64 refill_slots 2 writeback_slots 2 xlen 64 rvc 
+generator=SBC_SHAPE dcache_bytes=65536 ways=4 line_bytes=64 sets=256 refill_slots=2 writeback_slots=2[0m
+probe sbDcacheRefillPush ok (verilator public)
+probe sbDcacheRefillPushUnique ok (verilator public)
+probe sbDcacheWritebackPush ok (verilator public)
+probe sbDcacheLoadCmdFire ok (verilator public)
+probe sbDcacheLoadRspValid ok (verilator public)
+probe sbDcacheLoadRspRedo ok (verilator public)
+probe sbDcacheStoreCmdFire ok (verilator public)
+probe sbDcacheStoreCmdAddress ok (verilator public)
+probe sbDcacheStoreCmdData ok (verilator public)
+probe sbDcacheStoreCmdMask ok (verilator public)
+probe sbDcacheStoreCmdIo ok (verilator public)
+probe sbDcacheStoreCmdPrefetch ok (verilator public)
+probe sbDcacheStoreCmdFlush ok (verilator public)
+probe sbDcacheStoreRspRedo ok (verilator public)
+dcache_shape=64 KB / 4 / 64 B (256 sets), generated as configured
+edit 1: memory.h replace ok
+edit 2: main.cpp before ok
+edit 3: main.cpp before ok
+edit 4: main.cpp before ok
+edit 5: main.cpp after ok
+edit 6: main.cpp before ok
+edit 7: main.cpp after ok
+overlay: 7 edits applied to /home/runner/sbc_naxriscv/sim/SameBinaryNax64/build/tb/src/main.cpp and /home/runner/sbc_naxriscv/sim/SameBinaryNax64/build/tb/src/memory.h
+building the Verilator model with Verilator 4.228 2022-10-01 rev UNKNOWN.REV / g++-12 (expect 15-40 min, 4-8 GB; log build_sim.log)
+simulator built: /home/runner/sbc_naxriscv/sim/SameBinaryNax64/VNaxRiscv (stamp b343f17d26d0137b)
+BUILT 10_naxriscv SameBinaryNax64: /home/runner/sbc_naxriscv/sim/SameBinaryNax64/VNaxRiscv (stamp b343f17d26d0137b)
