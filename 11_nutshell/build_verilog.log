@@ -1,0 +1,73 @@
+mkdir -p /__w/test_dose_4/test_dose_4/sbc_nutshell/build/SameBinaryNutShellConfig/NutShell/build/rtl
+mill -i generator.test.runMain top.TopMain  --target-dir /__w/test_dose_4/test_dose_4/sbc_nutshell/build/SameBinaryNutShellConfig/NutShell/build/rtl BOARD=sim CORE=inorder --split-verilog
+=============== generator.test.runMain top.TopMa...im CORE=inorder --split-verilog ===============
+[build.mill-61/65] compile
+[build.mill-61] [info] compiling 1 Scala source to /__w/test_dose_4/test_dose_4/sbc_nutshell/build/SameBinaryNutShellConfig/NutShell/out/mill-build/compile.dest/classes ...
+[build.mill-61] [info] done compiling
+[133/152] difftest.compile
+[133] [info] compiling 36 Scala sources to /__w/test_dose_4/test_dose_4/sbc_nutshell/build/SameBinaryNutShellConfig/NutShell/out/difftest/compile.dest/classes ...
+[133] [warn] 1 deprecation (since 2.13.0)
+[133] [warn] 1 deprecation (since 2.13.13)
+[133] [warn] 22 deprecations (since 7.5.0)
+[133] [warn] 2 deprecations (since Chisel 6.0)
+[133] [warn] 26 deprecations in total; re-run with -deprecation for details
+[133] [warn] 230 feature warnings; re-run with -feature for details
+[133] [warn] 6 warnings found
+[133] [info] done compiling
+[139/152] generator.compile
+[139] [info] compiling 78 Scala sources to /__w/test_dose_4/test_dose_4/sbc_nutshell/build/SameBinaryNutShellConfig/NutShell/out/generator/compile.dest/classes ...
+[139] [warn] 5 deprecations (since 7.5.0)
+[139] [warn] 211 deprecations (since Chisel 6.0)
+[139] [warn] 216 deprecations in total; re-run with -deprecation for details
+[139] [warn] 2111 feature warnings; re-run with -feature for details
+[139] [warn] four warnings found
+[139] [info] done compiling
+[146/152] generator.test.compile
+[146] [info] compiling 1 Scala source to /__w/test_dose_4/test_dose_4/sbc_nutshell/build/SameBinaryNutShellConfig/NutShell/out/generator/test/compile.dest/classes ...
+[146] [warn] 1 feature warning; re-run with -feature for details
+[146] [warn] one warning found
+[146] [info] done compiling
+[152/152] generator.test.runMain
+[152] ====== Settings = (sim, inorder) ======
+[152] EnableDebug = false
+[152] EnableILA = true
+[152] EnableMultiIssue = false
+[152] EnableOutOfOrderExec = false
+[152] EnableRVC = true
+[152] EnableUpdateAD = false
+[152] FPGAPlatform = false
+[152] HasDTLB = true
+[152] HasDcache = true
+[152] HasITLB = true
+[152] HasIcache = true
+[152] HasL2cache = true
+[152] HasPrefetch = true
+[152] IsRV32 = false
+[152] MMIOBase = 0x40000000
+[152] MMIOSize = 0x40000000
+[152] MemMapBase = 0x0
+[152] MemMapRegionBits = 0
+[152] MmodeOnly = false
+[152] NrExtIntr = 1
+[152] ResetVector = 0x80000000
+[152] SB_SHAPE dcache totalKB=64 ways=4 lineBytes=64 sets=256 config=SameBinaryNutShellConfig
+[152] [warn] /__w/test_dose_4/test_dose_4/sbc_nutshell/build/SameBinaryNutShellConfig/NutShell/src/main/scala/nutcore/backend/fu/CSR.scala 599:27: [W003] Dynamic index with width 4 is too small for extractee of width 64
+[152] [warn]     val pfDelegS = medeleg(pfCause) && (privilegeMode < ModeM)
+[152] [warn]                           ^
+[152] [warn] /__w/test_dose_4/test_dose_4/sbc_nutshell/build/SameBinaryNutShellConfig/NutShell/src/main/scala/nutcore/backend/fu/CSR.scala 612:27: [W003] Dynamic index with width 3 is too small for extractee of width 64
+[152] [warn]     val maDelegS = medeleg(maCause) && (privilegeMode < ModeM)
+[152] [warn]                           ^
+[152] [warn] /__w/test_dose_4/test_dose_4/sbc_nutshell/build/SameBinaryNutShellConfig/NutShell/src/main/scala/nutcore/backend/fu/CSR.scala 694:22: [W003] Dynamic index with width 4 is too small for extractee of width 64
+[152] [warn]   val delegS = (deleg(causeNO(3,0))) && (privilegeMode < ModeM)
+[152] [warn]                      ^
+[152] [warn] /__w/test_dose_4/test_dose_4/sbc_nutshell/build/SameBinaryNutShellConfig/NutShell/src/main/scala/nutcore/mem/EmbeddedTLB.scala 50:20: [W004] Dynamic index with width 1 is too wide for Vec of size 1 (expected index width 0).
+[152] [warn]   io.tlbmd := tlbmd(io.rindex)
+[152] [warn]                    ^
+[152] [warn] /__w/test_dose_4/test_dose_4/sbc_nutshell/build/SameBinaryNutShellConfig/NutShell/src/main/scala/device/AXI4PLIC.scala 68:67: [W004] Dynamic index with width 32 is too wide for Vec of size 2 (expected index width 1).
+[152] [warn]       when (in.r.fire && (getOffset(raddr) === addr.U)) { inHandle(r) := true.B }
+[152] [warn]                                                                   ^
+[152] [warn] /__w/test_dose_4/test_dose_4/sbc_nutshell/build/SameBinaryNutShellConfig/NutShell/src/main/scala/device/AXI4PLIC.scala 60:13: [W004] Dynamic index with width 32 is too wide for Vec of size 2 (expected index width 1).
+[152] [warn]     inHandle(wdata(31,0)) := false.B
+[152] [warn]             ^
+[152] [warn] There were 6 warning(s) during hardware elaboration.
+[152/152] =============== generator.test.runMain to...=inorder --split-verilog =============== 37s

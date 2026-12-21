@@ -1,0 +1,18 @@
+== 11_nutshell: ELF (none, build only) -> /__w/test_dose_4/test_dose_4/res/11_nutshell (config SameBinaryNutShellConfig, 64 KB / 4 / 64 B)
+patched nutcore/NutCore.scala: AddressSpace.mmio += 0x1000_0000 / 4 KB
+patched nutcore/NutCore.scala: in-order dcache CacheConfig -> 64 KB / 4 ways / 64 B lines
+patched system/NutShell.scala: MMIO crossbar region 3 = 0x1000_0000 / 4 KB
+patched system/NutShell.scala: UART stub on crossbar output 3
+patched nutcore/mem/Cache.scala: dcache taps (request port, s2 -> s3, memory port, coherence port)
+patched nutcore/backend/seq/WBU.scala: commit taps
+patched nutcore/backend/seq/EXU.scala: difftest trap event ends the run at sbEnd (code sbEndCode: 0 = HIT GOOD TRAP, 1 = cycle cap)
+patched sim/NutShellSim.scala: one SameBinaryMonitor
+added src/main/scala/samebinary/SameBinary.scala, SameBinaryShape.scala (64 KB / 4 ways / 64 B, 256 sets)
+generating Verilog (mill + Chisel; log build_verilog.log; first run downloads Scala / Chisel / firtool)
+elaboration_check=ok
+module_SameBinaryMonitor=present
+module_SameBinaryUart16550Stub=present
+data_array_check=found (2048 x 256 Memory in array_2048x256.sv)
+meta_array_check=found (256 x 80 Memory in array_256x80.sv)
+building the emu (difftest + Verilator, -j4; log build_emu.log)
+BUILT 11_nutshell SameBinaryNutShellConfig: /__w/test_dose_4/test_dose_4/sbc_nutshell/emu/SameBinaryNutShellConfig/emu (stamp 9f4690059bddc05c)

@@ -1,0 +1,83 @@
+way=11_nutshell
+label=NutShell L1D (blocking)
+design=NutShell aa012af + difftest 29e80f8, SameBinaryNutShellConfig (BOARD=sim CORE=inorder)
+cache_shape=64 KB / 4 / 64 B
+cache_shape_elaborated=SB_SHAPE dcache totalKB=64 ways=4 lineBytes=64 sets=256 config=SameBinaryNutShellConfig
+line_bytes=64
+l2_shape=128 KB / 4 / 64 B (NutShell L2, CacheConfig(name = "l2cache", totalSize = 128), upstream default)
+prefetch=off in L1D (NutShell has none); upstream L2-only next-line prefetcher kept on (HasPrefetch)
+driver=full NutShell core (in-order, 5 stages, RV64IMAC, BOARD=sim CORE=inorder)
+simulator=Verilator 5.054 2026-11-01 rev v5.054, difftest emu (--no-diff), AXI4RAM 2 GB
+verdict=PASS
+elf_sha256=068bdf9e5505dd900ebbe49669c9a7a270db8260d184558f73cd6d5269aa72f5
+image_sha256=12b31438a4626e89ae580218fb50e1fdb7ecc749bd6e14c7114901158f1c5335
+committed_instr=723819
+committed_loads=110361
+committed_stores=30177
+committed_amos=0
+committed_basis=WBU commits (valid && !exception = minstret rule), up to and including the last committed store (= tohost store; LR counted as load, SC as store, AMOs apart, RVC forms decoded)
+loads_seen=110361
+loads_seen_basis=cacheable read requests accepted at the dcache request port (core LSU + page walks; to the end of the run)
+wrongpath_loads=0
+wrongpath_note=(cacheable + uncached reads seen) - committed loads; includes the reads after the tohost store
+uncached_loads=0
+uncached_loads_basis=reads to AddressSpace.isMMIO addresses at the dcache request port (UART LSR polls of the default binary)
+uncached_stores=0
+read_req=-
+stores_seen=30177
+stores_seen_basis=cacheable write requests accepted at the dcache request port
+lines_fetched=54
+lines_fetched_basis=readBurst requests of the dcache to the L2 (8 beats x 64 bit = one 64-byte line each)
+load_misses=9
+store_misses=45
+misses_basis=line fills split by the request held in s3 when the readBurst left (blocking: exactly one request there); write-allocate
+prefetch_fills=0
+merged=0
+merged_loads=0
+merged_stores=0
+merged_note=blocking D-cache: a miss holds stage s3 until the refill ends, no secondary misses
+vc_hits=-
+loadpipe_hits=-
+loadpipe_misses=-
+load_requests=110361
+load_hits=110352
+store_requests=30177
+store_hits=30132
+exact_basis=cacheable requests accepted at the dcache request port (incl. wrong-path reads, if any); miss = line fill
+hit_pct_own=99.962
+hit_pct_basis=(cacheable requests - line fills) / cacheable requests
+fill_check=equal (s2 misses 54, readBurst requests 54, readLast responses 54)
+lookup_check=equal (s2 load lookups 110361 vs reads seen 110361, store lookups 30177 vs writes seen 30177)
+writebacks=0
+writebacks_basis=writeLast requests of the dcache to the L2 (dirty victims, 8 beats each)
+dc_lookup_load_hits=110352
+dc_lookup_load_misses=9
+dc_lookup_store_hits=30132
+dc_lookup_store_misses=45
+dc_lookup_mmio=0
+dc_lookup_probes=284
+dc_fills=54
+dc_fills_done=54
+dc_fills_at_last_store=54
+dc_writeback_beats=0
+dc_mem_other=0
+dc_in_other=0
+dc_probes=284
+dc_probe_hits=0
+uart_chars=0
+probes_note=dc_probes = coherence probes from the I-cache CoherenceManager (one per I-cache miss); probe hits answer the I-cache from the dcache
+cycles=1224381
+cycles_note=core cycles from reset release to the commit of the last store (= tohost store); NutShell starts at 0x8000_0000 directly (no boot ROM)
+program_cycles=1223858
+retired_instr_total=723822
+end_cycle=1224391
+end_reason=self_loop
+trace_exceptions=0
+trace_exceptions_note=WBU commits with exception = 1 (traps taken); CVA6 CoreMark expects 0: a CSR or instruction NutShell lacks shows up here
+tohost_addr=0x80001000
+tohost_value=1
+last_store_addr=0x80001000
+emu_end=Core 0: HIT GOOD TRAP at pc = 0x8000788e
+emu_exit_code=0
+program_output=n/c
+sim_wall_seconds=2

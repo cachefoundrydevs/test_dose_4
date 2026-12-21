@@ -1,0 +1,9 @@
+patched nutcore/NutCore.scala: AddressSpace.mmio += 0x1000_0000 / 4 KB
+patched nutcore/NutCore.scala: in-order dcache CacheConfig -> 64 KB / 4 ways / 64 B lines
+patched system/NutShell.scala: MMIO crossbar region 3 = 0x1000_0000 / 4 KB
+patched system/NutShell.scala: UART stub on crossbar output 3
+patched nutcore/mem/Cache.scala: dcache taps (request port, s2 -> s3, memory port, coherence port)
+patched nutcore/backend/seq/WBU.scala: commit taps
+patched nutcore/backend/seq/EXU.scala: difftest trap event ends the run at sbEnd (code sbEndCode: 0 = HIT GOOD TRAP, 1 = cycle cap)
+patched sim/NutShellSim.scala: one SameBinaryMonitor
+added src/main/scala/samebinary/SameBinary.scala, SameBinaryShape.scala (64 KB / 4 ways / 64 B, 256 sets)
