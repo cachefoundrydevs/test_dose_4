@@ -111,7 +111,9 @@ cp -R "$NAX/src/test/cpp/naxriscv" "$TB"
 rm -rf "$TB/obj_dir"
 perl "$HERE/overlay.pl" patch "$TB" | tee "$OUT/overlay.txt"
 echo "building the Verilator model with $(verilator --version) / $NAX_TOOL_CXX (expect 15-40 min, 4-8 GB; log build_sim.log)"
-( cd "$TB" && make compile NAXRISCV_GEN_FOLDER="$NAX" SPIKE="$NAX_SPIKE" TRACE=no THREAD_COUNT="$JOBS" ) > "$OUT/build_sim.log" 2>&1 \
+# SPIKE_OBJS= : the testbench makefile links Spike as static archives AND as package.so; both register the "clint" plugin, so the first run aborted with
+# "Plugin clint already registered" (run 50723486393). Linking only package.so (it contains the same code, symbols exported) removes the second registration.
+( cd "$TB" && make compile NAXRISCV_GEN_FOLDER="$NAX" SPIKE="$NAX_SPIKE" TRACE=no THREAD_COUNT="$JOBS" SPIKE_OBJS= ) > "$OUT/build_sim.log" 2>&1 \
   || { grep -n -E '%Error|error:' "$OUT/build_sim.log" | head -40; tail -20 "$OUT/build_sim.log"; die "Verilator / C++ build (build_sim.log)"; }
 [ -x "$TB/obj_dir/VNaxRiscv" ] || die "no obj_dir/VNaxRiscv after the build"
 
