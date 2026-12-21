@@ -18,6 +18,13 @@
 #                  instances, wt_ under WT_DCACHE and std_ otherwise: the first one whose module has the next element is
 #                  taken and reported), python blocks of .pyv files are read as text (tile0 is the name pyhp gives the
 #                  single tile of a 1 x 1 grid: chip.v.pyv replaces "tile0" by "tile<flat id>").
+#                  Duplicate module names: one name can be defined in several files (cmp_top is defined in
+#                  manycore_top.v.pyv AND as an empty stub "module cmp_top();" in the six playback_driver*.v files of
+#                  verif/env/manycore). Every definition is kept; at each step of the walk the first definition (files
+#                  read in sorted path order) that holds the next element is taken, and the choice is printed as a note
+#                  "[dup <module>: <file> of N]". (Fix of 2026-12-21: before, the first definition found won, and on the
+#                  Linux runner the readdir order put a playback stub first: "no instance ... system in module cmp_top",
+#                  CI run 50726018528, 28 of 29 paths reported missing although the paths were right.)
 # INPUTS   check_hier_paths.pl <sb_monitor.v> <design_dir> <verif_dir> <ariane_dir>
 #            design_dir = <openpiton>/piton/design, verif_dir = <openpiton>/piton/verif/env (manycore + common),
 #            ariane_dir = <openpiton>/piton/design/chip/tile/ariane (the CVA6 submodule at its pinned commit)
@@ -37,25 +44,35 @@ my @root_names = qw(design verif ariane);
 
 sub slurp { open(my $f, '<', $_[0]) or die "ERROR: cannot read $_[0]: $!\n"; local $/; my $t = <$f>; close $f; $t =~ s/\r//g; return $t; }
 
-# ---- 1. module name -> text, struct type -> body (first definition wins; files read once) ----
-my (%module_text, %module_root, %struct_body, %seen, $dpi_import);
+# ---- 1. module name -> ALL its definitions, struct type -> body (files read once, in sorted path order) ----
+# %module_defs: module name -> list of { module, text, root, file }, in the order the files were read. A module name can
+# have several definitions (cmp_top: manycore_top.v.pyv + six playback_driver*.v stubs); the walk picks among them.
+# The folder walk is sorted so that the result does not depend on the file system's readdir order (it differs between
+# NTFS, alphabetical, and the runner's ext4, hash order). SB_HIER_REVERSE_ORDER=1 reverses that order: a test hook to
+# prove that the result does not depend on which duplicate is read first.
+my (%module_defs, %struct_body, %seen, $dpi_import);
+my $sorted_entries = sub { my @entries = sort @_; return $ENV{SB_HIER_REVERSE_ORDER} ? reverse(@entries) : @entries; };
 for my $r (0 .. $#roots) {
-    find({ no_chdir => 1, wanted => sub {
+    find({ no_chdir => 1, preprocess => $sorted_entries, wanted => sub {
         return unless /\.(?:v|sv|vh|svh|pyv)$/ && -f $_;
-        my $real = $_; $real =~ s{/+}{/}g;
+        my $source_file = $_;
+        my $real = $source_file; $real =~ s{/+}{/}g;
         return if $seen{$real}++;
         return if m{/sb_monitor\.v$};                       # a copy of the monitor itself (work tree)
-        my $text = slurp($_);
+        my $text = slurp($source_file);
         (my $code = $text) =~ s{//[^\n]*}{}g;
         while ($code =~ /^\s*module\s+(\w+)(.*?)^\s*endmodule\b/msg) {
-            next if exists $module_text{$1};
-            $module_text{$1} = $2; $module_root{$1} = $root_names[$r];
+            my ($module_name, $module_body) = ($1, $2);
+            push @{ $module_defs{$module_name} },
+                { module => $module_name, text => $module_body, root => $root_names[$r], file => $real };
         }
         while ($code =~ /typedef\s+struct\s+packed\s*\{(.*?)\}\s*(\w+)\s*;/sg) { $struct_body{$2} //= $1; }
-        $dpi_import = $_ if !defined $dpi_import && $code =~ /import\s+"DPI-C"\s+function\s+\w+\s+read_64b_call\b/;
+        $dpi_import = $source_file if !defined $dpi_import && $code =~ /import\s+"DPI-C"\s+function\s+\w+\s+read_64b_call\b/;
     } }, $roots[$r]);
 }
-printf "modules_found=%d structs_found=%d\n", scalar keys %module_text, scalar keys %struct_body;
+my $duplicate_names = grep { @{ $module_defs{$_} } > 1 } keys %module_defs;
+printf "modules_found=%d structs_found=%d module_names_with_several_definitions=%d (cmp_top: %d)\n",
+    scalar keys %module_defs, scalar keys %struct_body, $duplicate_names, scalar @{ $module_defs{cmp_top} // [] };
 
 # ---- 2. monitor: macros and references ----
 my $mon = slurp($mon_file);
@@ -73,11 +90,12 @@ while ($body =~ /`(\w+)((?:\.\w+|\[[^\]]*\])*)/g) {
 }
 
 # ---- 3. walk ----
-sub instance_modules {                                      # all modules instantiated as <inst> in this text
+sub definitions_of { return @{ $module_defs{ $_[0] } // [] }; }   # all definitions of one module name
+sub instance_modules {                                      # all known modules instantiated as <inst> in this text
     my ($text, $inst) = @_;
     my @m;
     while ($text =~ /^\s*(\w+)\s*(?:#\s*\((?:[^;]|;(?=[^\n]*'''))*?\)\s*)?\b\Q$inst\E\s*\(/mg) { push @m, $1; }
-    return grep { exists $module_text{$_} } @m;
+    return grep { exists $module_defs{$_} } @m;
 }
 sub is_label { my ($text, $name) = @_; return $text =~ /\bbegin\s*:\s*\Q$name\E\b/; }
 sub declaration {                                           # the declaring line of a signal, or undef
@@ -86,34 +104,50 @@ sub declaration {                                           # the declaring line
     return undef;
 }
 sub type_of { my ($decl) = @_; return $decl =~ /\b(\w+_t)\b/ ? $1 : undef; }
-sub has_next {                                              # does module $m contain $name as instance / label / signal?
-    my ($m, $name) = @_;
-    my $t = $module_text{$m};
+sub definition_holds {                                      # does this definition contain $name as instance / label / signal?
+    my ($definition, $name) = @_;
+    my $t = $definition->{text};
     return defined(declaration($t, $name)) || is_label($t, $name) || instance_modules($t, $name);
+}
+sub pick_definition {                                       # first candidate that holds $next_name (or the first one)
+    my ($candidates, $next_name) = @_;
+    for my $definition (@$candidates) {
+        return $definition if !defined($next_name) || definition_holds($definition, $next_name);
+    }
+    return $candidates->[0];
+}
+sub duplicate_note {                                        # " [dup m: file of N]" when m has several definitions
+    my ($definition) = @_;
+    my $count = scalar definitions_of($definition->{module});
+    return $count > 1 ? " [dup $definition->{module}: $definition->{file} of $count]" : '';
 }
 
 my ($checked, $missing) = (0, 0);
 for my $path (sort keys %paths) {
     my @part = split /\./, $path;
     shift @part;                                            # cmp_top
-    my ($module, $why, $note) = ('cmp_top', '', '');
-    if (!exists $module_text{cmp_top}) { $why = 'module cmp_top not found (verif dir?)'; @part = (); }
+    my ($why, $note) = ('', '');
+    my @top_definitions = definitions_of('cmp_top');
+    my $current;                                            # the definition (module text) the walk is in
+    if (!@top_definitions) { $why = 'module cmp_top not found (verif dir?)'; @part = (); }
+    else { $current = pick_definition(\@top_definitions, $part[0]); $note .= duplicate_note($current); }
     for (my $i = 0; $i <= $#part; $i++) {
-        my $text = $module_text{$module};
+        my $text = $current->{text};
         my $name = $part[$i];
+        my $next_name = $i < $#part ? $part[$i + 1] : undef;
         my @child = instance_modules($text, $name);
         if (@child) {
-            my $pick = $child[0];
-            if (@child > 1 && $i < $#part) {
-                my @ok = grep { has_next($_, $part[$i + 1]) } @child;
-                $pick = $ok[0] if @ok;
-                $note .= " [$name: " . join('/', @child) . " -> $pick]";
-            }
-            $module = $pick; next;
+            my @candidates = map { definitions_of($_) } @child;
+            $current = pick_definition(\@candidates, $next_name);
+            $note .= " [$name: " . join('/', @child) . " -> $current->{module}]" if @child > 1 && defined $next_name;
+            $note .= duplicate_note($current);
+            next;
         }
         if (is_label($text, $name)) { next; }               # generate label: same module
         my $decl = declaration($text, $name);
-        if (!defined $decl) { $why = "no instance, label or signal $name in module $module"; last; }
+        if (!defined $decl) {
+            $why = "no instance, label or signal $name in module $current->{module} ($current->{file})"; last;
+        }
         my $type = type_of($decl);
         for my $field (@part[$i + 1 .. $#part]) {           # struct fields
             if (!defined $type || !exists $struct_body{$type}) {
@@ -128,7 +162,7 @@ for my $path (sort keys %paths) {
     }
     $checked++;
     if ($why) { $missing++; print "MISSING $path: $why\n"; }
-    else { print "OK $path (module $module, root $module_root{$module})$note\n"; }
+    else { print "OK $path (module $current->{module}, root $current->{root})$note\n"; }
 }
 
 # ---- 4. DPI import used by the load check ----

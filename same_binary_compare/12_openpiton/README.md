@@ -35,7 +35,8 @@ python3, dtc, Verilator, and `riscv64-unknown-elf-gcc` or xPack `riscv-none-elf-
 1. **ELF**: `common/elf_tool.pl check` (entry 0x8000_0000, tohost, segments below 0x9000_0000), hash.
 2. **Image**: `elf_tool.pl image` -> `config/make_image.pl` -> `mem.image` in the format of OpenPiton's `rv64_img`
    (`@0000000080000000`, 32 bytes per line, file byte order, zero padding to 128 B); load checksum + readback check.
-3. **Path check**: `config/check_hier_paths.pl` walks every probe of the monitor through `design/`, `verif/env/` and the ariane tree.
+3. **Path check**: `config/check_hier_paths.pl` walks every probe of the monitor through `design/`, `verif/env/` and the ariane tree
+   (modules defined more than once, such as `cmp_top`, are resolved per step: the definition holding the next element).
 4. **Build** (reused while the stamp is unchanged): work copy of the tree (no `.git`, no `verif/diag`), `config/overlay.pl`
    puts `sb_monitor sb_monitor ();` before `endmodule // cmp_top` and appends `sb_monitor.v` to `manycore.flist`,
    `config/tool_wrappers.sh` bounds sims' `make -j` and maps `riscv64-unknown-elf-*` to xPack (adding
@@ -85,6 +86,20 @@ End: the CVA6 store to tohost accepted by the L1.5 (`transducer_l15_*`, address 
 - `check_hier_paths.pl`: 28 monitor paths + the `read_64b_call` DPI import found (design paths in `src/piton/design`;
   verif and CVA6 paths in copies of `piton/verif/env` files at 1c6bfd2 and of CVA6 4c01614 fetched from GitHub, since
   `src/` has neither). A misspelt signal and a misspelt struct field are reported (tested).
+- 2026-12-21, after CI run 50726018528 failed the path check (28 of 29 "no instance ... system in module cmp_top"):
+  the paths were right, the checker was wrong. `module cmp_top` is defined 7 times (`manycore_top.v.pyv` and an empty
+  stub `module cmp_top();` in each `playback_driver*.v`), and the checker kept the first one found, which depends on
+  the file system's readdir order (the runner's put a stub first). Now every definition is kept, folders are read in
+  sorted order, and each step takes the first definition holding the next element (printed as `[dup ...]`).
+  Checked against a shallow clone of OpenPiton 1c6bfd2 + CVA6 4c01614: old checker with reversed order reproduces
+  `missing=28`; new checker gives `missing=0` in both orders (`SB_HIER_REVERSE_ORDER=1` is the test hook).
+  Path evidence: `manycore_top.v.pyv:275` `system system(`, `design/rtl/system.v:698` `chip chip(`,
+  `chip.v.pyv:1042` `tile0 (` (`:1124` renames it `tile<flat id>` = tile0 for 1 x 1), `tile.v.pyv:907`
+  `begin : g_ariane_core`, `:1054` `) core (` (`ariane_verilog_wrap`), `:1079` `l15_wrap l15(`, `l15_wrap.v:120`
+  `l15 l15 (`, `l15.v:932/1010` `noc1encoder noc1encoder(` / `noc3encoder noc3encoder(`, `ariane_verilog_wrap.sv:198`
+  `) ariane (`, `ariane.sv:56` `) i_cva6 (`, `cva6.sv:678` `) i_cache_subsystem (` under `` `ifdef WT_DCACHE `` (set by
+  `manycore.config:73` `-config_rtl=WT_DCACHE` for Ariane), `wt_cache_subsystem.sv:104` `) i_wt_dcache (`.
+  The same paths are used upstream: `cross_module.h.pyv:72-82` (`CHIP` = `cmp_top.system.chip`).
 - `overlay.pl` on copies of `manycore_top.v.pyv` / `manycore.flist` at 1c6bfd2: 1 + 1 edits, second run refused.
 - `make_image.pl` on a synthetic image: padding as rv64_img, readback ok. The counts.txt post-processing on made-up SB lines.
 
