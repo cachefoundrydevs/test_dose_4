@@ -1,0 +1,51 @@
+tb_evict: REPORT_CLEAN_EVICT = 1
+EVICTMON cyc 31 port 0 READ      line 0000000000000144 PD 0 bit0 0
+EVICTMON cyc 67 port 0 READ      line 00000000000001b4 PD 0 bit0 0
+EVICTMON cyc 103 port 0 READ      line 0000000000000174 PD 0 bit0 0
+EVICTMON cyc 139 port 0 READ      line 0000000000000224 PD 0 bit0 0
+EVICTMON cyc 171 port 0 EVICT     line 0000000000000144 PD 0 bit0 0
+EVICTMON cyc 178 port 0 READ      line 0000000000000194 PD 0 bit0 0
+EVICTMON cyc 210 port 0 EVICT     line 00000000000001b4 PD 0 bit0 0
+A: evict of line 0000000000000144 (line 0 of the set), absent from L1D 1
+A: evict of line 00000000000001b4 (line 1 of the set), absent from L1D 1
+A: 2 evicts of the 5 lines
+EVICTMON cyc 743 port 1 READ      line 00000000000001e9 PD 0 bit0 0
+EVICTMON cyc 804 port 0 EVICT     line 0000000000000174 PD 0 bit0 0
+EVICTMON cyc 830 port 1 EVICT     line 00000000000001e9 PD 0 bit0 0
+EVICTMON cyc 835 port 0 EVICT     line 0000000000000194 PD 0 bit0 0
+EVICTMON cyc 843 port 0 EVICT     line 0000000000000224 PD 0 bit0 0
+B: flush after 60 cycles; line 00000000000001e9: 0 write-backs, 1 evicts
+EVICTMON cyc 932 port 2 READ      line 00000000000001fe PD 0 bit0 0
+C: clean after 45 cycles; line 00000000000001fe state 2, 0 packets for it
+EVICTMON cyc 1090 port 3 READ      line 0000000000000283 PD 0 bit0 0
+EVICTMON cyc 1126 port 3 READ      line 00000000000002f3 PD 0 bit0 0
+EVICTMON cyc 1162 port 3 READ      line 00000000000002b3 PD 0 bit0 0
+EVICTMON cyc 1269 port 3 EVICT     line 0000000000000283 PD 0 bit0 0
+EVICTMON cyc 1290 port 3 EVICT     line 00000000000002b3 PD 0 bit0 0
+EVICTMON cyc 1297 port 3 EVICT     line 00000000000002f3 PD 0 bit0 0
+EVICTMON cyc 1305 port 2 EVICT     line 00000000000001fe PD 0 bit0 0
+D: flush after 60 cycles; the line in the victim cache was line 0 of the 3
+EVICTMON cyc 1429 port 0 READ      line 0000000000000144 PD 0 bit0 0
+EVICTMON cyc 1465 port 0 READ      line 00000000000001b4 PD 0 bit0 0
+EVICTMON cyc 1501 port 0 READ      line 0000000000000174 PD 0 bit0 0
+EVICTMON cyc 1537 port 0 READ      line 0000000000000224 PD 0 bit0 0
+EVICTMON cyc 1569 port 0 EVICT     line 0000000000000144 PD 0 bit0 0
+EVICTMON cyc 1576 port 0 READ      line 0000000000000194 PD 0 bit0 0
+EVICTMON cyc 1608 port 0 EVICT     line 00000000000001b4 PD 0 bit0 0
+EVICTMON cyc 1609 port 3 READ      line 0000000000000283 PD 0 bit0 0
+EVICTMON cyc 1645 port 3 READ      line 00000000000002f3 PD 0 bit0 0
+EVICTMON cyc 1681 port 3 READ      line 00000000000002b3 PD 0 bit0 0
+EVICTMON cyc 1714 port 1 READ      line 00000000000001e9 PD 0 bit0 0
+EVICTMON cyc 1747 port 2 READ      line 0000000000000326 PD 0 bit0 1
+EVICTMON cyc 1800 port 0 EVICT     line 0000000000000174 PD 0 bit0 0
+EVICTMON cyc 1800 port 3 EVICT     line 0000000000000283 PD 0 bit0 0
+EVICTMON cyc 1816 port 2 WRITEBACK line 0000000000000326 PD 1 bit0 0
+EVICTMON cyc 1821 port 3 EVICT     line 00000000000002b3 PD 0 bit0 0
+EVICTMON cyc 1826 port 1 EVICT     line 00000000000001e9 PD 0 bit0 0
+EVICTMON cyc 1829 port 3 EVICT     line 00000000000002f3 PD 0 bit0 0
+EVICTMON cyc 1837 port 0 EVICT     line 0000000000000194 PD 0 bit0 0
+EVICTMON cyc 1847 port 0 EVICT     line 0000000000000224 PD 0 bit0 0
+F: flush after 66 cycles; dirty line 0000000000000326: 1 write-backs, 0 evicts
+tb_evict: 40 request packets logged, 19 evicts, 0 errors
+TEST PASSED: tb_evict
+/home/runner/work/test_dose_4/test_dose_4/cache_v8_nc_free/cache_for_vivado/tb/tests/tb_evict.v:268: $finish called at 19780000 (1ps)
