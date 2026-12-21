@@ -44,7 +44,7 @@
           path: td4
       - name: tools (Verilator, python3, dtc; xPack gcc) and swap
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq verilator make g++ perl python3 device-tree-compiler > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq verilator make g++ perl python3 device-tree-compiler csh tcsh > /dev/null   # csh: sims calls piton/tools/bin/bw_cpp, a "#!/bin/csh -f" script (run 50727949048: Can't exec bw_cpp)
           mkdir -p "$RUNNER_TEMP/xpack"
           curl --fail --location --retry 3 --max-time 600 -o "$RUNNER_TEMP/xpack.tgz" \
             "https://github.com/xpack-dev-tools/riscv-none-elf-gcc-xpack/releases/download/v${XPACK_GCC}/xpack-riscv-none-elf-gcc-${XPACK_GCC}-linux-x64.tar.gz"

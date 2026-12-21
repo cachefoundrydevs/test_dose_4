@@ -117,7 +117,7 @@ VLT_EXTRA=()
 STAMP="$( { echo "$VV $SHAPE $JOBS $PITON_COMMIT $ARIANE_COMMIT"; cat "$CFG/sb_monitor.v" "$CFG/overlay.pl" "$CFG/tool_wrappers.sh" "$CFG/openpiton.conf"; } | sha256sum | cut -c1-16)"
 BUILD="$WORK/build_$SHAPE"
 if [ "$REBUILD" = 1 ] || [ "$(cat "$BUILD/bin/.stamp" 2>/dev/null)" != "$STAMP" ] || [ ! -x "$BUILD/bin/Vcmp_top" ]; then
-  for t in python3 dtc tar g++; do command -v "$t" > /dev/null || fail "$t not found (sims needs it)"; done
+  for t in python3 dtc tar g++ csh; do command -v "$t" > /dev/null || fail "$t not found (sims needs it; csh because piton/tools/bin/bw_cpp is a #!/bin/csh script)"; done
   rm -rf "$BUILD"; mkdir -p "$BUILD/tree" "$BUILD/model" "$BUILD/sims_dir" "$BUILD/bin"
   echo "copying the tree (without .git and piton/verif/diag) to $BUILD/tree"
   tar -C "$TREE" --exclude=.git --exclude=./piton/verif/diag -cf - . | tar -C "$BUILD/tree" -xf -
