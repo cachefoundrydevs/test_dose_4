@@ -368,6 +368,21 @@ module tb_l1d_soc;
             end
         end
     endtask
+    // DEBUG (display only, 2026-12-21): what the AXI sides carry, and why the one-beat counters stay at 0
+    always @(posedge clk) if (!rst) begin
+        if (D_axi_arvalid && D_axi_arready && (n_ar < 6 || D_axi_arlen == 0))
+            $display("DEBUG %0t: AR #%0d addr %h len %0d size %0d", $time, n_ar, D_axi_araddr, D_axi_arlen, D_axi_arsize);
+        if (D_axi_wr_arvalid && D_axi_wr_arready && (n_aw < 6 || D_axi_wr_arlen == 0))
+            $display("DEBUG %0t: AW #%0d addr %h len %0d size %0d", $time, n_aw, D_axi_wr_araddr, D_axi_wr_arlen, D_axi_wr_arsize);
+        if (valid_cpu && !cachable)
+            $display("DEBUG %0t: non-cacheable request issued (addr %h)", $time, PC_from_cpu);
+    end
+    reg dbg_end_shown = 1'b0;
+    always @(posedge clk) if (!rst && !dbg_end_shown && issued == N_OPS && n_out == 0 && valid_cpu == 1'b0 && clean_complete) begin
+        dbg_end_shown <= 1'b1;
+        $display("DEBUG %0t: end of traffic: issued %0d, AR %0d (one-beat %0d), AW %0d (one-beat %0d); nc is forced to 0 for every request, so a one-beat (NC) access is never issued",
+                 $time, issued, n_ar, n_ar1, n_aw, n_aw1);
+    end
     reg nc, wr;
     reg [1:0] size;
     reg [WDW-1:0] wd;

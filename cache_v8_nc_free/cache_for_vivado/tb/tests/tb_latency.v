@@ -208,6 +208,23 @@ module tb_latency;
         if (r_valid && read_enable_from_lsu)
             $display("    c0+%0d  OUT response idx %0d (%s)", cyc - c0, r_idx, r_rdwr ? "store ack" : "load data");
     end
+    // DEBUG (display only, 2026-12-21): packet-level events on the bank-0 L2 port, and the expected-latency breakdown
+    initial begin
+        #1;
+        $display("DEBUG tb_latency: expected miss latency = 7 + RLAT(%0d) + BEATS(%0d) + PKT_LINE_EXTRA(%0d) = %0d (PKT_LINE_EXTRA = 2 + BEATS + 3; tb_ecc / tb_prefetch use 2 + BEATS = %0d)",
+                 RLAT, BEATS, PKT_LINE_EXTRA, 7 + RLAT + BEATS + PKT_LINE_EXTRA, 2 + BEATS);
+        $display("DEBUG tb_latency: scenario 15 waits 6 + RLAT + BEATS + PKT_LINE_EXTRA = %0d cycles before its hit", 6 + RLAT + BEATS + PKT_LINE_EXTRA);
+    end
+    always @(posedge clk) if (!rst && trace) begin
+        if (dut.u_ports.l1_dcache_req_valid_bus[0])
+            $display("    c0+%0d  DBG L1->L2 request packet valid (bank 0), ready=%0d", cyc - c0, dut.u_ports.s0_dcache_req_ready_bus[0]);
+        if (dut.u_ports.l1d_rsp_valid_bus[0])
+            $display("    c0+%0d  DBG L2->L1 response packet valid (bank 0), ready=%0d", cyc - c0, dut.u_ports.l1d_rsp_ready_bus[0]);
+        if (dut.u_ports.l1d_ans_valid_bus[0])
+            $display("    c0+%0d  DBG L1->L2 answer packet valid (bank 0), ready=%0d", cyc - c0, dut.u_ports.l1d_ans_ready_bus[0]);
+    end
+    always @(posedge clk) if (!rst && r_valid && read_enable_from_lsu && pend[r_idx])
+        $display("DEBUG %0t: idx %0d answered, issued cycle %0d, answered cycle %0d, latency %0d", $time, r_idx, t_issue[r_idx], cyc, cyc - t_issue[r_idx]);
     integer t_issue [0:(1<<ROB_IDX_WIDTH)-1];
     integer t_resp  [0:(1<<ROB_IDX_WIDTH)-1];
     reg [WDW-1:0] d_resp [0:(1<<ROB_IDX_WIDTH)-1];
