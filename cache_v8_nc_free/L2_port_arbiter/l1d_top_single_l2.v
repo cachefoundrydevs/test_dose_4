@@ -52,6 +52,7 @@ module l1d_top_single_l2 #(
     parameter PF_MSHR_MAX      = `L1D_PF_MSHR_MAX,
     parameter HAS_ECC          = `L1D_HAS_ECC,
     parameter HAS_PF           = `L1D_HAS_PF,
+    parameter REPORT_CLEAN_EVICT = `L1D_REPORT_CLEAN_EVICT,
     parameter L2_SIDE_ID_WIDTH     = 6
 ) (
     input  wire                         clk,
@@ -241,7 +242,8 @@ module l1d_top_single_l2 #(
         .TRACKER_ALLOCATE_MAX       (TRACKER_ALLOCATE_MAX),
         .PF_MSHR_MAX                (PF_MSHR_MAX),
         .HAS_ECC                    (HAS_ECC),
-        .HAS_PF                     (HAS_PF)
+        .HAS_PF                     (HAS_PF),
+        .REPORT_CLEAN_EVICT         (REPORT_CLEAN_EVICT)
     ) u_dcache (
         .clk                          (clk),
         .rst                          (rst),

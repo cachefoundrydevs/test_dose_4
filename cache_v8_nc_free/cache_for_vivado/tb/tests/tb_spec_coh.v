@@ -27,6 +27,8 @@ module tb_spec_coh;
     integer request_idx;
     integer line_idx;
     integer writes_before;
+    integer writebacks_before;
+    integer evicts_before;
     reg              sc_ok;
     reg [ADDR_WIDTH-1:0] line_a;
     reg [WDW-1:0]    old_value;
@@ -282,13 +284,27 @@ module tb_spec_coh;
             for (line_idx = 0; line_idx < 8; line_idx = line_idx + 1)
                 load_wait(case_line(line_idx));
             quiesce(QUIET_CYCLES);
-            writes_before = axi_write_count;
+            writes_before     = axi_write_count;
+            writebacks_before = l2_writeback_count;
+            evicts_before     = l2_evict_count;
             pulse_and_wait(1'b0);
-            check(axi_write_count == writes_before,
-                  "TC64: clean of unchanged lines writes nothing");
+            check(l2_writeback_count == writebacks_before,
+                  "TC64: clean of unchanged lines writes nothing back (PD 1)");
+            if (`L1D_REPORT_CLEAN_EVICT == 0)
+                check(axi_write_count == writes_before,
+                      "TC64: clean of unchanged lines writes nothing");
+            evicts_before     = l2_evict_count;
             pulse_and_wait(1'b1);
-            check(axi_write_count == writes_before,
-                  "TC64: flush of unchanged lines writes nothing");
+            check(l2_writeback_count == writebacks_before,
+                  "TC64: flush of unchanged lines writes nothing back (PD 1)");
+            if (`L1D_REPORT_CLEAN_EVICT != 0) begin
+                check(l2_evict_count > evicts_before,
+                      "TC64: flush of unchanged lines reports them with evicts");
+                check_whole_memory("TC64: memory unchanged after the evicts");
+            end else begin
+                check(axi_write_count == writes_before,
+                      "TC64: flush of unchanged lines writes nothing");
+            end
             case_end;
         end
     endtask

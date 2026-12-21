@@ -30,6 +30,8 @@ module tb_spec_assoc;
     integer port_pick;
     integer sent_count;
     integer writes_before;
+    integer writebacks_before;
+    integer evicts_before;
     integer lines_in_set;
     integer miss_latency;
     integer hold_cycle;
@@ -170,14 +172,25 @@ module tb_spec_assoc;
             case_begin(26, "clean lines pushed out: no write-back");
             empty_cache;
             check_whole_memory("TC26: memory right before the case");
-            writes_before = axi_write_count;
+            writes_before     = axi_write_count;
+            writebacks_before = l2_writeback_count;
+            evicts_before     = l2_evict_count;
             lines_in_set  = WAYS + VCS + 6;
             if (lines_in_set > 20) lines_in_set = 20;
             load_set_lines(lines_in_set, 2);
             quiesce(QUIET_CYCLES);
-            $display("  write bursts: %0d", axi_write_count - writes_before);
-            check(axi_write_count == writes_before,
-                  "TC26: no write burst for clean evicted lines");
+            $display("  write bursts: %0d, write-back packets: %0d, evict packets: %0d", axi_write_count - writes_before,
+                     l2_writeback_count - writebacks_before, l2_evict_count - evicts_before);
+            check(l2_writeback_count == writebacks_before,
+                  "TC26: no write-back (PD 1) for clean evicted lines");
+            if (`L1D_REPORT_CLEAN_EVICT != 0) begin
+                check(l2_evict_count - evicts_before >= lines_in_set - WAYS - VCS,
+                      "TC26: every clean line pushed out of the cache is reported with an evict");
+                check_whole_memory("TC26: memory unchanged after the clean evicts");
+            end else begin
+                check(axi_write_count == writes_before,
+                      "TC26: no write burst for clean evicted lines");
+            end
             case_end;
         end
     endtask

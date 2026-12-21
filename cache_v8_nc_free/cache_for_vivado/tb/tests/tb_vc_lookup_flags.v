@@ -65,6 +65,7 @@ module tb_vc_lookup_flags #(`L1D_PARAMS) ();
         .drain_enable (drain_enable),
         .writeback_req_valid (writeback_req_valid), .writeback_req_ready (writeback_req_ready),
         .writeback_req_line_addr (), .writeback_req_slot_id (), .writeback_req_data (),
+        .writeback_req_dirty (),
         .writeback_done_valid (writeback_done_valid), .writeback_done_slot_id (writeback_done_slot_id),
         .all_slots_free (all_slots_free), .slot_freed_pulses (slot_freed_pulses)
     );

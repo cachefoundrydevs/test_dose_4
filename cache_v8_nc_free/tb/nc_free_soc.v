@@ -321,6 +321,9 @@ module nc_free_soc #(
         .L2_SNP_ID_WIDTH      (L2_SNP_ID_WIDTH),
         .L2_SNP_ACTION_WIDTH  (L2_SNP_ACTION_WIDTH),
         .PC_WIDTH             (D_PC_WIDTH),
+`ifndef NCF_REF
+        .REPORT_CLEAN_EVICT   (0),
+`endif
         .HAS_PF               (ENABLE_PF)
     ) u_cache (
         .clk                       (clk),

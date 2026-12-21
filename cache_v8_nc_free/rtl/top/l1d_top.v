@@ -49,7 +49,8 @@ module l1d_top #(
     parameter TRACKER_ALLOCATE_MAX    = `L1D_TRK_ALLOC_MAX,
     parameter PF_MSHR_MAX      = `L1D_PF_MSHR_MAX,
     parameter HAS_ECC          = `L1D_HAS_ECC,
-    parameter HAS_PF           = `L1D_HAS_PF
+    parameter HAS_PF           = `L1D_HAS_PF,
+    parameter REPORT_CLEAN_EVICT = `L1D_REPORT_CLEAN_EVICT
 ) (
     input  wire                         clk,
     input  wire                         rst,
@@ -345,6 +346,7 @@ module l1d_top #(
     wire [BANKS*AXI_SUB_ID_WIDTH-1:0]   bank_write_req_sub_id;
     wire [BANKS*LINE_WIDTH-1:0]        bank_write_req_data;
     wire [BANKS-1:0]               bank_write_req_keep;
+    wire [BANKS-1:0]               bank_write_req_dirty;
     wire [BANKS-1:0]               bank_write_rsp_valid;
     wire [BANKS*AXI_SUB_ID_WIDTH-1:0] bank_write_rsp_sub_id;
     reg                         maintenance_start_q;
@@ -430,6 +432,7 @@ module l1d_top #(
                 .axi_write_req_sub_id         (bank_write_req_sub_id[bank_idx*AXI_SUB_ID_WIDTH +: AXI_SUB_ID_WIDTH]),
                 .axi_write_req_data           (bank_write_req_data[bank_idx*LINE_WIDTH +: LINE_WIDTH]),
                 .axi_write_req_keep           (bank_write_req_keep[bank_idx]),
+                .axi_write_req_dirty          (bank_write_req_dirty[bank_idx]),
                 .axi_write_rsp_valid         (bank_write_rsp_valid[bank_idx]),
                 .axi_write_rsp_sub_id        (bank_write_rsp_sub_id[bank_idx*AXI_SUB_ID_WIDTH +: AXI_SUB_ID_WIDTH]),
                 .refill_handover_busy         (bank_refill_handover_busy[bank_idx]),
@@ -671,6 +674,7 @@ module l1d_top #(
                 .bank_write_req_sub_id         (bank_write_req_sub_id[l2_bank_idx*AXI_SUB_ID_WIDTH +: AXI_SUB_ID_WIDTH]),
                 .bank_write_req_data           (bank_write_req_data[l2_bank_idx*LINE_WIDTH +: LINE_WIDTH]),
                 .bank_write_req_keep           (bank_write_req_keep[l2_bank_idx]),
+                .bank_write_req_dirty          (bank_write_req_dirty[l2_bank_idx]),
                 .bank_write_rsp_valid          (bank_write_rsp_valid[l2_bank_idx]),
                 .bank_write_rsp_sub_id         (bank_write_rsp_sub_id[l2_bank_idx*AXI_SUB_ID_WIDTH +: AXI_SUB_ID_WIDTH]),
                 .bank_refill_handover_busy     (bank_refill_handover_busy[l2_bank_idx]),

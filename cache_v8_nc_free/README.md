@@ -7,6 +7,11 @@ the cache it was made from. Workflow: `.github/workflows/nc_free_sim.yml`. Resul
 The change only removes the NC path (the NC queue, its branches, ports and side pins). For cacheable traffic the cache
 must behave exactly as before, cycle for cycle, at every pin that is left. These runs check that.
 
+Clean evict (2026-12-21): the cache has a parameter `REPORT_CLEAN_EVICT` (default 1: a clean line the cache gives up is
+reported to L2 with an evict packet, RW 1, PD 0). The reference never sends evicts, so every run here builds the new
+cache with `REPORT_CLEAN_EVICT` = 0 (set on the instance in `tb/nc_free_ports_harness.v` and `tb/nc_free_soc.v`, only
+when `NCF_REF` is not defined); at 0 the new cache is bit for bit the old behaviour.
+
 ## Folder layout
 | Path | What it is |
 |---|---|

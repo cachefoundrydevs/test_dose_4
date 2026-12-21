@@ -35,7 +35,7 @@ are unchanged.
 |---|---|
 | `test_tops/` | the four v6 test tops, NC-free copies of `cache_v7_freeze/cache_for_vivado/test_tops`: `l1d_top_axi_ports` (4 CPU ports), `l1d_top_axi` (1 port on top of it), `l1d_top_single_port_axi` (`../wrapper/l1d_top_single_port`), `l1d_top_soc` (old SoC pin names on `l1d_top_axi`, unchanged) |
 | `tb/common/` | `axi_mem_model.v`, `snoop_gen.v`, `tb_l2_doc_hub.v` + `tb_l2_doc_adapter.v` (the four dummy L2 banks + merge behind the old AXI / snoop pins), `tb_*_common.vh`, `tb_top_select.vh`, `dump_vcd.v` (failure re-run only). Copied unchanged from cache_v7_freeze |
-| `tb/tests/` | 36 benches: 35 from cache_v7_freeze (= the v6 benches; 12 adapted, section 7) and the new `tb_keep_bit.v` |
+| `tb/tests/` | 37 benches: 35 from cache_v7_freeze (= the v6 benches; 12 adapted, section 7) and the new `tb_keep_bit.v` and `tb_evict.v` (section 6b) |
 | `filelists/` | `rtl_nc_free.f` (the cache), `test_side.f` (dummy L2, merge, wrapper, arbiter, test tops, models) |
 | `sim/` | test lists `tests_quick.txt`, `tests_all.txt`, `tests_long.txt`, `tests_spec.txt`; run lists `v8_trace_runs.list`, `v8_equiv_runs.list` for `run_v8_suites.sh` |
 | `scripts/` | run scripts (section 8) and `check_test_side.pl` (static check, section 10) |
@@ -69,7 +69,7 @@ source /path/to/Vivado/settings64.sh                        # or: export VIVADO_
 perl scripts/check_test_side.pl                             # static check, seconds (needs ../../cache_v7/scripts)
 bash scripts/run_vivado_sim.sh                              # sim/tests_quick.txt in xsim
 bash scripts/run_vivado_sim.sh "tb_keep_bit"                # one test line (quote it)
-bash scripts/run_vivado_sim.sh file sim/tests_all.txt       # the complete list (70 lines)
+bash scripts/run_vivado_sim.sh file sim/tests_all.txt       # the complete list (72 lines)
 bash scripts/run_icarus_sim.sh file sim/tests_quick.txt     # Icarus instead of xsim
 bash scripts/sim_all.sh xsim sim/tests_all.txt              # one-liner: results + failure bundle in sim_reports/
 bash scripts/run_vivado_16.sh sim/tests_spec.txt            # 16 at a time (JOBS=n)
@@ -90,8 +90,8 @@ A line is `<test module> [-d NAME[=VALUE]]...`. The bench is `tb/tests/<test mod
 
 | List | Lines | Use |
 |---|---|---|
-| `tests_quick.txt` | 24 | first run: one or two short tests of every family, plus `tb_keep_bit` (both test tops) |
-| `tests_all.txt` | 70 | the cache_v6 CI list as ported by cache_v7_freeze, without the 5 compat-wrapper lines, plus 2 `tb_keep_bit` lines |
+| `tests_quick.txt` | 26 | first run: one or two short tests of every family, plus `tb_keep_bit` and `tb_evict` (both test tops) |
+| `tests_all.txt` | 72 | the cache_v6 CI list as ported by cache_v7_freeze, without the 5 compat-wrapper lines, plus 2 `tb_keep_bit` and 2 `tb_evict` lines |
 | `tests_long.txt` | 6 | the long random runs (6000 to 10000 operations): hours on xsim |
 | `tests_spec.txt` | 97 | the spec cases, one per line (the 100 of v6 without TC58..TC60, which are NC cases) |
 | `v8_trace_runs.list`, `v8_equiv_runs.list` | 4 (+2 commented), 11 | NOT test lists: run lists of `run_v8_suites.sh` (section 9) |
@@ -109,6 +109,7 @@ Bit [0] of the 588-bit request packet (`../README.md`, "Keep bit"; `../rtl/l2/l1
 | ReadUnique (store miss, LR, SC, AMO) | 0 | 0 | RU = 1 |
 | write-back, clean walk (`clean_request`): line stays in L1D | 1 | 1 | Keep = 1 |
 | write-back, flush / eviction / victim-cache drain: line leaves | 1 | 1 | Keep = 0 |
+| evict of a clean line (`REPORT_CLEAN_EVICT` = 1, default): line leaves | 1 | 0 | 0 |
 
 **Before this folder, no test checked bit [0].** The equivalence bench masks it on writes, because cache_v8 always sent 0
 there. `tb/tests/tb_keep_bit.v` (plain Verilog, new) checks it. It is built on `tb/common/tb_dir_common.vh` (the kit of
@@ -126,7 +127,40 @@ No probe inside the RTL is used, except what `tb_dir_common.vh` already reads.
 | T3 | store miss to a 2nd line, then `clean_request` pulse, wait `clean_complete` | write-backs of both dirty lines with PD = 1, Keep = 1; no Keep = 0 write-back in the clean window; memory holds the value; line still valid |
 | T4 | store to the same line again, then `flush_request` | write-back PD = 1, Keep = 0; no Keep = 1 write-back in the flush window; memory updated; line invalid |
 | T5 | stores to 8 lines of one set (2 ways + 2 victim slots) | at least one eviction write-back, every write-back PD = 1, Keep = 0; all 8 values read back |
-| always | every packet | the line's bank `address[7:6]` = the port that carried it; PD = RW |
+| always | every packet | the line's bank `address[7:6]` = the port that carried it; a read has PD 0; an evict (RW 1, PD 0) has Keep 0 and appears only with `REPORT_CLEAN_EVICT` = 1 (evict adaptation, was "PD = RW") |
+
+Evict adaptation (2026-12-21): the Keep / PD checks of T3 .. T5 look at write-backs (PD = 1) only; an evict is accepted
+everywhere (in T4 the flush also evicts the clean lines of T1 and T3).
+
+## 6b. The clean evict (RW 1, PD 0) and `tb_evict`
+
+`../README.md`, "Clean evict": with `REPORT_CLEAN_EVICT` = 1 (default) every clean line L1D gives up is reported with an
+evict packet (document rule 11). The dummy L2 turns it into an AXI write of the unchanged (clean) line, so the evict
+carries the line, not zeros (a deviation from the document). New bench `tb/tests/tb_evict.v` (plain Verilog, same kit and
+same packet monitor as `tb_keep_bit`; both test tops):
+
+| Step | Stimulus | Checked |
+|---|---|---|
+| A | 5 clean lines into one set (2 ways + 2 victim slots + 1) | at least one evict (RW 1, PD 0, Keep 0) of one of them, the evicted line absent from L1D, no write-back |
+| B | load a line, `flush_request` | exactly one evict of it, no write-back, line gone |
+| C | load a line, `clean_request` (fence.i) | no packet at all for that line, no write-back, line still valid |
+| D | 3 clean lines into one set (one goes to a victim slot, checked VALID clean), `flush_request` | each of the 3 evicted exactly once (the victim-cache one by the drain), none written back, all gone |
+| E | after A .. D | memory of every line unchanged (`mem64` = initial pattern) and every line reads back right through the cache |
+| F | store to a line, `flush_request` | exactly one write-back PD 1 Keep 0 with the stored value in memory, no evict of it, every victim cache empty |
+| always | every packet / cycle | bank = port; a read has PD 0; an evict has Keep 0; in every bank the offered victim-cache slot (`wb_active`) is WBPEND |
+
+With `-d L1D_REPORT_CLEAN_EVICT=0` the same bench checks the cache_v8 behaviour (no evict at all). Not compiled or run here.
+
+Benches adapted for evict packets (each marked `// evict adaptation:`), because the dummy L2 turns an evict into an AXI
+write: `tb_keep_bit` (above); `tb/common/snoop_gen.v` C3 (an AW burst of a line not given out unique is an error, except
+the AW of an evict packet seen first on the request ports: counted per pool line; connected in `tb_ports_common.vh` and
+`tb_l1d_coh.v`); `tb/common/tb_spec_common.vh` (new packet counters `l2_writeback_count` / `l2_evict_count` on the test
+top's request buses); `tb_spec_assoc` TC26 and `tb_spec_coh` TC64 (was "no AXI write"; now: no write-back PD 1, evicts
+present, memory unchanged; the old check is kept at `REPORT_CLEAN_EVICT` = 0); `tb_vc_lookup_flags` (new output port left
+open). Reviewed, not changed (expected unaffected): `tb_latency` (victim cache never full in its scenarios), `tb_l1d_soc`
+(counts AW bursts only for coverage), `tb_ecc` (no memory compare after an evict), `tb_l1d_snoop` (S7 / S8 put the newest
+line in the victim cache; an evict takes the oldest). The equivalence runs, the CoreMark replay and the trace runs against
+cache_v8 build the new cache with `REPORT_CLEAN_EVICT` = 0.
 
 ## 7. Every v6 bench: ported, adapted or skipped
 
@@ -224,6 +258,11 @@ bash scripts/run_everything.sh xsim sim/tests_all.txt
 - `run_sim.sh` and `rerun_debug.sh` were run with **mock** `iverilog` / `vvp` / `xvlog` / `xelab` / `xsim` (fake tools that print `TEST PASSED` or an error). The list run, the one-line run, the failure dump, `repro.sh` and `sources.tgz` (95 files) all worked. This checks only the scripts, not a real simulator.
 - No CR byte in any file here.
 - The Verilog of `tb_keep_bit.v` and of the edited lines was checked **by eye only**.
+- Clean evict change (2026-12-21): `check_test_side.pl` again **RESULT PASS** (rtl 59, dummy_l2 7, wrapper 5, test side 8,
+  37 benches, 5 includes; 2775 named connections; 1808 hierarchical names). `../sim_ci/tools/static_check.pl` PASS for
+  `tb_evict`, `tb_keep_bit`, `tb_l1d_coh`, `tb_spec_assoc`, `tb_ports_coh`, `tb_ports_vpu`, `tb_ports`, `tb_vc_lookup_flags`
+  on both test tops (`tb_spec_coh`: the 2 known false positives of a named fork block `traffic_thread`, also before the
+  change). `tb_evict.v` and the adapted lines: checked by eye only, never compiled.
 
 ## 11. Known gaps (nothing hidden)
 

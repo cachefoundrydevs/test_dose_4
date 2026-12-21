@@ -48,6 +48,9 @@
 `ifndef L1D_HAS_ECC
 `define L1D_HAS_ECC           1
 `endif
+`ifndef L1D_REPORT_CLEAN_EVICT
+`define L1D_REPORT_CLEAN_EVICT 1
+`endif
 `ifndef L1D_DBG_WD
 `define L1D_DBG_WD 500
 `endif
@@ -83,7 +86,8 @@
     parameter TRACKER_ALLOCATE_MAX    = `L1D_TRK_ALLOC_MAX, \
     parameter PF_MSHR_MAX      = `L1D_PF_MSHR_MAX, \
     parameter HAS_ECC          = `L1D_HAS_ECC, \
-    parameter HAS_PF           = `L1D_HAS_PF
+    parameter HAS_PF           = `L1D_HAS_PF, \
+    parameter REPORT_CLEAN_EVICT = `L1D_REPORT_CLEAN_EVICT
 `define L1D_PARAMS_PASS \
     .ADDR_WIDTH(ADDR_WIDTH), \
     .LINE_BYTES(LINE_BYTES), \
@@ -116,5 +120,6 @@
     .TRACKER_ALLOCATE_MAX(TRACKER_ALLOCATE_MAX), \
     .PF_MSHR_MAX(PF_MSHR_MAX), \
     .HAS_ECC(HAS_ECC), \
-    .HAS_PF(HAS_PF)
+    .HAS_PF(HAS_PF), \
+    .REPORT_CLEAN_EVICT(REPORT_CLEAN_EVICT)
 `endif

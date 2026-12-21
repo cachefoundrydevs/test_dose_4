@@ -18,7 +18,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
     axi_read_req_valid, axi_read_req_ready, axi_read_req_addr, axi_read_req_burst_len, axi_read_req_sub_id, axi_read_req_unique,
     axi_read_data_valid, axi_read_data_sub_id, axi_read_line_data, axi_read_data_error, axi_read_data_shared, axi_read_data_dirty,
     axi_write_req_valid, axi_write_req_ready, axi_write_req_addr, axi_write_req_burst_len, axi_write_req_size, axi_write_req_sub_id, axi_write_req_data,
-    axi_write_req_keep,
+    axi_write_req_keep, axi_write_req_dirty,
     axi_write_rsp_valid, axi_write_rsp_sub_id,
     refill_handover_busy,
     maintenance_start, maintenance_is_flush, maintenance_done,
@@ -106,6 +106,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
     output wire [AXI_SUB_ID_WIDTH-1:0]   axi_write_req_sub_id;
     output wire [LINE_WIDTH-1:0]        axi_write_req_data;
     output wire                     axi_write_req_keep;
+    output wire                     axi_write_req_dirty;
     input  wire                     axi_write_rsp_valid;
     input  wire [AXI_SUB_ID_WIDTH-1:0]   axi_write_rsp_sub_id;
     input  wire                     maintenance_start;
@@ -295,6 +296,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
     wire [VC_ID_WIDTH-1:0]      vc_wr_slot_id;
     wire [LINE_WIDTH-1:0]       vc_wr_data;
     wire                        vc_wr_keep;
+    wire                        vc_wr_dirty;
     wire                    vc_empty;
     wire [VC_SLOTS-1:0]     vc_freed;
     wire [VC_SLOTS-1:0]     vc_writeback_pending_mask;
@@ -515,6 +517,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .mshr_rd_valid (mshr_rd_valid), .mshr_rd_ready (mshr_rd_ready), .mshr_rd_line_addr (mshr_rd_line_addr), .mshr_rd_entry_id (mshr_rd_entry_id), .mshr_rd_unique (mshr_rd_unique),
         .vc_wr_valid (vc_wr_valid), .vc_wr_ready (vc_wr_ready), .vc_wr_line_addr (vc_wr_line_addr), .vc_wr_slot_id (vc_wr_slot_id), .vc_wr_data (vc_wr_data),
         .vc_wr_keep (vc_wr_keep),
+        .vc_wr_dirty (vc_wr_dirty),
         .axi_read_req_valid (axi_read_req_valid), .axi_read_req_ready (axi_read_req_ready),
         .axi_read_req_addr (axi_read_req_addr), .axi_read_req_burst_len (axi_read_req_burst_len),
         .axi_read_req_sub_id (axi_read_req_sub_id), .axi_read_req_unique (axi_read_req_unique),
@@ -522,7 +525,8 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .axi_write_req_addr (axi_write_req_addr), .axi_write_req_burst_len (axi_write_req_burst_len),
         .axi_write_req_size (axi_write_req_size), .axi_write_req_sub_id (axi_write_req_sub_id),
         .axi_write_req_data (axi_write_req_data),
-        .axi_write_req_keep (axi_write_req_keep)
+        .axi_write_req_keep (axi_write_req_keep),
+        .axi_write_req_dirty (axi_write_req_dirty)
     );
     l1d_reservation_unit #(`L1D_PARAMS_PASS) u_reservation_unit (
         .clk                    (clk),
@@ -649,6 +653,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .writeback_req_slot_id       (vc_wr_slot_id),
         .writeback_req_data          (vc_wr_data),
         .writeback_req_keep          (vc_wr_keep),
+        .writeback_req_dirty         (vc_wr_dirty),
         .writeback_done_valid        (axi_write_rsp_valid),
         .writeback_done_slot_id      (axi_write_rsp_sub_id[VC_ID_WIDTH-1:0]),
         .all_slots_free              (vc_empty),

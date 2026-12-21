@@ -15,6 +15,8 @@ module snoop_gen #(
     parameter READY_PCT  = 80,
     parameter FOCUS_PCT  = 40,
     parameter PEND_N     = 1
+    parameter EV_PORTS   = 4,
+    parameter EV_PKT_W   = 588
 ) (
     input  wire                     clk,
     input  wire                     rst,
@@ -46,6 +48,9 @@ module snoop_gen #(
     input  wire                     aw_fire,
     input  wire [ADDR_WIDTH-1:0]        aw_addr,
     input  wire [7:0]               aw_len,
+    input  wire [EV_PORTS-1:0]          req_valid,
+    input  wire [EV_PORTS-1:0]          req_ready,
+    input  wire [EV_PORTS*EV_PKT_W-1:0] req_bus,
     output reg                      ans_valid,
     output reg  [ADDR_WIDTH-1:0]        ans_line,
     output reg                      ans_inv,
@@ -64,6 +69,11 @@ module snoop_gen #(
     reg              oinv  [0:OPEN_N-1];
     integer          ocool [0:OPEN_N-1];
     integer n_sent, n_inv, n_ans, n_present, n_dirty, n_absent, n_cancel;
+    localparam EV_RW_BIT = 523, EV_PD_BIT = 1, EV_ADDR_LSB = 524;
+    integer evict_pend [0:NL-1];
+    integer n_evict;
+    integer ev_port, ev_pi;
+    reg [EV_PKT_W-1:0] ev_pkt;
     reg [1:0] gs;
     integer   cur;
     integer   k, f, idx;
@@ -118,6 +128,7 @@ module snoop_gen #(
     initial begin
         seed = SEED;
         n_sent = 0; n_inv = 0; n_ans = 0; n_present = 0; n_dirty = 0; n_absent = 0; n_cancel = 0;
+        n_evict = 0;
     end
     reg [ADDR_WIDTH-1:0] cand;
     integer          pi;
@@ -137,6 +148,7 @@ module snoop_gen #(
                 ocool[k] <= 0;
             end
             for (k = 0; k < NL; k = k + 1) given[k] <= G_NONE;
+            for (k = 0; k < NL; k = k + 1) evict_pend[k] = 0;
         end else begin
             snpr_ready <= (({$random(seed)} % 100) < READY_PCT);
             ans_valid <= ans_fire;
@@ -184,9 +196,20 @@ module snoop_gen #(
                 pi = pidx(rdone_line);
                 if (pi >= 0) given[pi] <= rdone_unique ? G_UNIQUE : G_SHARED;
             end
+            for (ev_port = 0; ev_port < EV_PORTS; ev_port = ev_port + 1)
+                if (req_valid[ev_port] === 1'b1 && req_ready[ev_port] === 1'b1) begin
+                    ev_pkt = req_bus[ev_port*EV_PKT_W +: EV_PKT_W];
+                    if (ev_pkt[EV_RW_BIT] && !ev_pkt[EV_PD_BIT]) begin
+                        n_evict = n_evict + 1;
+                        ev_pi = pidx(line_of(ev_pkt[EV_ADDR_LSB +: ADDR_WIDTH]));
+                        if (ev_pi >= 0) evict_pend[ev_pi] = evict_pend[ev_pi] + 1;
+                    end
+                end
             if (aw_fire && aw_len != 0) begin
                 pi = pidx(line_of(aw_addr));
-                if (pi >= 0 && given[pi] != G_UNIQUE) begin
+                if (pi >= 0 && evict_pend[pi] > 0) begin
+                    evict_pend[pi] = evict_pend[pi] - 1;
+                end else if (pi >= 0 && given[pi] != G_UNIQUE) begin
                     err_cnt <= err_cnt + 1;
                     $display("ERROR %0t: writeback of line %h, which was never given out unique (C3, view %0d)",
                              $time, aw_addr, given[pi]);

@@ -46,9 +46,16 @@ module tb_keep_bit;
                         errors = errors + 1;
                         $display("ERROR %0t: line %h (bank %0d) sent on L2 bank port %0d", $time, mon_line, mon_line[1:0], mon_port);
                     end
-                    if (mon_packet[PKT_RW_BIT] != mon_packet[PKT_PD_BIT]) begin
+                    if (!mon_packet[PKT_RW_BIT] && mon_packet[PKT_PD_BIT]) begin
                         errors = errors + 1;
-                        $display("ERROR %0t: line %h RW %b with PD %b (expected PD = RW)", $time, mon_line, mon_packet[PKT_RW_BIT], mon_packet[PKT_PD_BIT]);
+                        $display("ERROR %0t: line %h read with PD 1", $time, mon_line);
+                    end
+                    if (mon_packet[PKT_RW_BIT] && !mon_packet[PKT_PD_BIT]) begin
+                        if (mon_packet[PKT_KEEP_BIT] || (`L1D_REPORT_CLEAN_EVICT == 0)) begin
+                            errors = errors + 1;
+                            $display("ERROR %0t: line %h evict (RW 1, PD 0) with Keep %b (REPORT_CLEAN_EVICT %0d)", $time,
+                                     mon_line, mon_packet[PKT_KEEP_BIT], `L1D_REPORT_CLEAN_EVICT);
+                        end
                     end
                     if (log_n < LOG_MAX) begin
                         log_line[log_n] = mon_line;
@@ -133,7 +140,7 @@ module tb_keep_bit;
         if (found >= 0) check(log_bit0[found] == 1'b1, "T3 clean: T2 line written back with bit [0] = 0, expected 1");
         idle(200);
         for (k = mark; k < log_n && k < LOG_MAX; k = k + 1)
-            if (log_rw[k] && !log_bit0[k]) begin
+            if (log_rw[k] && log_pd[k] && !log_bit0[k]) begin
                 errors = errors + 1;
                 $display("ERROR: T3 clean window: write-back of line %h with Keep = 0 (packet %0d)", log_line[k], k);
             end
@@ -169,7 +176,7 @@ module tb_keep_bit;
         idle(2000);
         n_wb = 0; n_wb_bad = 0;
         for (k = mark; k < log_n && k < LOG_MAX; k = k + 1)
-            if (log_rw[k]) begin
+            if (log_rw[k] && (log_pd[k] || log_bit0[k])) begin
                 n_wb = n_wb + 1;
                 if (log_bit0[k] || !log_pd[k]) begin
                     n_wb_bad = n_wb_bad + 1;

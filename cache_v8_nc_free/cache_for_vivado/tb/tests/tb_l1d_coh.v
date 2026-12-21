@@ -150,6 +150,18 @@ module tb_l1d_coh;
     wire        ans_valid, ans_inv, ans_present, ans_dirty, sg_idle;
     wire [ADDR_WIDTH-1:0] ans_line;
     wire [31:0] sg_err;
+    wire [3:0]       sg_req_valid;
+    wire [3:0]       sg_req_ready;
+    wire [4*588-1:0] sg_req_bus;
+`ifdef L1D_SINGLE_PORT_TOP
+    assign sg_req_valid = dut.l1_dcache_req_valid_bus;
+    assign sg_req_ready = dut.s0_dcache_req_ready_bus;
+    assign sg_req_bus   = dut.l1_dcache_req_bus;
+`else
+    assign sg_req_valid = dut.u_ports.l1_dcache_req_valid_bus;
+    assign sg_req_ready = dut.u_ports.s0_dcache_req_ready_bus;
+    assign sg_req_bus   = dut.u_ports.l1_dcache_req_bus;
+`endif
     snoop_gen #(.PEND_N(256), .ADDR_WIDTH(ADDR_WIDTH), .LINE(LINE), .NB(NB), .TAG_STRIDE(TAG_STRIDE), .SET_STRIDE(SET_STRIDE),
                 .NT(NT), .NS(NS), .OPEN_N(OPEN_N), .COOL(2), .SEED(SEED0 + 13),
                 .SNP_PCT(SNP_PCT), .INV_PCT(50), .READY_PCT(80)) u_snp (
@@ -161,6 +173,7 @@ module tb_l1d_coh;
         .bd_valid(bd_valid), .bd_addr(bd_addr), .bd_data(bd_data),
         .rdone_valid(rdone_valid), .rdone_line(rdone_line), .rdone_unique(rdone_unique),
         .aw_fire(awvalid && awready), .aw_addr(awaddr), .aw_len(awlen),
+        .req_valid(sg_req_valid), .req_ready(sg_req_ready), .req_bus(sg_req_bus),
         .ans_valid(ans_valid), .ans_line(ans_line), .ans_inv(ans_inv),
         .ans_present(ans_present), .ans_dirty(ans_dirty),
         .idle(sg_idle), .err_cnt(sg_err)

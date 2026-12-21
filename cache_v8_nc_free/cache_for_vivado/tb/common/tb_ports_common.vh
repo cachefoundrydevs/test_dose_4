@@ -135,6 +135,7 @@
         .bd_valid(bd_valid), .bd_addr(bd_addr), .bd_data(bd_data),
         .rdone_valid(rdone_valid), .rdone_line(rdone_line), .rdone_unique(rdone_unique),
         .aw_fire(awvalid && awready), .aw_addr(awaddr), .aw_len(awlen),
+        .req_valid(dut.l1_dcache_req_valid_bus), .req_ready(dut.s0_dcache_req_ready_bus), .req_bus(dut.l1_dcache_req_bus),
         .ans_valid(ans_valid), .ans_line(ans_line), .ans_inv(ans_inv),
         .ans_present(ans_present), .ans_dirty(ans_dirty),
         .idle(sg_idle), .err_cnt(sg_err)

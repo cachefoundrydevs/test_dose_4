@@ -13,6 +13,10 @@
     integer cases_failed_list [0:MAX_CASES-1];
     integer case_list_idx;
     integer axi_write_count;
+    integer l2_writeback_count;
+    integer l2_evict_count;
+    integer l2_packet_port;
+    reg  [587:0] l2_packet_seen;
     integer axi_read_count;
     integer axi_read_last_count;
     integer stop_cycle_count [0:PORTS-1];
@@ -41,6 +45,8 @@
         case_number  = 0;
         case_error_start = 0;
         axi_write_count  = 0;
+        l2_writeback_count = 0;
+        l2_evict_count     = 0;
         axi_read_count   = 0;
         axi_read_last_count = 0;
         watch_reads      = 0;
@@ -105,6 +111,13 @@
         if (!rst) begin
             if (awvalid === 1'b1 && awready === 1'b1)
                 axi_write_count = axi_write_count + 1;
+            for (l2_packet_port = 0; l2_packet_port < 4; l2_packet_port = l2_packet_port + 1)
+                if (dut.l1_dcache_req_valid_bus[l2_packet_port] === 1'b1 &&
+                    dut.s0_dcache_req_ready_bus[l2_packet_port] === 1'b1) begin
+                    l2_packet_seen = dut.l1_dcache_req_bus[l2_packet_port*588 +: 588];
+                    if (l2_packet_seen[523] &&  l2_packet_seen[1]) l2_writeback_count = l2_writeback_count + 1;
+                    if (l2_packet_seen[523] && !l2_packet_seen[1]) l2_evict_count     = l2_evict_count + 1;
+                end
             if (arvalid === 1'b1 && arready === 1'b1) begin
                 axi_read_count = axi_read_count + 1;
                 for (watch_idx = 0; watch_idx < WATCH_LINES;

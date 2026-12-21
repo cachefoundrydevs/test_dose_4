@@ -404,10 +404,13 @@ module l1d_bank_s1 #(
     wire                   walk_dirty;
     wire [LINE_ADDR_WIDTH-1:0] walk_line_addr;
     wire                   maintenance_held;
+    wire                   walk_gives_up_line;
     assign walk_state    = set_way_states[2*s1_maintenance_way +: 2];
     assign walk_dirty = (walk_state == STATE_MODIFIED);
     assign walk_line_addr = {s1_tags[s1_maintenance_way*TAG_WIDTH +: TAG_WIDTH], s1_set, BANK_FIELD};
-    assign maintenance_held   = s1_maintenance_valid && walk_dirty && !vc_has_free_slot;
+    assign walk_gives_up_line = walk_dirty ||
+                                ((REPORT_CLEAN_EVICT != 0) && (s1_maintenance_is_flush == MAINTENANCE_FLUSH) && (walk_state != STATE_INVALID));
+    assign maintenance_held   = s1_maintenance_valid && walk_gives_up_line && !vc_has_free_slot;
     reg  [3:0] meta_event_code;
     wire [1:0] meta_state_next;
     wire       meta_state_wr_en, upgrade_needed, snp_hands_data;
@@ -656,8 +659,8 @@ module l1d_bank_s1 #(
             s2_tag_blocked <= s1_lsu && !s1_kill && !s1_pf && tag_err_any;
             s2_tags        <= s1_tags;
             if (s1_maintenance_valid) begin
-                s2_victim_valid  <= walk_dirty;
-                s2_victim_dirty  <= 1'b1;
+                s2_victim_valid  <= walk_gives_up_line;
+                s2_victim_dirty  <= (REPORT_CLEAN_EVICT != 0) ? walk_dirty : 1'b1;
                 s2_victim_shared <= 1'b0;
                 s2_victim_line_addr   <= walk_line_addr;
                 s2_victim_vc_slot    <= vc_free_slot;
