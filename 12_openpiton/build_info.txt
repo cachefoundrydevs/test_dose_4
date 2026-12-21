@@ -1,0 +1,11 @@
+openpiton 1c6bfd2d2ea53ddd7b6f933fa2d439d1a540e207 ariane 4c01614f83cd9dd91d115aa190bd4fc6a284b59e tree /home/runner/work/test_dose_4/test_dose_4/openpiton
+shape piton: 8 KB / 4 / 16 B (OpenPiton L1.5, write-back) behind CVA6 L1D 8 KB / 4 / 16 B (write-through); L2 64 KB / 4 ways / 64 B (OpenPiton L2, one slice for the 1 x 1 tile, inclusive, directory)
+build /home/runner/op_work/build_piton stamp 83ebc8c7a350c842
+Verilator 5.020 2024-01-01 rev (Debian 5.020-1)
+sims -sys=manycore -x_tiles=1 -y_tiles=1 -vlt_build -ariane -build_id=sb12 -config_l1i_size=16384 -config_l1i_associativity=4 -config_l1d_size=8192 -config_l1d_associativity=4 -config_l15_size=8192 -config_l15_associativity=4 -config_l2_size=65536 -config_l2_associativity=4 -vlt_build_args=--no-timing
+copied sb_monitor.v -> /home/runner/op_work/build_piton/tree/piton/verif/env/manycore/sb_monitor.v
+patched /home/runner/op_work/build_piton/tree/piton/verif/env/manycore/manycore_top.v.pyv: sb_monitor instance before endmodule // cmp_top (1 edit)
+patched /home/runner/op_work/build_piton/tree/piton/verif/env/manycore/manycore.flist: sb_monitor.v appended (1 edit)
+patched /home/runner/op_work/build_piton/tree/piton/tools/src/sims/sims,2.0: -CFLAGS -lstdc++ removed (1 edit)
+wrapper make -> /usr/bin/make (bare -j becomes -j4)
+wrappers riscv64-unknown-elf-{gcc,objcopy,objdump,as,ld,ar} -> riscv-none-elf-* (/home/runner/work/_temp/xpack/bin/riscv-none-elf-gcc)
