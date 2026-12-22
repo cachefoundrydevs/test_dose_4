@@ -1,0 +1,48 @@
+KEEPMON cyc 31 port 1 READ  line 0000000000000055 PD 0 bit0 0
+T1 load miss: read packet 0, bit0 0
+KEEPMON cyc 64 port 2 READ  line 000000000000006a PD 0 bit0 1
+T2 store miss: read packet 1, bit0 1
+KEEPMON cyc 97 port 3 READ  line 000000000000007f PD 0 bit0 1
+KEEPMON cyc 176 port 2 WRITE line 000000000000006a PD 1 bit0 1
+KEEPMON cyc 186 port 3 WRITE line 000000000000007f PD 1 bit0 1
+T3 clean: write-back packet 4, bit0 1 (clean_complete after 55 cycles)
+T3 clean: line state after the clean 2 (expected valid, not modified)
+KEEPMON cyc 457 port 1 WRITE line 0000000000000055 PD 0 bit0 0
+KEEPMON cyc 467 port 2 WRITE line 000000000000006a PD 0 bit0 0
+KEEPMON cyc 477 port 3 WRITE line 000000000000007f PD 1 bit0 0
+T4 flush: write-back packet 7, bit0 0 (flush_complete after 55 cycles)
+KEEPMON cyc 706 port 0 READ  line 00000000000000a0 PD 0 bit0 1
+KEEPMON cyc 742 port 0 READ  line 00000000000000b0 PD 0 bit0 1
+KEEPMON cyc 778 port 0 READ  line 00000000000000c0 PD 0 bit0 1
+KEEPMON cyc 814 port 0 READ  line 00000000000000d0 PD 0 bit0 1
+KEEPMON cyc 846 port 0 WRITE line 00000000000000a0 PD 1 bit0 0
+KEEPMON cyc 853 port 0 WRITE line 00000000000000b0 PD 1 bit0 0
+KEEPMON cyc 860 port 0 READ  line 00000000000000e0 PD 0 bit0 1
+KEEPMON cyc 862 port 0 READ  line 00000000000000f0 PD 0 bit0 0
+KEEPMON cyc 908 port 0 WRITE line 00000000000000c0 PD 1 bit0 0
+KEEPMON cyc 915 port 0 WRITE line 00000000000000d0 PD 1 bit0 0
+KEEPMON cyc 922 port 0 READ  line 0000000000000100 PD 0 bit0 1
+KEEPMON cyc 928 port 0 READ  line 0000000000000110 PD 0 bit0 0
+KEEPMON cyc 967 port 0 READ  line 0000000000000130 PD 0 bit0 1
+KEEPMON cyc 970 port 0 WRITE line 00000000000000e0 PD 1 bit0 0
+KEEPMON cyc 977 port 0 WRITE line 00000000000000f0 PD 1 bit0 0
+T5 eviction: 6 write-backs, 0 with a wrong bit [0] / PD
+KEEPMON cyc 2981 port 0 READ  line 00000000000000a0 PD 0 bit0 0
+KEEPMON cyc 2990 port 0 READ  line 00000000000000b0 PD 0 bit0 0
+KEEPMON cyc 3013 port 0 WRITE line 0000000000000100 PD 1 bit0 0
+KEEPMON cyc 3020 port 0 WRITE line 0000000000000110 PD 1 bit0 0
+KEEPMON cyc 3040 port 0 READ  line 00000000000000c0 PD 0 bit0 0
+KEEPMON cyc 3049 port 0 READ  line 00000000000000d0 PD 0 bit0 0
+KEEPMON cyc 3072 port 0 WRITE line 0000000000000130 PD 0 bit0 0
+KEEPMON cyc 3088 port 0 WRITE line 00000000000000a0 PD 0 bit0 0
+KEEPMON cyc 3099 port 0 READ  line 00000000000000e0 PD 0 bit0 0
+KEEPMON cyc 3108 port 0 READ  line 00000000000000f0 PD 0 bit0 0
+KEEPMON cyc 3131 port 0 WRITE line 00000000000000b0 PD 0 bit0 0
+KEEPMON cyc 3147 port 0 WRITE line 00000000000000c0 PD 0 bit0 0
+KEEPMON cyc 3158 port 0 READ  line 0000000000000100 PD 0 bit0 0
+KEEPMON cyc 3167 port 0 READ  line 0000000000000110 PD 0 bit0 0
+KEEPMON cyc 3190 port 0 WRITE line 00000000000000d0 PD 0 bit0 0
+KEEPMON cyc 3206 port 0 WRITE line 00000000000000e0 PD 0 bit0 0
+tb_keep_bit: 39 request packets logged, 0 errors
+TEST PASSED: tb_keep_bit
+/tmp/tmp.3Akpr4tQRe/regression_before/cache_for_vivado/tb/tests/tb_keep_bit.v:198: $finish called at 32610000 (1ps)
