@@ -1,0 +1,146 @@
+Startpoint: operand_a[1] (input port clocked by vclk)
+Endpoint: sum[1] (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     2    2.789    0.000    0.000    0.000 ^ operand_a[1] (in)
+     1    0.511    9.916    7.602    7.602 v _150_/SN (FAx1_ASAP7_75t_R)
+     1    0.000    3.810    4.433   12.035 ^ _083_/Y (INVx1_ASAP7_75t_R)
+                   3.810    0.000   12.035 ^ sum[1] (out)
+                                    12.035   data arrival time
+
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                   -12.035   data arrival time
+---------------------------------------------------------------------------------
+                                     0.035   slack (MET)
+
+
+Startpoint: operand_b[0] (input port clocked by vclk)
+Endpoint: sum[0] (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     1    0.755    0.000    0.000    0.000 ^ operand_b[0] (in)
+     1    0.511    8.416    5.980    5.980 v _161_/SN (HAxp5_ASAP7_75t_R)
+     1    0.449    5.719    5.359   11.340 ^ _081_/Y (INVx1_ASAP7_75t_R)
+     1    0.000    3.546   10.743   22.082 ^ _163_/Y (BUFx2_ASAP7_75t_R)
+                   3.546    0.000   22.082 ^ sum[0] (out)
+                                    22.082   data arrival time
+
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                   -22.082   data arrival time
+---------------------------------------------------------------------------------
+                                    10.082   slack (MET)
+
+
+Startpoint: operand_b[4] (input port clocked by vclk)
+Endpoint: sum[4] (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.756    0.000    0.000    0.000 v operand_b[4] (in)
+     4    1.907   16.502   14.629   14.629 ^ _157_/SN (HAxp5_ASAP7_75t_R)
+     1    0.000    4.703   15.931   30.560 ^ _133_/Y (XOR2x2_ASAP7_75t_R)
+                   4.703    0.000   30.560 ^ sum[4] (out)
+                                    30.560   data arrival time
+
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                   -30.560   data arrival time
+---------------------------------------------------------------------------------
+                                    18.560   slack (MET)
+
+
+Startpoint: operand_b[3] (input port clocked by vclk)
+Endpoint: sum[3] (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.756    0.000    0.000    0.000 v operand_b[3] (in)
+     4    2.138   17.380   15.810   15.810 ^ _158_/SN (HAxp5_ASAP7_75t_R)
+     1    0.000    4.702   16.082   31.892 ^ _135_/Y (XOR2x2_ASAP7_75t_R)
+                   4.702    0.000   31.892 ^ sum[3] (out)
+                                    31.892   data arrival time
+
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                   -31.892   data arrival time
+---------------------------------------------------------------------------------
+                                    19.892   slack (MET)
+
+
+Startpoint: operand_b[10] (input port clocked by vclk)
+Endpoint: sum[10] (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.756    0.000    0.000    0.000 v operand_b[10] (in)
+     4    2.160   18.247   15.921   15.921 ^ _162_/SN (HAxp5_ASAP7_75t_R)
+     1    0.000    4.702   16.231   32.153 ^ _112_/Y (XOR2x2_ASAP7_75t_R)
+                   4.702    0.000   32.153 ^ sum[10] (out)
+                                    32.153   data arrival time
+
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                   -32.153   data arrival time
+---------------------------------------------------------------------------------
+                                    20.153   slack (MET)
+
+

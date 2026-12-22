@@ -1,0 +1,421 @@
+Startpoint: stream_hold_vld (input port clocked by vclk)
+Endpoint: held_sms_would_keep (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout    Delay     Time   Description
+-----------------------------------------------------------------
+          0.000    0.000   clock vclk (rise edge)
+          0.000    0.000   clock network delay (ideal)
+          0.000    0.000 v input external delay
+     1    0.000    0.000 v stream_hold_vld (in)
+    10   12.884   12.884 v _30_/Y (BUFx6f_ASAP7_75t_R)
+     1   10.421   23.304 ^ _56_/Y (NAND2x1_ASAP7_75t_R)
+     3   31.064   54.368 ^ _57_/Y (AND5x2_ASAP7_75t_R)
+     1   26.640   81.008 ^ _60_/Y (AO221x2_ASAP7_75t_R)
+     1    7.121   88.129 v _64_/Y (NOR2x2_ASAP7_75t_R)
+          0.000   88.129 v held_sms_would_keep (out)
+                  88.129   data arrival time
+
+        240.000  240.000   clock vclk (rise edge)
+          0.000  240.000   clock network delay (ideal)
+        -12.000  228.000   clock uncertainty
+          0.000  228.000   clock reconvergence pessimism
+          0.000  228.000   output external delay
+                 228.000   data required time
+-----------------------------------------------------------------
+                 228.000   data required time
+                 -88.129   data arrival time
+-----------------------------------------------------------------
+                 139.871   slack (MET)
+
+
+Startpoint: stream_hold_vld (input port clocked by vclk)
+Endpoint: new_sms_would_keep (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout    Delay     Time   Description
+-----------------------------------------------------------------
+          0.000    0.000   clock vclk (rise edge)
+          0.000    0.000   clock network delay (ideal)
+          0.000    0.000 v input external delay
+     1    0.000    0.000 v stream_hold_vld (in)
+    10   12.884   12.884 v _30_/Y (BUFx6f_ASAP7_75t_R)
+     1    7.453   20.337 ^ _31_/Y (NAND2x1_ASAP7_75t_R)
+     3   32.534   52.871 ^ _32_/Y (AND5x1_ASAP7_75t_R)
+     1   19.836   72.707 ^ _65_/Y (AO22x2_ASAP7_75t_R)
+     1    5.864   78.571 v _66_/Y (AOI221x1_ASAP7_75t_R)
+          0.000   78.571 v new_sms_would_keep (out)
+                  78.571   data arrival time
+
+        240.000  240.000   clock vclk (rise edge)
+          0.000  240.000   clock network delay (ideal)
+        -12.000  228.000   clock uncertainty
+          0.000  228.000   clock reconvergence pessimism
+          0.000  228.000   output external delay
+                 228.000   data required time
+-----------------------------------------------------------------
+                 228.000   data required time
+                 -78.571   data arrival time
+-----------------------------------------------------------------
+                 149.429   slack (MET)
+
+
+Startpoint: stream_hold_vld (input port clocked by vclk)
+Endpoint: sms_win_bank[1] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout    Delay     Time   Description
+-----------------------------------------------------------------
+          0.000    0.000   clock vclk (rise edge)
+          0.000    0.000   clock network delay (ideal)
+          0.000    0.000 v input external delay
+     1    0.000    0.000 v stream_hold_vld (in)
+    10   12.884   12.884 v _30_/Y (BUFx6f_ASAP7_75t_R)
+     1    7.453   20.337 ^ _61_/Y (NAND2x1_ASAP7_75t_R)
+     3   33.581   53.918 ^ _62_/Y (AND5x1_ASAP7_75t_R)
+     1   14.914   68.833 ^ _71_/Y (AND2x2_ASAP7_75t_R)
+          0.000   68.833 ^ sms_win_bank[1] (out)
+                  68.833   data arrival time
+
+        240.000  240.000   clock vclk (rise edge)
+          0.000  240.000   clock network delay (ideal)
+        -12.000  228.000   clock uncertainty
+          0.000  228.000   clock reconvergence pessimism
+          0.000  228.000   output external delay
+                 228.000   data required time
+-----------------------------------------------------------------
+                 228.000   data required time
+                 -68.833   data arrival time
+-----------------------------------------------------------------
+                 159.167   slack (MET)
+
+
+Startpoint: stream_hold_vld (input port clocked by vclk)
+Endpoint: sms_win_bank[3] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout    Delay     Time   Description
+-----------------------------------------------------------------
+          0.000    0.000   clock vclk (rise edge)
+          0.000    0.000   clock network delay (ideal)
+          0.000    0.000 v input external delay
+     1    0.000    0.000 v stream_hold_vld (in)
+    10   12.884   12.884 v _30_/Y (BUFx6f_ASAP7_75t_R)
+     1   10.421   23.304 ^ _56_/Y (NAND2x1_ASAP7_75t_R)
+     3   31.064   54.368 ^ _57_/Y (AND5x2_ASAP7_75t_R)
+     1   13.807   68.175 ^ _69_/Y (AND2x2_ASAP7_75t_R)
+          0.000   68.175 ^ sms_win_bank[3] (out)
+                  68.175   data arrival time
+
+        240.000  240.000   clock vclk (rise edge)
+          0.000  240.000   clock network delay (ideal)
+        -12.000  228.000   clock uncertainty
+          0.000  228.000   clock reconvergence pessimism
+          0.000  228.000   output external delay
+                 228.000   data required time
+-----------------------------------------------------------------
+                 228.000   data required time
+                 -68.175   data arrival time
+-----------------------------------------------------------------
+                 159.825   slack (MET)
+
+
+Startpoint: stream_hold_vld (input port clocked by vclk)
+Endpoint: sms_win_bank[0] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout    Delay     Time   Description
+-----------------------------------------------------------------
+          0.000    0.000   clock vclk (rise edge)
+          0.000    0.000   clock network delay (ideal)
+          0.000    0.000 v input external delay
+     1    0.000    0.000 v stream_hold_vld (in)
+    10   12.884   12.884 v _30_/Y (BUFx6f_ASAP7_75t_R)
+     1    7.453   20.337 ^ _38_/Y (NAND2x1_ASAP7_75t_R)
+     3   32.582   52.919 ^ _39_/Y (AND5x1_ASAP7_75t_R)
+     1   14.579   67.498 ^ _42_/Y (AND2x2_ASAP7_75t_R)
+          0.000   67.498 ^ sms_win_bank[0] (out)
+                  67.498   data arrival time
+
+        240.000  240.000   clock vclk (rise edge)
+          0.000  240.000   clock network delay (ideal)
+        -12.000  228.000   clock uncertainty
+          0.000  228.000   clock reconvergence pessimism
+          0.000  228.000   output external delay
+                 228.000   data required time
+-----------------------------------------------------------------
+                 228.000   data required time
+                 -67.498   data arrival time
+-----------------------------------------------------------------
+                 160.502   slack (MET)
+
+
+Startpoint: stream_hold_vld (input port clocked by vclk)
+Endpoint: sms_win_bank[2] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout    Delay     Time   Description
+-----------------------------------------------------------------
+          0.000    0.000   clock vclk (rise edge)
+          0.000    0.000   clock network delay (ideal)
+          0.000    0.000 v input external delay
+     1    0.000    0.000 v stream_hold_vld (in)
+    10   12.884   12.884 v _30_/Y (BUFx6f_ASAP7_75t_R)
+     1    7.453   20.337 ^ _31_/Y (NAND2x1_ASAP7_75t_R)
+     3   32.534   52.871 ^ _32_/Y (AND5x1_ASAP7_75t_R)
+     1   14.561   67.432 ^ _36_/Y (AND2x2_ASAP7_75t_R)
+          0.000   67.432 ^ sms_win_bank[2] (out)
+                  67.432   data arrival time
+
+        240.000  240.000   clock vclk (rise edge)
+          0.000  240.000   clock network delay (ideal)
+        -12.000  228.000   clock uncertainty
+          0.000  228.000   clock reconvergence pessimism
+          0.000  228.000   output external delay
+                 228.000   data required time
+-----------------------------------------------------------------
+                 228.000   data required time
+                 -67.432   data arrival time
+-----------------------------------------------------------------
+                 160.568   slack (MET)
+
+
+Startpoint: stream_hold_vld (input port clocked by vclk)
+Endpoint: stream_would_keep (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout    Delay     Time   Description
+-----------------------------------------------------------------
+          0.000    0.000   clock vclk (rise edge)
+          0.000    0.000   clock network delay (ideal)
+          0.000    0.000 v input external delay
+     1    0.000    0.000 v stream_hold_vld (in)
+    10   12.884   12.884 v _30_/Y (BUFx6f_ASAP7_75t_R)
+     2   18.807   31.691 v _48_/Y (AND5x1_ASAP7_75t_R)
+     1   26.796   58.486 v _52_/Y (OR4x1_ASAP7_75t_R)
+     1    5.476   63.962 ^ _53_/Y (NOR2x1_ASAP7_75t_R)
+          0.000   63.962 ^ stream_would_keep (out)
+                  63.962   data arrival time
+
+        240.000  240.000   clock vclk (rise edge)
+          0.000  240.000   clock network delay (ideal)
+        -12.000  228.000   clock uncertainty
+          0.000  228.000   clock reconvergence pessimism
+          0.000  228.000   output external delay
+                 228.000   data required time
+-----------------------------------------------------------------
+                 228.000   data required time
+                 -63.962   data arrival time
+-----------------------------------------------------------------
+                 164.038   slack (MET)
+
+
+Startpoint: stream_hold_vld (input port clocked by vclk)
+Endpoint: stream_win_bank[2] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout    Delay     Time   Description
+-----------------------------------------------------------------
+          0.000    0.000   clock vclk (rise edge)
+          0.000    0.000   clock network delay (ideal)
+          0.000    0.000 ^ input external delay
+     1    0.000    0.000 ^ stream_hold_vld (in)
+    10   12.746   12.746 ^ _30_/Y (BUFx6f_ASAP7_75t_R)
+     2   31.085   43.831 ^ _43_/Y (AND5x1_ASAP7_75t_R)
+          0.000   43.831 ^ stream_win_bank[2] (out)
+                  43.831   data arrival time
+
+        240.000  240.000   clock vclk (rise edge)
+          0.000  240.000   clock network delay (ideal)
+        -12.000  228.000   clock uncertainty
+          0.000  228.000   clock reconvergence pessimism
+          0.000  228.000   output external delay
+                 228.000   data required time
+-----------------------------------------------------------------
+                 228.000   data required time
+                 -43.831   data arrival time
+-----------------------------------------------------------------
+                 184.169   slack (MET)
+
+
+Startpoint: stream_hold_vld (input port clocked by vclk)
+Endpoint: stream_win_bank[0] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout    Delay     Time   Description
+-----------------------------------------------------------------
+          0.000    0.000   clock vclk (rise edge)
+          0.000    0.000   clock network delay (ideal)
+          0.000    0.000 ^ input external delay
+     1    0.000    0.000 ^ stream_hold_vld (in)
+    10   12.746   12.746 ^ _30_/Y (BUFx6f_ASAP7_75t_R)
+     2   29.840   42.586 ^ _46_/Y (AND5x1_ASAP7_75t_R)
+          0.000   42.586 ^ stream_win_bank[0] (out)
+                  42.586   data arrival time
+
+        240.000  240.000   clock vclk (rise edge)
+          0.000  240.000   clock network delay (ideal)
+        -12.000  228.000   clock uncertainty
+          0.000  228.000   clock reconvergence pessimism
+          0.000  228.000   output external delay
+                 228.000   data required time
+-----------------------------------------------------------------
+                 228.000   data required time
+                 -42.586   data arrival time
+-----------------------------------------------------------------
+                 185.414   slack (MET)
+
+
+Startpoint: stream_hold_vld (input port clocked by vclk)
+Endpoint: stream_win_bank[1] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout    Delay     Time   Description
+-----------------------------------------------------------------
+          0.000    0.000   clock vclk (rise edge)
+          0.000    0.000   clock network delay (ideal)
+          0.000    0.000 ^ input external delay
+     1    0.000    0.000 ^ stream_hold_vld (in)
+    10   12.746   12.746 ^ _30_/Y (BUFx6f_ASAP7_75t_R)
+     2   29.833   42.579 ^ _48_/Y (AND5x1_ASAP7_75t_R)
+          0.000   42.579 ^ stream_win_bank[1] (out)
+                  42.579   data arrival time
+
+        240.000  240.000   clock vclk (rise edge)
+          0.000  240.000   clock network delay (ideal)
+        -12.000  228.000   clock uncertainty
+          0.000  228.000   clock reconvergence pessimism
+          0.000  228.000   output external delay
+                 228.000   data required time
+-----------------------------------------------------------------
+                 228.000   data required time
+                 -42.579   data arrival time
+-----------------------------------------------------------------
+                 185.421   slack (MET)
+
+
+Startpoint: stream_hold_vld (input port clocked by vclk)
+Endpoint: stream_win_bank[3] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout    Delay     Time   Description
+-----------------------------------------------------------------
+          0.000    0.000   clock vclk (rise edge)
+          0.000    0.000   clock network delay (ideal)
+          0.000    0.000 ^ input external delay
+     1    0.000    0.000 ^ stream_hold_vld (in)
+    10   12.746   12.746 ^ _30_/Y (BUFx6f_ASAP7_75t_R)
+     2   27.748   40.494 ^ _45_/Y (AND5x1_ASAP7_75t_R)
+          0.000   40.494 ^ stream_win_bank[3] (out)
+                  40.494   data arrival time
+
+        240.000  240.000   clock vclk (rise edge)
+          0.000  240.000   clock network delay (ideal)
+        -12.000  228.000   clock uncertainty
+          0.000  228.000   clock reconvergence pessimism
+          0.000  228.000   output external delay
+                 228.000   data required time
+-----------------------------------------------------------------
+                 228.000   data required time
+                 -40.494   data arrival time
+-----------------------------------------------------------------
+                 187.506   slack (MET)
+
+
+Startpoint: stream_hold_vld (input port clocked by vclk)
+Endpoint: stream_duplicate (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout    Delay     Time   Description
+-----------------------------------------------------------------
+          0.000    0.000   clock vclk (rise edge)
+          0.000    0.000   clock network delay (ideal)
+          0.000    0.000 ^ input external delay
+     1    0.000    0.000 ^ stream_hold_vld (in)
+    10   12.746   12.746 ^ _30_/Y (BUFx6f_ASAP7_75t_R)
+     1   15.196   27.942 ^ _49_/Y (AND3x1_ASAP7_75t_R)
+          0.000   27.942 ^ stream_duplicate (out)
+                  27.942   data arrival time
+
+        240.000  240.000   clock vclk (rise edge)
+          0.000  240.000   clock network delay (ideal)
+        -12.000  228.000   clock uncertainty
+          0.000  228.000   clock reconvergence pessimism
+          0.000  228.000   output external delay
+                 228.000   data required time
+-----------------------------------------------------------------
+                 228.000   data required time
+                 -27.942   data arrival time
+-----------------------------------------------------------------
+                 200.058   slack (MET)
+
+
+Startpoint: held_stream_match_held_sms (input port clocked by vclk)
+Endpoint: held_sms_duplicate (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout    Delay     Time   Description
+-----------------------------------------------------------------
+          0.000    0.000   clock vclk (rise edge)
+          0.000    0.000   clock network delay (ideal)
+          0.000    0.000 v input external delay
+     1    0.000    0.000 v held_stream_match_held_sms (in)
+     1   13.438   13.438 v _54_/Y (AO21x1_ASAP7_75t_R)
+     1   12.184   25.622 v _55_/Y (AND2x2_ASAP7_75t_R)
+          0.000   25.622 v held_sms_duplicate (out)
+                  25.622   data arrival time
+
+        240.000  240.000   clock vclk (rise edge)
+          0.000  240.000   clock network delay (ideal)
+        -12.000  228.000   clock uncertainty
+          0.000  228.000   clock reconvergence pessimism
+          0.000  228.000   output external delay
+                 228.000   data required time
+-----------------------------------------------------------------
+                 228.000   data required time
+                 -25.622   data arrival time
+-----------------------------------------------------------------
+                 202.378   slack (MET)
+
+
+Startpoint: held_stream_match_new_sms (input port clocked by vclk)
+Endpoint: new_sms_duplicate (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout    Delay     Time   Description
+-----------------------------------------------------------------
+          0.000    0.000   clock vclk (rise edge)
+          0.000    0.000   clock network delay (ideal)
+          0.000    0.000 v input external delay
+     1    0.000    0.000 v held_stream_match_new_sms (in)
+     1   11.690   11.690 v _67_/Y (AO21x1_ASAP7_75t_R)
+          0.000   11.690 v new_sms_duplicate (out)
+                  11.690   data arrival time
+
+        240.000  240.000   clock vclk (rise edge)
+          0.000  240.000   clock network delay (ideal)
+        -12.000  228.000   clock uncertainty
+          0.000  228.000   clock reconvergence pessimism
+          0.000  228.000   output external delay
+                 228.000   data required time
+-----------------------------------------------------------------
+                 228.000   data required time
+                 -11.690   data arrival time
+-----------------------------------------------------------------
+                 216.310   slack (MET)
+
+

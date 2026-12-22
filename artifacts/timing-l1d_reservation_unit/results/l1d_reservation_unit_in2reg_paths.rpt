@@ -1,0 +1,210 @@
+Startpoint: s2_line_addr[31] (input port clocked by clk)
+Endpoint: reservation_valid$_SDFF_PP0_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     2    1.646    0.000    0.000    0.000 ^ s2_line_addr[31] (in)
+     1    0.655    6.833   21.533   21.533 v _571_/Y (XNOR2x2_ASAP7_75t_R)
+     1    0.655    9.574   21.826   43.360 v _575_/Y (OR4x1_ASAP7_75t_R)
+     1    0.522    8.877   21.870   65.230 v _591_/Y (OR4x1_ASAP7_75t_R)
+     1    0.618   10.770   27.913   93.143 v _602_/Y (OR5x1_ASAP7_75t_R)
+     1    0.648    6.156   16.862  110.004 v _640_/Y (OA21x2_ASAP7_75t_R)
+     1    0.619    6.235   15.804  125.809 v _644_/Y (OA21x2_ASAP7_75t_R)
+                   6.235    0.000  125.809 v reservation_valid$_SDFF_PP0_/D (DFFHQNx1_ASAP7_75t_R)
+                                   125.809   data arrival time
+
+                   0.000  240.000  240.000   clock clk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                                   228.000 ^ reservation_valid$_SDFF_PP0_/CLK (DFFHQNx1_ASAP7_75t_R)
+                           -7.096  220.904   library setup time
+                                   220.904   data required time
+---------------------------------------------------------------------------------
+                                   220.904   data required time
+                                  -125.809   data arrival time
+---------------------------------------------------------------------------------
+                                    95.095   slack (MET)
+
+
+Startpoint: s2_lr_completed (input port clocked by clk)
+Endpoint: reservation_line_addr[10]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     1    0.577    0.000    0.000    0.000 ^ s2_lr_completed (in)
+     9    6.706   22.724   18.983   18.983 ^ _421_/Y (BUFx2_ASAP7_75t_R)
+     3    1.730   13.918   11.436   30.419 v _422_/Y (INVx1_ASAP7_75t_R)
+    10    5.802   17.440   22.311   52.730 v _423_/Y (BUFx2_ASAP7_75t_R)
+    10   10.453   28.663   28.994   81.724 v _517_/Y (BUFx2_ASAP7_75t_R)
+     1    0.447   13.129   13.093   94.817 ^ _536_/Y (NAND2x1_ASAP7_75t_R)
+     1    0.621    7.799   19.755  114.572 ^ _537_/Y (OA211x2_ASAP7_75t_R)
+                   7.799    0.000  114.572 ^ reservation_line_addr[10]$_SDFFE_PP0P_/D (DFFHQNx1_ASAP7_75t_R)
+                                   114.572   data arrival time
+
+                   0.000  240.000  240.000   clock clk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                                   228.000 ^ reservation_line_addr[10]$_SDFFE_PP0P_/CLK (DFFHQNx1_ASAP7_75t_R)
+                          -15.192  212.808   library setup time
+                                   212.808   data required time
+---------------------------------------------------------------------------------
+                                   212.808   data required time
+                                  -114.572   data arrival time
+---------------------------------------------------------------------------------
+                                    98.237   slack (MET)
+
+
+Startpoint: s2_lr_completed (input port clocked by clk)
+Endpoint: reservation_line_addr[11]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     1    0.577    0.000    0.000    0.000 ^ s2_lr_completed (in)
+     9    6.706   22.724   18.983   18.983 ^ _421_/Y (BUFx2_ASAP7_75t_R)
+     3    1.730   13.918   11.436   30.419 v _422_/Y (INVx1_ASAP7_75t_R)
+    10    5.802   17.440   22.311   52.730 v _423_/Y (BUFx2_ASAP7_75t_R)
+    10   10.453   28.663   28.994   81.724 v _517_/Y (BUFx2_ASAP7_75t_R)
+     1    0.447   13.129   13.093   94.817 ^ _534_/Y (NAND2x1_ASAP7_75t_R)
+     1    0.621    7.799   19.755  114.572 ^ _535_/Y (OA211x2_ASAP7_75t_R)
+                   7.799    0.000  114.572 ^ reservation_line_addr[11]$_SDFFE_PP0P_/D (DFFHQNx1_ASAP7_75t_R)
+                                   114.572   data arrival time
+
+                   0.000  240.000  240.000   clock clk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                                   228.000 ^ reservation_line_addr[11]$_SDFFE_PP0P_/CLK (DFFHQNx1_ASAP7_75t_R)
+                          -15.192  212.808   library setup time
+                                   212.808   data required time
+---------------------------------------------------------------------------------
+                                   212.808   data required time
+                                  -114.572   data arrival time
+---------------------------------------------------------------------------------
+                                    98.237   slack (MET)
+
+
+Startpoint: s2_lr_completed (input port clocked by clk)
+Endpoint: reservation_line_addr[12]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     1    0.577    0.000    0.000    0.000 ^ s2_lr_completed (in)
+     9    6.706   22.724   18.983   18.983 ^ _421_/Y (BUFx2_ASAP7_75t_R)
+     3    1.730   13.918   11.436   30.419 v _422_/Y (INVx1_ASAP7_75t_R)
+    10    5.802   17.440   22.311   52.730 v _423_/Y (BUFx2_ASAP7_75t_R)
+    10   10.453   28.663   28.994   81.724 v _517_/Y (BUFx2_ASAP7_75t_R)
+     1    0.447   13.129   13.093   94.817 ^ _532_/Y (NAND2x1_ASAP7_75t_R)
+     1    0.621    7.799   19.755  114.572 ^ _533_/Y (OA211x2_ASAP7_75t_R)
+                   7.799    0.000  114.572 ^ reservation_line_addr[12]$_SDFFE_PP0P_/D (DFFHQNx1_ASAP7_75t_R)
+                                   114.572   data arrival time
+
+                   0.000  240.000  240.000   clock clk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                                   228.000 ^ reservation_line_addr[12]$_SDFFE_PP0P_/CLK (DFFHQNx1_ASAP7_75t_R)
+                          -15.192  212.808   library setup time
+                                   212.808   data required time
+---------------------------------------------------------------------------------
+                                   212.808   data required time
+                                  -114.572   data arrival time
+---------------------------------------------------------------------------------
+                                    98.237   slack (MET)
+
+
+Startpoint: s2_lr_completed (input port clocked by clk)
+Endpoint: reservation_line_addr[13]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     1    0.577    0.000    0.000    0.000 ^ s2_lr_completed (in)
+     9    6.706   22.724   18.983   18.983 ^ _421_/Y (BUFx2_ASAP7_75t_R)
+     3    1.730   13.918   11.436   30.419 v _422_/Y (INVx1_ASAP7_75t_R)
+    10    5.802   17.440   22.311   52.730 v _423_/Y (BUFx2_ASAP7_75t_R)
+    10   10.453   28.663   28.994   81.724 v _517_/Y (BUFx2_ASAP7_75t_R)
+     1    0.447   13.129   13.093   94.817 ^ _530_/Y (NAND2x1_ASAP7_75t_R)
+     1    0.621    7.799   19.755  114.572 ^ _531_/Y (OA211x2_ASAP7_75t_R)
+                   7.799    0.000  114.572 ^ reservation_line_addr[13]$_SDFFE_PP0P_/D (DFFHQNx1_ASAP7_75t_R)
+                                   114.572   data arrival time
+
+                   0.000  240.000  240.000   clock clk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                                   228.000 ^ reservation_line_addr[13]$_SDFFE_PP0P_/CLK (DFFHQNx1_ASAP7_75t_R)
+                          -15.192  212.808   library setup time
+                                   212.808   data required time
+---------------------------------------------------------------------------------
+                                   212.808   data required time
+                                  -114.572   data arrival time
+---------------------------------------------------------------------------------
+                                    98.237   slack (MET)
+
+
+Startpoint: s2_lr_completed (input port clocked by clk)
+Endpoint: reservation_line_addr[14]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     1    0.577    0.000    0.000    0.000 ^ s2_lr_completed (in)
+     9    6.706   22.724   18.983   18.983 ^ _421_/Y (BUFx2_ASAP7_75t_R)
+     3    1.730   13.918   11.436   30.419 v _422_/Y (INVx1_ASAP7_75t_R)
+    10    5.802   17.440   22.311   52.730 v _423_/Y (BUFx2_ASAP7_75t_R)
+    10   10.453   28.663   28.994   81.724 v _517_/Y (BUFx2_ASAP7_75t_R)
+     1    0.447   13.129   13.093   94.817 ^ _527_/Y (NAND2x1_ASAP7_75t_R)
+     1    0.621    7.799   19.755  114.572 ^ _528_/Y (OA211x2_ASAP7_75t_R)
+                   7.799    0.000  114.572 ^ reservation_line_addr[14]$_SDFFE_PP0P_/D (DFFHQNx1_ASAP7_75t_R)
+                                   114.572   data arrival time
+
+                   0.000  240.000  240.000   clock clk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                                   228.000 ^ reservation_line_addr[14]$_SDFFE_PP0P_/CLK (DFFHQNx1_ASAP7_75t_R)
+                          -15.192  212.808   library setup time
+                                   212.808   data required time
+---------------------------------------------------------------------------------
+                                   212.808   data required time
+                                  -114.572   data arrival time
+---------------------------------------------------------------------------------
+                                    98.237   slack (MET)
+
+

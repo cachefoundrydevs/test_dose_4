@@ -1,0 +1,141 @@
+Startpoint: accessed_way[1] (input port clocked by vclk)
+Endpoint: plru_bits_next[0] (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     3    3.227    0.000    0.000    0.000 v accessed_way[1] (in)
+     3    2.011    3.334    3.067    3.067 ^ _06_/Y (INVx4_ASAP7_75t_R)
+                   3.334    0.000    3.067 ^ plru_bits_next[0] (out)
+                                     3.067   data arrival time
+
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                    -3.067   data arrival time
+---------------------------------------------------------------------------------
+                                    -8.933   slack (VIOLATED)
+
+
+Startpoint: plru_bits[0] (input port clocked by vclk)
+Endpoint: victim_way[1] (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     3    1.283    0.000    0.000    0.000 ^ plru_bits[0] (in)
+     1    0.000    3.525    8.972    8.972 ^ _13_/Y (BUFx2_ASAP7_75t_R)
+                   3.525    0.000    8.972 ^ victim_way[1] (out)
+                                     8.972   data arrival time
+
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                    -8.972   data arrival time
+---------------------------------------------------------------------------------
+                                    -3.028   slack (VIOLATED)
+
+
+Startpoint: plru_bits[1] (input port clocked by vclk)
+Endpoint: plru_bits_next[1] (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     2    0.894    0.000    0.000    0.000 ^ plru_bits[1] (in)
+     1    0.000    3.825   11.296   11.296 ^ _08_/Y (OA21x2_ASAP7_75t_R)
+                   3.825    0.000   11.296 ^ plru_bits_next[1] (out)
+                                    11.296   data arrival time
+
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                   -11.296   data arrival time
+---------------------------------------------------------------------------------
+                                    -0.704   slack (VIOLATED)
+
+
+Startpoint: plru_bits[2] (input port clocked by vclk)
+Endpoint: plru_bits_next[2] (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     2    0.827    0.000    0.000    0.000 ^ plru_bits[2] (in)
+     1    0.000    3.834   11.296   11.296 ^ _05_/Y (OA21x2_ASAP7_75t_R)
+                   3.834    0.000   11.296 ^ plru_bits_next[2] (out)
+                                    11.296   data arrival time
+
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                   -11.296   data arrival time
+---------------------------------------------------------------------------------
+                                    -0.704   slack (VIOLATED)
+
+
+Startpoint: plru_bits[1] (input port clocked by vclk)
+Endpoint: victim_way[0] (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     2    0.894    0.000    0.000    0.000 ^ plru_bits[1] (in)
+     1    0.449    5.219   10.575   10.575 ^ _11_/Y (AO21x1_ASAP7_75t_R)
+     1    0.000    3.544   10.588   21.163 ^ _12_/Y (BUFx2_ASAP7_75t_R)
+                   3.544    0.000   21.163 ^ victim_way[0] (out)
+                                    21.163   data arrival time
+
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                   -21.163   data arrival time
+---------------------------------------------------------------------------------
+                                     9.163   slack (MET)
+
+

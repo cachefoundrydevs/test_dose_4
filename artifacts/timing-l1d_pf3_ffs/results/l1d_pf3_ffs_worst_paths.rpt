@@ -1,0 +1,343 @@
+Startpoint: in_bits[2] (input port clocked by vclk)
+Endpoint: second_lowest_onehot[26] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.694    0.000    0.000    0.000 v in_bits[2] (in)
+    10    7.273   15.159   16.154   16.154 v _345_/Y (BUFx3_ASAP7_75t_R)
+     4    2.467   18.710   33.043   49.197 v _402_/Y (OR4x1_ASAP7_75t_R)
+     5    4.784   20.852   40.432   89.628 v _451_/Y (OR4x2_ASAP7_75t_R)
+     1    0.684    7.300   22.109  111.737 v _620_/Y (MAJx2_ASAP7_75t_R)
+     1    0.630    6.392    5.566  117.303 ^ _621_/Y (INVx1_ASAP7_75t_R)
+     2    1.716   16.369   25.520  142.823 ^ _622_/Y (AND4x1_ASAP7_75t_R)
+     1    0.000    8.244   27.471  170.294 ^ _628_/Y (AND5x2_ASAP7_75t_R)
+                   8.244    0.000  170.294 ^ second_lowest_onehot[26] (out)
+                                   170.294   data arrival time
+
+                   0.000  240.000  240.000   clock vclk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                            0.000  228.000   output external delay
+                                   228.000   data required time
+---------------------------------------------------------------------------------
+                                   228.000   data required time
+                                  -170.294   data arrival time
+---------------------------------------------------------------------------------
+                                    57.706   slack (MET)
+
+
+Startpoint: in_bits[2] (input port clocked by vclk)
+Endpoint: second_lowest_onehot[30] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.694    0.000    0.000    0.000 v in_bits[2] (in)
+    10    7.273   15.159   16.154   16.154 v _345_/Y (BUFx3_ASAP7_75t_R)
+     1    0.694    9.790   26.710   42.864 v _346_/Y (OR4x1_ASAP7_75t_R)
+     6    6.127   13.352   18.348   61.213 v _347_/Y (BUFx3_ASAP7_75t_R)
+     4    2.425   18.223   13.395   74.608 ^ _349_/Y (NOR2x1_ASAP7_75t_R)
+     1    0.612    6.844   19.085   93.693 ^ _501_/Y (MAJx2_ASAP7_75t_R)
+     2    1.302   13.949   23.838  117.531 ^ _505_/Y (AND4x1_ASAP7_75t_R)
+     2    1.651   15.985   24.801  142.332 ^ _513_/Y (AND4x1_ASAP7_75t_R)
+     1    0.000    8.095   25.505  167.838 ^ _527_/Y (AND5x2_ASAP7_75t_R)
+                   8.095    0.000  167.838 ^ second_lowest_onehot[30] (out)
+                                   167.838   data arrival time
+
+                   0.000  240.000  240.000   clock vclk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                            0.000  228.000   output external delay
+                                   228.000   data required time
+---------------------------------------------------------------------------------
+                                   228.000   data required time
+                                  -167.838   data arrival time
+---------------------------------------------------------------------------------
+                                    60.162   slack (MET)
+
+
+Startpoint: in_bits[6] (input port clocked by vclk)
+Endpoint: second_lowest_onehot[29] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     4    2.615    0.000    0.000    0.000 v in_bits[6] (in)
+    10    7.559   15.615   16.392   16.392 v _358_/Y (BUFx3_ASAP7_75t_R)
+     6    4.692   29.249   39.460   55.852 v _465_/Y (OR4x1_ASAP7_75t_R)
+     3    2.786   20.570   36.214   92.066 v _466_/Y (OR4x1_ASAP7_75t_R)
+     1    0.634   14.041    9.804  101.869 ^ _532_/Y (NAND2x1_ASAP7_75t_R)
+     1    0.614    7.645   14.313  116.182 ^ _533_/Y (AO21x1_ASAP7_75t_R)
+     2    1.684   16.178   24.526  140.708 ^ _547_/Y (AND4x1_ASAP7_75t_R)
+     1    0.000    8.087   25.546  166.254 ^ _558_/Y (AND5x2_ASAP7_75t_R)
+                   8.087    0.000  166.254 ^ second_lowest_onehot[29] (out)
+                                   166.254   data arrival time
+
+                   0.000  240.000  240.000   clock vclk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                            0.000  228.000   output external delay
+                                   228.000   data required time
+---------------------------------------------------------------------------------
+                                   228.000   data required time
+                                  -166.254   data arrival time
+---------------------------------------------------------------------------------
+                                    61.746   slack (MET)
+
+
+Startpoint: in_bits[22] (input port clocked by vclk)
+Endpoint: second_lowest_onehot[24] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.577    0.000    0.000    0.000 v in_bits[22] (in)
+     9    6.247   18.434   18.398   18.398 v _374_/Y (BUFx2_ASAP7_75t_R)
+     5    4.472   28.215   38.446   56.844 v _411_/Y (OR4x1_ASAP7_75t_R)
+     5    4.184   25.370   33.649   90.493 v _436_/Y (OR3x1_ASAP7_75t_R)
+     1    0.627   16.974   12.647  103.140 ^ _649_/Y (AOI211x1_ASAP7_75t_R)
+     1    0.630    7.614   13.044  116.185 ^ _650_/Y (AO21x1_ASAP7_75t_R)
+     2    1.516   15.276   24.994  141.178 ^ _651_/Y (AND4x1_ASAP7_75t_R)
+     1    0.000    6.029   19.258  160.437 ^ _652_/Y (OA211x2_ASAP7_75t_R)
+                   6.029    0.000  160.437 ^ second_lowest_onehot[24] (out)
+                                   160.437   data arrival time
+
+                   0.000  240.000  240.000   clock vclk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                            0.000  228.000   output external delay
+                                   228.000   data required time
+---------------------------------------------------------------------------------
+                                   228.000   data required time
+                                  -160.437   data arrival time
+---------------------------------------------------------------------------------
+                                    67.563   slack (MET)
+
+
+Startpoint: in_bits[2] (input port clocked by vclk)
+Endpoint: second_lowest_onehot[18] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.694    0.000    0.000    0.000 v in_bits[2] (in)
+    10    7.273   15.159   16.154   16.154 v _345_/Y (BUFx3_ASAP7_75t_R)
+     4    2.467   18.710   33.043   49.197 v _402_/Y (OR4x1_ASAP7_75t_R)
+     5    4.784   20.852   40.432   89.628 v _451_/Y (OR4x2_ASAP7_75t_R)
+     1    0.684    7.300   22.109  111.737 v _620_/Y (MAJx2_ASAP7_75t_R)
+     1    0.630    6.392    5.566  117.303 ^ _621_/Y (INVx1_ASAP7_75t_R)
+     2    1.716   16.369   25.520  142.823 ^ _622_/Y (AND4x1_ASAP7_75t_R)
+     1    0.000    5.382   15.962  158.785 ^ _676_/Y (AND3x1_ASAP7_75t_R)
+                   5.382    0.000  158.785 ^ second_lowest_onehot[18] (out)
+                                   158.785   data arrival time
+
+                   0.000  240.000  240.000   clock vclk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                            0.000  228.000   output external delay
+                                   228.000   data required time
+---------------------------------------------------------------------------------
+                                   228.000   data required time
+                                  -158.785   data arrival time
+---------------------------------------------------------------------------------
+                                    69.215   slack (MET)
+
+
+Startpoint: in_bits[2] (input port clocked by vclk)
+Endpoint: second_lowest_onehot[22] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.694    0.000    0.000    0.000 v in_bits[2] (in)
+    10    7.273   15.159   16.154   16.154 v _345_/Y (BUFx3_ASAP7_75t_R)
+     1    0.694    9.790   26.710   42.864 v _346_/Y (OR4x1_ASAP7_75t_R)
+     6    6.127   13.352   18.348   61.213 v _347_/Y (BUFx3_ASAP7_75t_R)
+     4    2.425   18.223   13.395   74.608 ^ _349_/Y (NOR2x1_ASAP7_75t_R)
+     1    0.612    6.844   19.085   93.693 ^ _501_/Y (MAJx2_ASAP7_75t_R)
+     2    1.302   13.949   23.838  117.531 ^ _505_/Y (AND4x1_ASAP7_75t_R)
+     2    1.651   15.985   24.801  142.332 ^ _513_/Y (AND4x1_ASAP7_75t_R)
+     1    0.000    5.396   16.227  158.559 ^ _669_/Y (AND3x1_ASAP7_75t_R)
+                   5.396    0.000  158.559 ^ second_lowest_onehot[22] (out)
+                                   158.559   data arrival time
+
+                   0.000  240.000  240.000   clock vclk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                            0.000  228.000   output external delay
+                                   228.000   data required time
+---------------------------------------------------------------------------------
+                                   228.000   data required time
+                                  -158.559   data arrival time
+---------------------------------------------------------------------------------
+                                    69.441   slack (MET)
+
+
+Startpoint: in_bits[2] (input port clocked by vclk)
+Endpoint: second_lowest_onehot[28] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.694    0.000    0.000    0.000 v in_bits[2] (in)
+    10    7.273   15.159   16.154   16.154 v _345_/Y (BUFx3_ASAP7_75t_R)
+     4    2.467   18.710   33.043   49.197 v _402_/Y (OR4x1_ASAP7_75t_R)
+    10    8.301   23.513   26.809   76.005 v _403_/Y (BUFx2_ASAP7_75t_R)
+     3    3.453   13.206   24.828  100.834 v _404_/Y (OR2x2_ASAP7_75t_R)
+     1    0.612   16.763   10.222  111.056 ^ _573_/Y (AOI22x1_ASAP7_75t_R)
+     2    1.133   11.668   20.474  131.530 ^ _576_/Y (AND3x1_ASAP7_75t_R)
+     1    0.000    8.340   25.889  157.419 ^ _587_/Y (AND5x1_ASAP7_75t_R)
+                   8.340    0.000  157.419 ^ second_lowest_onehot[28] (out)
+                                   157.419   data arrival time
+
+                   0.000  240.000  240.000   clock vclk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                            0.000  228.000   output external delay
+                                   228.000   data required time
+---------------------------------------------------------------------------------
+                                   228.000   data required time
+                                  -157.419   data arrival time
+---------------------------------------------------------------------------------
+                                    70.581   slack (MET)
+
+
+Startpoint: in_bits[6] (input port clocked by vclk)
+Endpoint: second_lowest_onehot[21] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     4    2.615    0.000    0.000    0.000 v in_bits[6] (in)
+    10    7.559   15.615   16.392   16.392 v _358_/Y (BUFx3_ASAP7_75t_R)
+     6    4.692   29.249   39.460   55.852 v _465_/Y (OR4x1_ASAP7_75t_R)
+     3    2.786   20.570   36.214   92.066 v _466_/Y (OR4x1_ASAP7_75t_R)
+     1    0.634   14.041    9.804  101.869 ^ _532_/Y (NAND2x1_ASAP7_75t_R)
+     1    0.614    7.645   14.313  116.182 ^ _533_/Y (AO21x1_ASAP7_75t_R)
+     2    1.684   16.178   24.526  140.708 ^ _547_/Y (AND4x1_ASAP7_75t_R)
+     1    0.000    5.436   15.939  156.647 ^ _671_/Y (AND3x1_ASAP7_75t_R)
+                   5.436    0.000  156.647 ^ second_lowest_onehot[21] (out)
+                                   156.647   data arrival time
+
+                   0.000  240.000  240.000   clock vclk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                            0.000  228.000   output external delay
+                                   228.000   data required time
+---------------------------------------------------------------------------------
+                                   228.000   data required time
+                                  -156.647   data arrival time
+---------------------------------------------------------------------------------
+                                    71.353   slack (MET)
+
+
+Startpoint: in_bits[17] (input port clocked by vclk)
+Endpoint: second_lowest_onehot[25] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     3    1.761    0.000    0.000    0.000 v in_bits[17] (in)
+    10    8.053   22.787   20.575   20.575 v _366_/Y (BUFx2_ASAP7_75t_R)
+     4    3.456   23.466   37.297   57.872 v _389_/Y (OR4x1_ASAP7_75t_R)
+     4    2.776   22.729   16.821   74.693 ^ _390_/Y (NOR2x1_ASAP7_75t_R)
+     1    0.634    6.950   27.490  102.183 ^ _641_/Y (XOR2x2_ASAP7_75t_R)
+     1    0.612    7.491   12.590  114.772 ^ _643_/Y (AO21x1_ASAP7_75t_R)
+     1    0.645   10.177   21.304  136.076 ^ _645_/Y (AND4x1_ASAP7_75t_R)
+     1    0.000    5.077   15.225  151.300 ^ _646_/Y (AND3x1_ASAP7_75t_R)
+                   5.077    0.000  151.300 ^ second_lowest_onehot[25] (out)
+                                   151.300   data arrival time
+
+                   0.000  240.000  240.000   clock vclk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                            0.000  228.000   output external delay
+                                   228.000   data required time
+---------------------------------------------------------------------------------
+                                   228.000   data required time
+                                  -151.300   data arrival time
+---------------------------------------------------------------------------------
+                                    76.700   slack (MET)
+
+
+Startpoint: in_bits[3] (input port clocked by vclk)
+Endpoint: second_lowest_onehot[31] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     5    3.087    0.000    0.000    0.000 v in_bits[3] (in)
+     1    0.577    9.177   24.109   24.109 v _380_/Y (OR4x1_ASAP7_75t_R)
+     8    7.129   20.572   22.415   46.525 v _381_/Y (BUFx2_ASAP7_75t_R)
+     1    0.577    6.073   18.666   65.190 v _469_/Y (OR2x2_ASAP7_75t_R)
+     5    5.161   15.849   18.975   84.165 v _470_/Y (BUFx2_ASAP7_75t_R)
+     1    0.648   11.946   10.212   94.377 ^ _662_/Y (AOI21x1_ASAP7_75t_R)
+     1    0.645    6.616   15.723  110.100 ^ _663_/Y (OA21x2_ASAP7_75t_R)
+     2    1.049   11.047   18.542  128.642 ^ _664_/Y (AND3x1_ASAP7_75t_R)
+     1    0.000    5.890   18.355  146.997 ^ _733_/Y (OA211x2_ASAP7_75t_R)
+                   5.890    0.000  146.997 ^ second_lowest_onehot[31] (out)
+                                   146.997   data arrival time
+
+                   0.000  240.000  240.000   clock vclk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                            0.000  228.000   output external delay
+                                   228.000   data required time
+---------------------------------------------------------------------------------
+                                   228.000   data required time
+                                  -146.997   data arrival time
+---------------------------------------------------------------------------------
+                                    81.003   slack (MET)
+
+

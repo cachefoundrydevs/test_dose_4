@@ -1,0 +1,360 @@
+Startpoint: prev_triple_offset[7] (input port clocked by vclk)
+Endpoint: fresh_target[14] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.684    0.000    0.000    0.000 v prev_triple_offset[7] (in)
+     2    1.858   11.926    6.557    6.557 ^ _672_/Y (INVx1_ASAP7_75t_R)
+     7    4.442   50.952   61.213   67.770 v _728_/SN (HAxp5_ASAP7_75t_R)
+     3    1.865   13.065   40.428  108.198 v _381_/Y (OR3x4_ASAP7_75t_R)
+     1    0.649    7.629   16.524  124.722 v _401_/Y (AO21x1_ASAP7_75t_R)
+     3    2.370   11.213   20.532  145.254 v _402_/Y (AO22x2_ASAP7_75t_R)
+     1    0.430    7.731   19.807  165.061 v _693_/Y (OR3x1_ASAP7_75t_R)
+     1    0.570    9.077   24.699  189.759 v _694_/Y (OA211x2_ASAP7_75t_R)
+     1    0.000    7.608   20.530  210.289 v _695_/Y (OA211x2_ASAP7_75t_R)
+                   7.608    0.000  210.289 v fresh_target[14] (out)
+                                   210.289   data arrival time
+
+                   0.000  240.000  240.000   clock vclk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                            0.000  228.000   output external delay
+                                   228.000   data required time
+---------------------------------------------------------------------------------
+                                   228.000   data required time
+                                  -210.289   data arrival time
+---------------------------------------------------------------------------------
+                                    17.711   slack (MET)
+
+
+Startpoint: prev_triple_offset[3] (input port clocked by vclk)
+Endpoint: fresh_target[11] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.684    0.000    0.000    0.000 v prev_triple_offset[3] (in)
+     2    1.858   11.926    6.557    6.557 ^ _650_/Y (INVx1_ASAP7_75t_R)
+     4    2.965   36.164   45.643   52.200 v _732_/SN (HAxp5_ASAP7_75t_R)
+     1    0.602    7.418   21.659   73.859 v _384_/Y (AO21x1_ASAP7_75t_R)
+     2    1.647    9.033   19.886   93.746 v _385_/Y (AO22x2_ASAP7_75t_R)
+     4    2.579   11.383   19.367  113.112 v _386_/Y (OR2x2_ASAP7_75t_R)
+     1    0.430    9.119   25.323  138.436 v _410_/Y (OR4x1_ASAP7_75t_R)
+     1    1.075   10.445   26.147  164.582 v _411_/Y (OA211x2_ASAP7_75t_R)
+     1    0.648    7.224   24.081  188.663 ^ _412_/Y (XOR2x2_ASAP7_75t_R)
+     1    0.000    4.695   13.288  201.951 ^ _414_/Y (OA21x2_ASAP7_75t_R)
+                   4.695    0.000  201.951 ^ fresh_target[11] (out)
+                                   201.951   data arrival time
+
+                   0.000  240.000  240.000   clock vclk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                            0.000  228.000   output external delay
+                                   228.000   data required time
+---------------------------------------------------------------------------------
+                                   228.000   data required time
+                                  -201.951   data arrival time
+---------------------------------------------------------------------------------
+                                    26.049   slack (MET)
+
+
+Startpoint: prev_offset[3] (input port clocked by vclk)
+Endpoint: fresh_stride[11] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.684    0.000    0.000    0.000 v prev_offset[3] (in)
+     2    1.858   11.926    6.557    6.557 ^ _640_/Y (INVx1_ASAP7_75t_R)
+     5    3.446   40.985   50.719   57.276 v _706_/SN (HAxp5_ASAP7_75t_R)
+     1    0.634    6.808   22.181   79.456 v _588_/Y (OR2x2_ASAP7_75t_R)
+     1    0.439    6.511   13.172   92.628 v _589_/Y (AO21x1_ASAP7_75t_R)
+     3    2.306   13.459   29.354  121.982 v _590_/Y (OA211x2_ASAP7_75t_R)
+     2    1.646    8.656   19.170  141.152 v _593_/Y (OA21x2_ASAP7_75t_R)
+     1    1.075   10.335   22.503  163.655 v _597_/Y (OA211x2_ASAP7_75t_R)
+     1    0.576    6.750   23.916  187.571 ^ _598_/Y (XOR2x2_ASAP7_75t_R)
+     1    0.000    4.520   12.554  200.125 ^ _599_/Y (AND2x2_ASAP7_75t_R)
+                   4.520    0.000  200.125 ^ fresh_stride[11] (out)
+                                   200.125   data arrival time
+
+                   0.000  240.000  240.000   clock vclk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                            0.000  228.000   output external delay
+                                   228.000   data required time
+---------------------------------------------------------------------------------
+                                   228.000   data required time
+                                  -200.125   data arrival time
+---------------------------------------------------------------------------------
+                                    27.875   slack (MET)
+
+
+Startpoint: prev_triple_offset[7] (input port clocked by vclk)
+Endpoint: fresh_target[12] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.684    0.000    0.000    0.000 v prev_triple_offset[7] (in)
+     2    1.858   11.926    6.557    6.557 ^ _672_/Y (INVx1_ASAP7_75t_R)
+     7    4.442   50.952   61.213   67.770 v _728_/SN (HAxp5_ASAP7_75t_R)
+     3    1.865   13.065   40.428  108.198 v _381_/Y (OR3x4_ASAP7_75t_R)
+     1    0.649    7.629   16.524  124.722 v _401_/Y (AO21x1_ASAP7_75t_R)
+     3    2.370   11.213   20.532  145.254 v _402_/Y (AO22x2_ASAP7_75t_R)
+     1    1.075    7.221   18.035  163.288 v _404_/Y (OA21x2_ASAP7_75t_R)
+     1    0.576    6.886   22.910  186.198 ^ _405_/Y (XOR2x2_ASAP7_75t_R)
+     1    0.000    4.520   12.594  198.793 ^ _406_/Y (AND2x2_ASAP7_75t_R)
+                   4.520    0.000  198.793 ^ fresh_target[12] (out)
+                                   198.793   data arrival time
+
+                   0.000  240.000  240.000   clock vclk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                            0.000  228.000   output external delay
+                                   228.000   data required time
+---------------------------------------------------------------------------------
+                                   228.000   data required time
+                                  -198.793   data arrival time
+---------------------------------------------------------------------------------
+                                    29.207   slack (MET)
+
+
+Startpoint: prev_offset[3] (input port clocked by vclk)
+Endpoint: fresh_stride[9] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.684    0.000    0.000    0.000 v prev_offset[3] (in)
+     2    1.858   11.926    6.557    6.557 ^ _640_/Y (INVx1_ASAP7_75t_R)
+     5    3.446   40.985   50.719   57.276 v _706_/SN (HAxp5_ASAP7_75t_R)
+     1    0.634    6.808   22.181   79.456 v _588_/Y (OR2x2_ASAP7_75t_R)
+     1    0.439    6.511   13.172   92.628 v _589_/Y (AO21x1_ASAP7_75t_R)
+     3    2.306   13.459   29.354  121.982 v _590_/Y (OA211x2_ASAP7_75t_R)
+     1    0.601   10.030   26.040  148.022 v _612_/Y (OR4x1_ASAP7_75t_R)
+     1    1.075    8.516   14.203  162.225 v _614_/Y (AND4x1_ASAP7_75t_R)
+     1    0.576    7.043   23.333  185.558 ^ _615_/Y (XOR2x2_ASAP7_75t_R)
+     1    0.000    4.520   12.640  198.198 ^ _616_/Y (AND2x2_ASAP7_75t_R)
+                   4.520    0.000  198.198 ^ fresh_stride[9] (out)
+                                   198.198   data arrival time
+
+                   0.000  240.000  240.000   clock vclk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                            0.000  228.000   output external delay
+                                   228.000   data required time
+---------------------------------------------------------------------------------
+                                   228.000   data required time
+                                  -198.198   data arrival time
+---------------------------------------------------------------------------------
+                                    29.802   slack (MET)
+
+
+Startpoint: prev_triple_offset[3] (input port clocked by vclk)
+Endpoint: fresh_triple_stride[13] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.684    0.000    0.000    0.000 v prev_triple_offset[3] (in)
+     2    1.858   11.926    6.557    6.557 ^ _650_/Y (INVx1_ASAP7_75t_R)
+     5    3.457   41.096   50.836   57.393 v _719_/SN (HAxp5_ASAP7_75t_R)
+     1    0.648    6.935   22.470   79.863 v _469_/Y (OA21x2_ASAP7_75t_R)
+     1    0.629    6.711   16.043   95.907 v _470_/Y (OA21x2_ASAP7_75t_R)
+     3    2.246   10.087   14.244  110.151 v _471_/Y (OA21x2_ASAP7_75t_R)
+     3    2.159   16.166   26.106  136.257 v _476_/Y (AO221x1_ASAP7_75t_R)
+     1    1.075   10.511   24.016  160.273 v _482_/Y (AO32x1_ASAP7_75t_R)
+     1    0.576    6.767   23.968  184.241 ^ _483_/Y (XOR2x2_ASAP7_75t_R)
+     1    0.000    4.520   12.559  196.800 ^ _484_/Y (AND2x2_ASAP7_75t_R)
+                   4.520    0.000  196.800 ^ fresh_triple_stride[13] (out)
+                                   196.800   data arrival time
+
+                   0.000  240.000  240.000   clock vclk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                            0.000  228.000   output external delay
+                                   228.000   data required time
+---------------------------------------------------------------------------------
+                                   228.000   data required time
+                                  -196.800   data arrival time
+---------------------------------------------------------------------------------
+                                    31.200   slack (MET)
+
+
+Startpoint: prev_triple_offset[3] (input port clocked by vclk)
+Endpoint: fresh_triple_stride[7] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.684    0.000    0.000    0.000 v prev_triple_offset[3] (in)
+     2    1.858   11.926    6.557    6.557 ^ _650_/Y (INVx1_ASAP7_75t_R)
+     5    3.457   41.096   50.836   57.393 v _719_/SN (HAxp5_ASAP7_75t_R)
+     1    0.648    6.935   22.470   79.863 v _469_/Y (OA21x2_ASAP7_75t_R)
+     1    0.629    6.711   16.043   95.907 v _470_/Y (OA21x2_ASAP7_75t_R)
+     3    2.246   10.087   14.244  110.151 v _471_/Y (OA21x2_ASAP7_75t_R)
+     1    0.430    7.950   19.615  129.766 v _511_/Y (OR3x1_ASAP7_75t_R)
+     1    1.075   10.499   25.776  155.543 v _512_/Y (OA211x2_ASAP7_75t_R)
+     1    0.576    6.636   23.965  179.507 ^ _513_/Y (XOR2x2_ASAP7_75t_R)
+     1    0.000    4.520   12.521  192.028 ^ _514_/Y (AND2x2_ASAP7_75t_R)
+                   4.520    0.000  192.028 ^ fresh_triple_stride[7] (out)
+                                   192.028   data arrival time
+
+                   0.000  240.000  240.000   clock vclk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                            0.000  228.000   output external delay
+                                   228.000   data required time
+---------------------------------------------------------------------------------
+                                   228.000   data required time
+                                  -192.028   data arrival time
+---------------------------------------------------------------------------------
+                                    35.972   slack (MET)
+
+
+Startpoint: prev_triple_offset[3] (input port clocked by vclk)
+Endpoint: fresh_triple_stride[11] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.684    0.000    0.000    0.000 v prev_triple_offset[3] (in)
+     2    1.858   11.926    6.557    6.557 ^ _650_/Y (INVx1_ASAP7_75t_R)
+     5    3.457   41.096   50.836   57.393 v _719_/SN (HAxp5_ASAP7_75t_R)
+     1    0.648    6.935   22.470   79.863 v _469_/Y (OA21x2_ASAP7_75t_R)
+     1    0.629    6.711   16.043   95.907 v _470_/Y (OA21x2_ASAP7_75t_R)
+     3    2.246   10.087   14.244  110.151 v _471_/Y (OA21x2_ASAP7_75t_R)
+     3    2.159   16.166   26.106  136.257 v _476_/Y (AO221x1_ASAP7_75t_R)
+     1    1.075    8.996   18.605  154.862 v _499_/Y (AO21x1_ASAP7_75t_R)
+     1    0.576    6.858   23.489  178.352 ^ _500_/Y (XOR2x2_ASAP7_75t_R)
+     1    0.000    4.520   12.586  190.938 ^ _501_/Y (AND2x2_ASAP7_75t_R)
+                   4.520    0.000  190.938 ^ fresh_triple_stride[11] (out)
+                                   190.938   data arrival time
+
+                   0.000  240.000  240.000   clock vclk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                            0.000  228.000   output external delay
+                                   228.000   data required time
+---------------------------------------------------------------------------------
+                                   228.000   data required time
+                                  -190.938   data arrival time
+---------------------------------------------------------------------------------
+                                    37.062   slack (MET)
+
+
+Startpoint: prev_offset[4] (input port clocked by vclk)
+Endpoint: fresh_expected[12] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.684    0.000    0.000    0.000 v prev_offset[4] (in)
+     2    1.858   11.926    6.557    6.557 ^ _642_/Y (INVx1_ASAP7_75t_R)
+     4    2.841   34.924   44.334   50.891 v _740_/SN (HAxp5_ASAP7_75t_R)
+     1    0.634    6.635   21.199   72.090 v _535_/Y (OR2x2_ASAP7_75t_R)
+     3    1.698   12.151   16.812   88.902 v _536_/Y (AO21x1_ASAP7_75t_R)
+     2    1.724   11.982   29.951  118.853 v _551_/Y (OA211x2_ASAP7_75t_R)
+     2    1.694    8.756   19.311  138.164 v _554_/Y (OA21x2_ASAP7_75t_R)
+     1    1.075    7.206   17.161  155.326 v _687_/Y (OA21x2_ASAP7_75t_R)
+     1    0.576    6.504   22.905  178.231 ^ _688_/Y (XOR2x2_ASAP7_75t_R)
+     1    0.000    4.528   12.482  190.713 ^ _689_/Y (AND2x2_ASAP7_75t_R)
+                   4.528    0.000  190.713 ^ fresh_expected[12] (out)
+                                   190.713   data arrival time
+
+                   0.000  240.000  240.000   clock vclk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                            0.000  228.000   output external delay
+                                   228.000   data required time
+---------------------------------------------------------------------------------
+                                   228.000   data required time
+                                  -190.713   data arrival time
+---------------------------------------------------------------------------------
+                                    37.287   slack (MET)
+
+
+Startpoint: event_offset[0] (input port clocked by vclk)
+Endpoint: fresh_stride[10] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     3    2.864    0.000    0.000    0.000 ^ event_offset[0] (in)
+     3    4.215   21.496   11.211   11.211 v _463_/Y (INVx1_ASAP7_75t_R)
+     1    0.684   19.100   14.850   26.060 ^ _709_/CON (HAxp5_ASAP7_75t_R)
+     2    2.300   15.542   12.426   38.486 v _585_/Y (INVx1_ASAP7_75t_R)
+     2    1.698   35.572   21.873   60.359 ^ _698_/CON (FAx1_ASAP7_75t_R)
+     2    1.219   13.956   11.323   71.682 v _602_/Y (INVx1_ASAP7_75t_R)
+     2    1.232   10.839   24.364   96.046 v _603_/Y (OA211x2_ASAP7_75t_R)
+     1    0.634    8.130   20.154  116.200 v _605_/Y (OR3x1_ASAP7_75t_R)
+     2    1.043    9.415   15.353  131.553 v _606_/Y (AO21x1_ASAP7_75t_R)
+     1    1.075   10.669   22.466  154.019 v _609_/Y (AO32x1_ASAP7_75t_R)
+     1    0.576    6.898   24.015  178.035 ^ _610_/Y (XOR2x2_ASAP7_75t_R)
+     1    0.000    4.520   12.597  190.632 ^ _611_/Y (AND2x2_ASAP7_75t_R)
+                   4.520    0.000  190.632 ^ fresh_stride[10] (out)
+                                   190.632   data arrival time
+
+                   0.000  240.000  240.000   clock vclk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                            0.000  228.000   output external delay
+                                   228.000   data required time
+---------------------------------------------------------------------------------
+                                   228.000   data required time
+                                  -190.632   data arrival time
+---------------------------------------------------------------------------------
+                                    37.368   slack (MET)
+
+

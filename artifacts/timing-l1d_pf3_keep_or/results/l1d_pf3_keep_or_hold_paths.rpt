@@ -1,0 +1,29 @@
+Startpoint: keep_terms[1] (input port clocked by vclk)
+Endpoint: any_kept (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     1    0.283    0.000    0.000    0.000 ^ keep_terms[1] (in)
+     1    0.381    6.502   11.813   11.813 ^ _14_/Y (AO22x1_ASAP7_75t_R)
+     1    0.000    2.700    8.422   20.235 ^ _24_/Y (OR4x1_ASAP7_75t_R)
+                   2.700    0.000   20.235 ^ any_kept (out)
+                                    20.235   data arrival time
+
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                   -20.235   data arrival time
+---------------------------------------------------------------------------------
+                                     8.235   slack (MET)
+
+

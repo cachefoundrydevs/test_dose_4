@@ -1,0 +1,255 @@
+Startpoint: train_no_train[3] (input port clocked by clk)
+Endpoint: u_train_fifo.used_cnt_q[2]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.684    0.000    0.000    0.000 v train_no_train[3] (in)
+     2    2.313   14.675    7.773    7.773 ^ _058776_/Y (INVx1_ASAP7_75t_R)
+     1    1.090   14.191   10.843   18.616 v _058777_/Y (AOI22x1_ASAP7_75t_R)
+     4    2.745   21.911   15.010   33.626 ^ _058779_/Y (AOI21x1_ASAP7_75t_R)
+    10    6.239   36.555   20.650   54.276 v _058780_/Y (OAI21x1_ASAP7_75t_R)
+     2    1.261   17.490   15.401   69.677 ^ _058793_/Y (NAND2x1_ASAP7_75t_R)
+     3    1.787   12.985   10.569   80.246 v _058794_/Y (INVx1_ASAP7_75t_R)
+    10    6.088   18.113   22.362  102.607 v _058795_/Y (BUFx2_ASAP7_75t_R)
+    10    9.492   26.364   28.051  130.658 v _058796_/Y (BUFx2_ASAP7_75t_R)
+     1    0.577    9.072   26.745  157.403 v _058798_/Y (OA211x2_ASAP7_75t_R)
+     4    3.582   12.110   17.865  175.267 v _058799_/Y (BUFx2_ASAP7_75t_R)
+     2    1.765   25.691   15.680  190.948 ^ _106317_/CON (HAxp5_ASAP7_75t_R)
+     1    2.041   15.898   12.902  203.850 v _072919_/Y (INVx1_ASAP7_75t_R)
+     1    0.919   31.425   17.908  221.758 ^ _106161_/CON (FAx1_ASAP7_75t_R)
+     2    1.734   10.133   30.280  252.039 ^ _103478_/Y (XOR2x2_ASAP7_75t_R)
+     1    0.648    9.707   17.562  269.600 ^ _103480_/Y (AND3x1_ASAP7_75t_R)
+     1    0.621    6.578   15.068  284.669 ^ _103481_/Y (OA21x2_ASAP7_75t_R)
+                   6.578    0.000  284.669 ^ u_train_fifo.used_cnt_q[2]$_SDFFE_PP0P_/D (DFFHQNx1_ASAP7_75t_R)
+                                   284.669   data arrival time
+
+                   0.000  240.000  240.000   clock clk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                                   228.000 ^ u_train_fifo.used_cnt_q[2]$_SDFFE_PP0P_/CLK (DFFHQNx1_ASAP7_75t_R)
+                          -15.057  212.943   library setup time
+                                   212.943   data required time
+---------------------------------------------------------------------------------
+                                   212.943   data required time
+                                  -284.669   data arrival time
+---------------------------------------------------------------------------------
+                                   -71.726   slack (VIOLATED)
+
+
+Startpoint: train_no_train[3] (input port clocked by clk)
+Endpoint: u_train_fifo.used_cnt_q[0]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.684    0.000    0.000    0.000 v train_no_train[3] (in)
+     2    2.313   14.675    7.773    7.773 ^ _058776_/Y (INVx1_ASAP7_75t_R)
+     1    1.090   14.191   10.843   18.616 v _058777_/Y (AOI22x1_ASAP7_75t_R)
+     4    2.745   21.911   15.010   33.626 ^ _058779_/Y (AOI21x1_ASAP7_75t_R)
+    10    6.239   36.555   20.650   54.276 v _058780_/Y (OAI21x1_ASAP7_75t_R)
+     2    1.261   17.490   15.401   69.677 ^ _058793_/Y (NAND2x1_ASAP7_75t_R)
+     3    1.787   12.985   10.569   80.246 v _058794_/Y (INVx1_ASAP7_75t_R)
+    10    6.088   18.113   22.362  102.607 v _058795_/Y (BUFx2_ASAP7_75t_R)
+    10    9.492   26.364   28.051  130.658 v _058796_/Y (BUFx2_ASAP7_75t_R)
+     1    0.577    9.072   26.745  157.403 v _058798_/Y (OA211x2_ASAP7_75t_R)
+     4    3.582   12.110   17.865  175.267 v _058799_/Y (BUFx2_ASAP7_75t_R)
+     5    4.562   52.156   62.543  237.810 v _106317_/SN (HAxp5_ASAP7_75t_R)
+     1    0.576    7.312   26.733  264.543 ^ _098475_/Y (XNOR2x2_ASAP7_75t_R)
+     1    0.621    6.302   13.800  278.343 ^ _098476_/Y (AND2x2_ASAP7_75t_R)
+                   6.302    0.000  278.343 ^ u_train_fifo.used_cnt_q[0]$_SDFFE_PP0P_/D (DFFHQNx1_ASAP7_75t_R)
+                                   278.343   data arrival time
+
+                   0.000  240.000  240.000   clock clk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                                   228.000 ^ u_train_fifo.used_cnt_q[0]$_SDFFE_PP0P_/CLK (DFFHQNx1_ASAP7_75t_R)
+                          -15.027  212.973   library setup time
+                                   212.973   data required time
+---------------------------------------------------------------------------------
+                                   212.973   data required time
+                                  -278.343   data arrival time
+---------------------------------------------------------------------------------
+                                   -65.370   slack (VIOLATED)
+
+
+Startpoint: train_no_train[3] (input port clocked by clk)
+Endpoint: u_train_fifo.used_cnt_q[1]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.684    0.000    0.000    0.000 v train_no_train[3] (in)
+     2    2.313   14.675    7.773    7.773 ^ _058776_/Y (INVx1_ASAP7_75t_R)
+     1    1.090   14.191   10.843   18.616 v _058777_/Y (AOI22x1_ASAP7_75t_R)
+     4    2.745   21.911   15.010   33.626 ^ _058779_/Y (AOI21x1_ASAP7_75t_R)
+    10    6.239   36.555   20.650   54.276 v _058780_/Y (OAI21x1_ASAP7_75t_R)
+     2    1.261   17.490   15.401   69.677 ^ _058793_/Y (NAND2x1_ASAP7_75t_R)
+     3    1.787   12.985   10.569   80.246 v _058794_/Y (INVx1_ASAP7_75t_R)
+    10    6.088   18.113   22.362  102.607 v _058795_/Y (BUFx2_ASAP7_75t_R)
+    10    9.492   26.364   28.051  130.658 v _058796_/Y (BUFx2_ASAP7_75t_R)
+     1    0.577    9.072   26.745  157.403 v _058798_/Y (OA211x2_ASAP7_75t_R)
+     4    3.582   12.110   17.865  175.267 v _058799_/Y (BUFx2_ASAP7_75t_R)
+     5    4.562   52.156   62.543  237.810 v _106317_/SN (HAxp5_ASAP7_75t_R)
+     1    0.447   17.155   17.080  254.890 ^ _098473_/Y (NAND2x1_ASAP7_75t_R)
+     1    0.621    8.853   20.305  275.195 ^ _098474_/Y (OA211x2_ASAP7_75t_R)
+                   8.853    0.000  275.195 ^ u_train_fifo.used_cnt_q[1]$_SDFFE_PP0P_/D (DFFHQNx1_ASAP7_75t_R)
+                                   275.195   data arrival time
+
+                   0.000  240.000  240.000   clock clk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                                   228.000 ^ u_train_fifo.used_cnt_q[1]$_SDFFE_PP0P_/CLK (DFFHQNx1_ASAP7_75t_R)
+                          -15.308  212.692   library setup time
+                                   212.692   data required time
+---------------------------------------------------------------------------------
+                                   212.692   data required time
+                                  -275.195   data arrival time
+---------------------------------------------------------------------------------
+                                   -62.503   slack (VIOLATED)
+
+
+Startpoint: train_no_train[3] (input port clocked by clk)
+Endpoint: u_evict_fifo.used_cnt_q[2]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.684    0.000    0.000    0.000 v train_no_train[3] (in)
+     2    2.313   14.675    7.773    7.773 ^ _058776_/Y (INVx1_ASAP7_75t_R)
+     1    1.090   14.191   10.843   18.616 v _058777_/Y (AOI22x1_ASAP7_75t_R)
+     4    2.745   21.911   15.010   33.626 ^ _058779_/Y (AOI21x1_ASAP7_75t_R)
+    10    6.239   36.555   20.650   54.276 v _058780_/Y (OAI21x1_ASAP7_75t_R)
+    10    6.408   19.560   29.103   83.379 v _058781_/Y (BUFx2_ASAP7_75t_R)
+     2    1.260    8.910   17.336  100.715 v _058782_/Y (AND3x1_ASAP7_75t_R)
+     1    0.612    6.717    5.977  106.691 ^ _058783_/Y (INVx1_ASAP7_75t_R)
+     1    0.577    9.618   20.913  127.604 ^ _058788_/Y (AND4x1_ASAP7_75t_R)
+     4    3.592   13.744   17.580  145.184 ^ _058789_/Y (BUFx2_ASAP7_75t_R)
+     2    1.759   25.825   15.782  160.966 v _106318_/CON (HAxp5_ASAP7_75t_R)
+     1    2.043   18.456   14.751  175.718 ^ _072918_/Y (INVx1_ASAP7_75t_R)
+     1    0.996   26.270   15.168  190.885 v _106160_/CON (FAx1_ASAP7_75t_R)
+     2    1.734   10.133   29.293  220.179 ^ _103489_/Y (XOR2x2_ASAP7_75t_R)
+     1    0.648    9.708   17.562  237.740 ^ _103491_/Y (AND3x1_ASAP7_75t_R)
+     1    0.621    6.546   15.069  252.809 ^ _103492_/Y (OA21x2_ASAP7_75t_R)
+                   6.546    0.000  252.809 ^ u_evict_fifo.used_cnt_q[2]$_SDFFE_PP0P_/D (DFFHQNx1_ASAP7_75t_R)
+                                   252.809   data arrival time
+
+                   0.000  240.000  240.000   clock clk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                                   228.000 ^ u_evict_fifo.used_cnt_q[2]$_SDFFE_PP0P_/CLK (DFFHQNx1_ASAP7_75t_R)
+                          -15.054  212.946   library setup time
+                                   212.946   data required time
+---------------------------------------------------------------------------------
+                                   212.946   data required time
+                                  -252.809   data arrival time
+---------------------------------------------------------------------------------
+                                   -39.863   slack (VIOLATED)
+
+
+Startpoint: train_no_train[3] (input port clocked by clk)
+Endpoint: u_evict_fifo.used_cnt_q[0]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.684    0.000    0.000    0.000 v train_no_train[3] (in)
+     2    2.313   14.675    7.773    7.773 ^ _058776_/Y (INVx1_ASAP7_75t_R)
+     1    1.090   14.191   10.843   18.616 v _058777_/Y (AOI22x1_ASAP7_75t_R)
+     4    2.745   21.911   15.010   33.626 ^ _058779_/Y (AOI21x1_ASAP7_75t_R)
+    10    6.239   36.555   20.650   54.276 v _058780_/Y (OAI21x1_ASAP7_75t_R)
+    10    6.408   19.560   29.103   83.379 v _058781_/Y (BUFx2_ASAP7_75t_R)
+     2    1.260    8.910   17.336  100.715 v _058782_/Y (AND3x1_ASAP7_75t_R)
+     1    0.612    6.717    5.977  106.691 ^ _058783_/Y (INVx1_ASAP7_75t_R)
+     1    0.577    9.618   20.913  127.604 ^ _058788_/Y (AND4x1_ASAP7_75t_R)
+     4    3.592   13.744   17.580  145.184 ^ _058789_/Y (BUFx2_ASAP7_75t_R)
+     5    4.562   52.156   63.102  208.286 v _106318_/SN (HAxp5_ASAP7_75t_R)
+     1    0.576    7.313   26.733  235.019 ^ _099535_/Y (XNOR2x2_ASAP7_75t_R)
+     1    0.621    6.310   13.801  248.820 ^ _099536_/Y (AND2x2_ASAP7_75t_R)
+                   6.310    0.000  248.820 ^ u_evict_fifo.used_cnt_q[0]$_SDFFE_PP0P_/D (DFFHQNx1_ASAP7_75t_R)
+                                   248.820   data arrival time
+
+                   0.000  240.000  240.000   clock clk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                                   228.000 ^ u_evict_fifo.used_cnt_q[0]$_SDFFE_PP0P_/CLK (DFFHQNx1_ASAP7_75t_R)
+                          -15.028  212.972   library setup time
+                                   212.972   data required time
+---------------------------------------------------------------------------------
+                                   212.972   data required time
+                                  -248.820   data arrival time
+---------------------------------------------------------------------------------
+                                   -35.848   slack (VIOLATED)
+
+
+Startpoint: train_no_train[3] (input port clocked by clk)
+Endpoint: u_evict_fifo.used_cnt_q[1]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.684    0.000    0.000    0.000 v train_no_train[3] (in)
+     2    2.313   14.675    7.773    7.773 ^ _058776_/Y (INVx1_ASAP7_75t_R)
+     1    1.090   14.191   10.843   18.616 v _058777_/Y (AOI22x1_ASAP7_75t_R)
+     4    2.745   21.911   15.010   33.626 ^ _058779_/Y (AOI21x1_ASAP7_75t_R)
+    10    6.239   36.555   20.650   54.276 v _058780_/Y (OAI21x1_ASAP7_75t_R)
+    10    6.408   19.560   29.103   83.379 v _058781_/Y (BUFx2_ASAP7_75t_R)
+     2    1.260    8.910   17.336  100.715 v _058782_/Y (AND3x1_ASAP7_75t_R)
+     1    0.612    6.717    5.977  106.691 ^ _058783_/Y (INVx1_ASAP7_75t_R)
+     1    0.577    9.618   20.913  127.604 ^ _058788_/Y (AND4x1_ASAP7_75t_R)
+     4    3.592   13.744   17.580  145.184 ^ _058789_/Y (BUFx2_ASAP7_75t_R)
+     5    4.562   52.156   63.102  208.286 v _106318_/SN (HAxp5_ASAP7_75t_R)
+     1    0.447   17.155   17.080  225.366 ^ _099533_/Y (NAND2x1_ASAP7_75t_R)
+     1    0.621    8.855   20.305  245.671 ^ _099534_/Y (OA211x2_ASAP7_75t_R)
+                   8.855    0.000  245.671 ^ u_evict_fifo.used_cnt_q[1]$_SDFFE_PP0P_/D (DFFHQNx1_ASAP7_75t_R)
+                                   245.671   data arrival time
+
+                   0.000  240.000  240.000   clock clk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                                   228.000 ^ u_evict_fifo.used_cnt_q[1]$_SDFFE_PP0P_/CLK (DFFHQNx1_ASAP7_75t_R)
+                          -15.308  212.692   library setup time
+                                   212.692   data required time
+---------------------------------------------------------------------------------
+                                   212.692   data required time
+                                  -245.671   data arrival time
+---------------------------------------------------------------------------------
+                                   -32.979   slack (VIOLATED)
+
+

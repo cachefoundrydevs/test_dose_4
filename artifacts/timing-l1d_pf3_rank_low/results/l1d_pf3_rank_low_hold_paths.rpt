@@ -1,0 +1,140 @@
+Startpoint: sms_bank_onehot[3] (input port clocked by vclk)
+Endpoint: new_sms_would_keep (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     2    1.150    0.000    0.000    0.000 v sms_bank_onehot[3] (in)
+     1    0.000    4.121    4.254    4.254 ^ _66_/Y (AOI221x1_ASAP7_75t_R)
+                   4.121    0.000    4.254 ^ new_sms_would_keep (out)
+                                     4.254   data arrival time
+
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                    -4.254   data arrival time
+---------------------------------------------------------------------------------
+                                    -7.746   slack (VIOLATED)
+
+
+Startpoint: held_stream_match_new_sms (input port clocked by vclk)
+Endpoint: new_sms_duplicate (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     1    0.500    0.000    0.000    0.000 ^ held_stream_match_new_sms (in)
+     1    0.000    2.548    6.269    6.269 ^ _67_/Y (AO21x1_ASAP7_75t_R)
+                   2.548    0.000    6.269 ^ new_sms_duplicate (out)
+                                     6.269   data arrival time
+
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                    -6.269   data arrival time
+---------------------------------------------------------------------------------
+                                    -5.731   slack (VIOLATED)
+
+
+Startpoint: stride_offer (input port clocked by vclk)
+Endpoint: stream_duplicate (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     3    1.394    0.000    0.000    0.000 v stride_offer (in)
+     1    0.000    2.575    7.277    7.277 v _49_/Y (AND3x1_ASAP7_75t_R)
+                   2.575    0.000    7.277 v stream_duplicate (out)
+                                     7.277   data arrival time
+
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                    -7.277   data arrival time
+---------------------------------------------------------------------------------
+                                    -4.723   slack (VIOLATED)
+
+
+Startpoint: sms_hold_vld (input port clocked by vclk)
+Endpoint: held_sms_duplicate (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     4    1.750    0.000    0.000    0.000 v sms_hold_vld (in)
+     1    0.000    3.666   10.832   10.832 v _55_/Y (AND2x2_ASAP7_75t_R)
+                   3.666    0.000   10.832 v held_sms_duplicate (out)
+                                    10.832   data arrival time
+
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                   -10.832   data arrival time
+---------------------------------------------------------------------------------
+                                    -1.168   slack (VIOLATED)
+
+
+Startpoint: pf_enable (input port clocked by vclk)
+Endpoint: stream_win_bank[3] (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     8    3.318    0.000    0.000    0.000 v pf_enable (in)
+     2    0.385    4.510   11.096   11.096 v _45_/Y (AND5x1_ASAP7_75t_R)
+                   4.510    0.000   11.096 v stream_win_bank[3] (out)
+                                    11.096   data arrival time
+
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                   -11.096   data arrival time
+---------------------------------------------------------------------------------
+                                    -0.904   slack (VIOLATED)
+
+

@@ -1,0 +1,141 @@
+Startpoint: prev_offset[0] (input port clocked by vclk)
+Endpoint: fresh_expected[0] (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     4    3.036    0.000    0.000    0.000 ^ prev_offset[0] (in)
+     1    0.000    2.790    9.163    9.163 ^ _582_/Y (AO21x1_ASAP7_75t_R)
+                   2.790    0.000    9.163 ^ fresh_expected[0] (out)
+                                     9.163   data arrival time
+
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                    -9.163   data arrival time
+---------------------------------------------------------------------------------
+                                    -2.837   slack (VIOLATED)
+
+
+Startpoint: prev_triple_offset[0] (input port clocked by vclk)
+Endpoint: fresh_target[0] (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     4    2.516    0.000    0.000    0.000 ^ prev_triple_offset[0] (in)
+     1    0.000    2.790    9.163    9.163 ^ _465_/Y (AO21x1_ASAP7_75t_R)
+                   2.790    0.000    9.163 ^ fresh_target[0] (out)
+                                     9.163   data arrival time
+
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                    -9.163   data arrival time
+---------------------------------------------------------------------------------
+                                    -2.837   slack (VIOLATED)
+
+
+Startpoint: event_offset[3] (input port clocked by vclk)
+Endpoint: fresh_expected[3] (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     5    3.861    0.000    0.000    0.000 ^ event_offset[3] (in)
+     1    0.000    3.843   11.753   11.753 ^ _578_/Y (OA21x2_ASAP7_75t_R)
+                   3.843    0.000   11.753 ^ fresh_expected[3] (out)
+                                    11.753   data arrival time
+
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                   -11.753   data arrival time
+---------------------------------------------------------------------------------
+                                    -0.247   slack (VIOLATED)
+
+
+Startpoint: event_offset[3] (input port clocked by vclk)
+Endpoint: fresh_target[3] (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     5    3.861    0.000    0.000    0.000 ^ event_offset[3] (in)
+     1    0.000    3.843   11.753   11.753 ^ _456_/Y (OA21x2_ASAP7_75t_R)
+                   3.843    0.000   11.753 ^ fresh_target[3] (out)
+                                    11.753   data arrival time
+
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                   -11.753   data arrival time
+---------------------------------------------------------------------------------
+                                    -0.247   slack (VIOLATED)
+
+
+Startpoint: prev_triple_offset[0] (input port clocked by vclk)
+Endpoint: fresh_triple_stride[0] (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     4    2.516    0.000    0.000    0.000 ^ prev_triple_offset[0] (in)
+     1    0.427    7.686    5.657    5.657 v _722_/SN (HAxp5_ASAP7_75t_R)
+     1    0.000    3.767   13.447   19.104 v _531_/Y (AND2x2_ASAP7_75t_R)
+                   3.767    0.000   19.104 v fresh_triple_stride[0] (out)
+                                    19.104   data arrival time
+
+                   0.000    0.000    0.000   clock vclk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                   -19.104   data arrival time
+---------------------------------------------------------------------------------
+                                     7.104   slack (MET)
+
+

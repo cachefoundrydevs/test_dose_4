@@ -1,0 +1,101 @@
+Startpoint: request_bits[1] (input port clocked by clk)
+Endpoint: after_last_grant_mask_q[3]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     7    4.741    0.000    0.000    0.000 v request_bits[1] (in)
+     1    1.330   13.132   27.121   27.121 v _35_/Y (OR4x1_ASAP7_75t_R)
+     4    2.348    5.521   14.028   41.149 v _36_/Y (BUFx6f_ASAP7_75t_R)
+     1    0.438    4.896   10.831   51.980 v _40_/Y (AND3x1_ASAP7_75t_R)
+     2    1.953   14.518   24.865   76.845 v _41_/Y (AO32x1_ASAP7_75t_R)
+     1    0.621   14.801   11.112   87.957 ^ _59_/Y (AOI221x1_ASAP7_75t_R)
+                  14.801    0.000   87.957 ^ after_last_grant_mask_q[3]$_SDFFE_PP0P_/D (DFFHQNx1_ASAP7_75t_R)
+                                    87.957   data arrival time
+
+                   0.000  240.000  240.000   clock clk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                                   228.000 ^ after_last_grant_mask_q[3]$_SDFFE_PP0P_/CLK (DFFHQNx1_ASAP7_75t_R)
+                          -14.025  213.975   library setup time
+                                   213.975   data required time
+---------------------------------------------------------------------------------
+                                   213.975   data required time
+                                   -87.957   data arrival time
+---------------------------------------------------------------------------------
+                                   126.018   slack (MET)
+
+
+Startpoint: request_bits[1] (input port clocked by clk)
+Endpoint: after_last_grant_mask_q[2]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     7    4.741    0.000    0.000    0.000 v request_bits[1] (in)
+     1    1.330   13.132   27.121   27.121 v _35_/Y (OR4x1_ASAP7_75t_R)
+     4    2.348    5.521   14.028   41.149 v _36_/Y (BUFx6f_ASAP7_75t_R)
+     1    0.438    4.896   10.831   51.980 v _40_/Y (AND3x1_ASAP7_75t_R)
+     2    1.953   14.518   24.865   76.845 v _41_/Y (AO32x1_ASAP7_75t_R)
+     1    0.621   14.194   10.924   87.769 ^ _42_/Y (AOI211x1_ASAP7_75t_R)
+                  14.194    0.000   87.769 ^ after_last_grant_mask_q[2]$_SDFFE_PP0P_/D (DFFHQNx1_ASAP7_75t_R)
+                                    87.769   data arrival time
+
+                   0.000  240.000  240.000   clock clk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                                   228.000 ^ after_last_grant_mask_q[2]$_SDFFE_PP0P_/CLK (DFFHQNx1_ASAP7_75t_R)
+                          -14.203  213.797   library setup time
+                                   213.797   data required time
+---------------------------------------------------------------------------------
+                                   213.797   data required time
+                                   -87.769   data arrival time
+---------------------------------------------------------------------------------
+                                   126.027   slack (MET)
+
+
+Startpoint: request_bits[1] (input port clocked by clk)
+Endpoint: after_last_grant_mask_q[1]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     7    4.741    0.000    0.000    0.000 v request_bits[1] (in)
+     1    1.330   13.132   27.121   27.121 v _35_/Y (OR4x1_ASAP7_75t_R)
+     4    2.348    5.521   14.028   41.149 v _36_/Y (BUFx6f_ASAP7_75t_R)
+     3    2.471   19.310   11.319   52.467 ^ _37_/Y (NAND2x1_ASAP7_75t_R)
+     1    0.621    7.765   21.134   73.601 ^ _45_/Y (OA211x2_ASAP7_75t_R)
+                   7.765    0.000   73.601 ^ after_last_grant_mask_q[1]$_SDFFE_PP0P_/D (DFFHQNx1_ASAP7_75t_R)
+                                    73.601   data arrival time
+
+                   0.000  240.000  240.000   clock clk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                                   228.000 ^ after_last_grant_mask_q[1]$_SDFFE_PP0P_/CLK (DFFHQNx1_ASAP7_75t_R)
+                          -15.188  212.812   library setup time
+                                   212.812   data required time
+---------------------------------------------------------------------------------
+                                   212.812   data required time
+                                   -73.601   data arrival time
+---------------------------------------------------------------------------------
+                                   139.211   slack (MET)
+
+
