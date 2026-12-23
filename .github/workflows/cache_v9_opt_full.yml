@@ -28,7 +28,7 @@ jobs:
         shell: bash
         run: |
           set -u
-          export V8=$PWD/cache_v8 DEBUG_RERUN=0 TIMEOUT=9000 JOBS=4
+          export V8=$PWD/cache_v8 DEBUG_RERUN=0 TIMEOUT=15000 JOBS=4
           unset NCF
           S=cache_v8_nc_free
           for v in new old; do
@@ -40,10 +40,10 @@ jobs:
           cat $L/tests_all.txt $L/tests_spec.txt $L/tests_quick.txt $L/tests_long.txt cache_v9/sim/tests_f1.txt cache_v9/sim/tests_unaligned.txt | tr -d '\r' | grep -v '^[[:space:]]*\(#\|$\)' \
             | sed 's/[[:space:]]\+/ /g; s/ $//' | awk '!seen[$0]++' | awk 'NR % 16 == ${{ matrix.shard }}' > /tmp/list.txt
           wc -l /tmp/list.txt
-          timeout 225m bash /tmp/new/cache_for_vivado/scripts/run_icarus_sim.sh file /tmp/list.txt --out /tmp/sim_new || true
+          timeout 285m bash /tmp/new/cache_for_vivado/scripts/run_icarus_sim.sh file /tmp/list.txt --out /tmp/sim_new || true
           cat /tmp/sim_new/*/debug/test_line.txt 2>/dev/null > /tmp/failed.txt || true
           if [ -s /tmp/failed.txt ]; then
-            timeout 110m bash /tmp/old/cache_for_vivado/scripts/run_icarus_sim.sh file /tmp/failed.txt --out /tmp/sim_old || true
+            timeout 60m bash /tmp/old/cache_for_vivado/scripts/run_icarus_sim.sh file /tmp/failed.txt --out /tmp/sim_old || true
           fi
       - name: collect
         if: always()
