@@ -1,0 +1,165 @@
+=== A: three ports, three sets of bank 1, one cycle ===
+  latencies: P0 4, P1 5, P2 (store) 6
+  ok: A: three requests to one bank in one cycle answer at 4, 5, 6 (port order)
+  ok: A: all three got a tracker entry in the arrival cycle (no skid push)
+=== B: three ports, ONE set of bank 1 (P0 load line X, P1 load line Y, P2 store line Z) ===
+  latencies: P0 4, P1 5, P2 (store) 10
+  ok: B: the store answers after both older loads of its set (deps at allocation)
+  ok: B: both loads hit and answer at 4 and 5 (port order)
+=== C: misses flood bank 2 from three ports until the tracker is full ===
+  skid pushes 11, cycles with bank 2's tracker full 98
+  ok: C: coverage: bank 2's tracker reached 8 entries
+  ok: C: coverage: requests spilled into the port skids and drained in order
+=== D: P2 store, then P0 and P1 load the same bytes one cycle later ===
+  store 4 cycles, loads 9 and 8 cycles (data checked by the reference model: deadbeef01234567)
+  ok: D: both loads return the stored value
+=== E: random traffic to two hot banks (300 requests) ===
+SLOW 11795000: port 2 idx 3 kind 1 @0000000000010220 took 461 cycles (sent at cycle 718)
+SLOW 11975000: port 2 idx 2 kind 1 @0000000000010300 took 481 cycles (sent at cycle 716)
+SLOW 12525000: port 0 idx 7 kind 0 @00000000000142f0 took 526 cycles (sent at cycle 726)
+SLOW 12925000: port 1 idx 3 kind 0 @0000000000000330 took 572 cycles (sent at cycle 720)
+SLOW 13025000: port 0 idx 2 kind 0 @0000000000000310 took 584 cycles (sent at cycle 718)
+SLOW 13035000: port 1 idx 4 kind 0 @0000000000000330 took 581 cycles (sent at cycle 722)
+SLOW 14945000: port 0 idx 4 kind 0 @00000000000100d0 took 774 cycles (sent at cycle 720)
+SLOW 15055000: port 2 idx 4 kind 1 @00000000000100c0 took 783 cycles (sent at cycle 722)
+SLOW 15105000: port 0 idx 5 kind 0 @00000000000100c0 took 787 cycles (sent at cycle 723)
+SLOW 15165000: port 2 idx 6 kind 1 @00000000000040c8 took 406 cycles (sent at cycle 1110)
+SLOW 15415000: port 1 idx 1 kind 0 @00000000000140f0 took 480 cycles (sent at cycle 1061)
+  ok: E: coverage: a tracker allocated 2 or more arrivals in one cycle
+memory matches the reference after  after the flush
+=== CB7_COUNT: forced next free count of bank 2, every count 0..15, n 0..4, S2 free 0/1 ===
+[33961000] ERROR CB7_COUNT forced: count 0 n 1 frees 0 -> next 0, expected 15
+[33961000] ERROR CB7_COUNT forced: count 0 n 1 frees 1 -> next 1, expected 0
+[33961000] ERROR CB7_COUNT forced: count 0 n 2 frees 0 -> next 0, expected 14
+[33961000] ERROR CB7_COUNT forced: count 0 n 2 frees 1 -> next 1, expected 15
+[33961000] ERROR CB7_COUNT forced: count 0 n 3 frees 0 -> next 0, expected 13
+[33961000] ERROR CB7_COUNT forced: count 0 n 3 frees 1 -> next 1, expected 14
+[33961000] ERROR CB7_COUNT forced: count 0 n 4 frees 0 -> next 0, expected 12
+[33961000] ERROR CB7_COUNT forced: count 0 n 4 frees 1 -> next 1, expected 13
+[33961000] ERROR CB7_COUNT forced: count 1 n 1 frees 0 -> next 1, expected 0
+[33961000] ERROR CB7_COUNT forced: count 1 n 1 frees 1 -> next 2, expected 1
+[33961000] ERROR CB7_COUNT forced: count 1 n 2 frees 0 -> next 1, expected 15
+[33961000] ERROR CB7_COUNT forced: count 1 n 2 frees 1 -> next 2, expected 0
+[33961000] ERROR CB7_COUNT forced: count 1 n 3 frees 0 -> next 1, expected 14
+[33961000] ERROR CB7_COUNT forced: count 1 n 3 frees 1 -> next 2, expected 15
+[33961000] ERROR CB7_COUNT forced: count 1 n 4 frees 0 -> next 1, expected 13
+[33961000] ERROR CB7_COUNT forced: count 1 n 4 frees 1 -> next 2, expected 14
+[33961000] ERROR CB7_COUNT forced: count 2 n 1 frees 0 -> next 2, expected 1
+[33961000] ERROR CB7_COUNT forced: count 2 n 1 frees 1 -> next 3, expected 2
+[33961000] ERROR CB7_COUNT forced: count 2 n 2 frees 0 -> next 2, expected 0
+[33961000] ERROR CB7_COUNT forced: count 2 n 2 frees 1 -> next 3, expected 1
+[33961000] ERROR CB7_COUNT forced: count 2 n 3 frees 0 -> next 2, expected 15
+[33961000] ERROR CB7_COUNT forced: count 2 n 3 frees 1 -> next 3, expected 0
+[33961000] ERROR CB7_COUNT forced: count 2 n 4 frees 0 -> next 2, expected 14
+[33961000] ERROR CB7_COUNT forced: count 2 n 4 frees 1 -> next 3, expected 15
+[33961000] ERROR CB7_COUNT forced: count 3 n 1 frees 0 -> next 3, expected 2
+[33961000] ERROR CB7_COUNT forced: count 3 n 1 frees 1 -> next 4, expected 3
+[33961000] ERROR CB7_COUNT forced: count 3 n 2 frees 0 -> next 3, expected 1
+[33961000] ERROR CB7_COUNT forced: count 3 n 2 frees 1 -> next 4, expected 2
+[33961000] ERROR CB7_COUNT forced: count 3 n 3 frees 0 -> next 3, expected 0
+[33961000] ERROR CB7_COUNT forced: count 3 n 3 frees 1 -> next 4, expected 1
+[33961000] ERROR CB7_COUNT forced: count 3 n 4 frees 0 -> next 3, expected 15
+[33961000] ERROR CB7_COUNT forced: count 3 n 4 frees 1 -> next 4, expected 0
+[33961000] ERROR CB7_COUNT forced: count 4 n 1 frees 0 -> next 4, expected 3
+[33961000] ERROR CB7_COUNT forced: count 4 n 1 frees 1 -> next 5, expected 4
+[33961000] ERROR CB7_COUNT forced: count 4 n 2 frees 0 -> next 4, expected 2
+[33961000] ERROR CB7_COUNT forced: count 4 n 2 frees 1 -> next 5, expected 3
+[33961000] ERROR CB7_COUNT forced: count 4 n 3 frees 0 -> next 4, expected 1
+[33961000] ERROR CB7_COUNT forced: count 4 n 3 frees 1 -> next 5, expected 2
+[33961000] ERROR CB7_COUNT forced: count 4 n 4 frees 0 -> next 4, expected 0
+[33961000] ERROR CB7_COUNT forced: count 4 n 4 frees 1 -> next 5, expected 1
+[33961000] ERROR CB7_COUNT forced: count 5 n 1 frees 0 -> next 5, expected 4
+[33961000] ERROR CB7_COUNT forced: count 5 n 1 frees 1 -> next 6, expected 5
+[33961000] ERROR CB7_COUNT forced: count 5 n 2 frees 0 -> next 5, expected 3
+[33961000] ERROR CB7_COUNT forced: count 5 n 2 frees 1 -> next 6, expected 4
+[33961000] ERROR CB7_COUNT forced: count 5 n 3 frees 0 -> next 5, expected 2
+[33961000] ERROR CB7_COUNT forced: count 5 n 3 frees 1 -> next 6, expected 3
+[33961000] ERROR CB7_COUNT forced: count 5 n 4 frees 0 -> next 5, expected 1
+[33961000] ERROR CB7_COUNT forced: count 5 n 4 frees 1 -> next 6, expected 2
+[33961000] ERROR CB7_COUNT forced: count 6 n 1 frees 0 -> next 6, expected 5
+[33961000] ERROR CB7_COUNT forced: count 6 n 1 frees 1 -> next 7, expected 6
+[33961000] ERROR CB7_COUNT forced: count 6 n 2 frees 0 -> next 6, expected 4
+[33961000] ERROR CB7_COUNT forced: count 6 n 2 frees 1 -> next 7, expected 5
+[33961000] ERROR CB7_COUNT forced: count 6 n 3 frees 0 -> next 6, expected 3
+[33961000] ERROR CB7_COUNT forced: count 6 n 3 frees 1 -> next 7, expected 4
+[33961000] ERROR CB7_COUNT forced: count 6 n 4 frees 0 -> next 6, expected 2
+[33961000] ERROR CB7_COUNT forced: count 6 n 4 frees 1 -> next 7, expected 3
+[33961000] ERROR CB7_COUNT forced: count 7 n 1 frees 0 -> next 7, expected 6
+[33961000] ERROR CB7_COUNT forced: count 7 n 1 frees 1 -> next 8, expected 7
+[33961000] ERROR CB7_COUNT forced: count 7 n 2 frees 0 -> next 7, expected 5
+[33961000] ERROR CB7_COUNT forced: count 7 n 2 frees 1 -> next 8, expected 6
+[33961000] ERROR CB7_COUNT forced: count 7 n 3 frees 0 -> next 7, expected 4
+[33961000] ERROR CB7_COUNT forced: count 7 n 3 frees 1 -> next 8, expected 5
+[33961000] ERROR CB7_COUNT forced: count 7 n 4 frees 0 -> next 7, expected 3
+[33961000] ERROR CB7_COUNT forced: count 7 n 4 frees 1 -> next 8, expected 4
+[33961000] ERROR CB7_COUNT forced: count 8 n 1 frees 0 -> next 8, expected 7
+[33961000] ERROR CB7_COUNT forced: count 8 n 1 frees 1 -> next 9, expected 8
+[33961000] ERROR CB7_COUNT forced: count 8 n 2 frees 0 -> next 8, expected 6
+[33961000] ERROR CB7_COUNT forced: count 8 n 2 frees 1 -> next 9, expected 7
+[33961000] ERROR CB7_COUNT forced: count 8 n 3 frees 0 -> next 8, expected 5
+[33961000] ERROR CB7_COUNT forced: count 8 n 3 frees 1 -> next 9, expected 6
+[33961000] ERROR CB7_COUNT forced: count 8 n 4 frees 0 -> next 8, expected 4
+[33961000] ERROR CB7_COUNT forced: count 8 n 4 frees 1 -> next 9, expected 5
+[33961000] ERROR CB7_COUNT forced: count 9 n 1 frees 0 -> next 9, expected 8
+[33961000] ERROR CB7_COUNT forced: count 9 n 1 frees 1 -> next 10, expected 9
+[33961000] ERROR CB7_COUNT forced: count 9 n 2 frees 0 -> next 9, expected 7
+[33961000] ERROR CB7_COUNT forced: count 9 n 2 frees 1 -> next 10, expected 8
+[33961000] ERROR CB7_COUNT forced: count 9 n 3 frees 0 -> next 9, expected 6
+[33961000] ERROR CB7_COUNT forced: count 9 n 3 frees 1 -> next 10, expected 7
+[33961000] ERROR CB7_COUNT forced: count 9 n 4 frees 0 -> next 9, expected 5
+[33962000] ERROR CB7_COUNT forced: count 9 n 4 frees 1 -> next 10, expected 6
+[33962000] ERROR CB7_COUNT forced: count 10 n 1 frees 0 -> next 10, expected 9
+[33962000] ERROR CB7_COUNT forced: count 10 n 1 frees 1 -> next 11, expected 10
+[33962000] ERROR CB7_COUNT forced: count 10 n 2 frees 0 -> next 10, expected 8
+[33962000] ERROR CB7_COUNT forced: count 10 n 2 frees 1 -> next 11, expected 9
+[33962000] ERROR CB7_COUNT forced: count 10 n 3 frees 0 -> next 10, expected 7
+[33962000] ERROR CB7_COUNT forced: count 10 n 3 frees 1 -> next 11, expected 8
+[33962000] ERROR CB7_COUNT forced: count 10 n 4 frees 0 -> next 10, expected 6
+[33962000] ERROR CB7_COUNT forced: count 10 n 4 frees 1 -> next 11, expected 7
+[33962000] ERROR CB7_COUNT forced: count 11 n 1 frees 0 -> next 11, expected 10
+[33962000] ERROR CB7_COUNT forced: count 11 n 1 frees 1 -> next 12, expected 11
+[33962000] ERROR CB7_COUNT forced: count 11 n 2 frees 0 -> next 11, expected 9
+[33962000] ERROR CB7_COUNT forced: count 11 n 2 frees 1 -> next 12, expected 10
+[33962000] ERROR CB7_COUNT forced: count 11 n 3 frees 0 -> next 11, expected 8
+[33962000] ERROR CB7_COUNT forced: count 11 n 3 frees 1 -> next 12, expected 9
+[33962000] ERROR CB7_COUNT forced: count 11 n 4 frees 0 -> next 11, expected 7
+[33962000] ERROR CB7_COUNT forced: count 11 n 4 frees 1 -> next 12, expected 8
+[33962000] ERROR CB7_COUNT forced: count 12 n 1 frees 0 -> next 12, expected 11
+[33962000] ERROR CB7_COUNT forced: count 12 n 1 frees 1 -> next 13, expected 12
+[33962000] ERROR CB7_COUNT forced: count 12 n 2 frees 0 -> next 12, expected 10
+[33962000] ERROR CB7_COUNT forced: count 12 n 2 frees 1 -> next 13, expected 11
+[33962000] ERROR CB7_COUNT forced: count 12 n 3 frees 0 -> next 12, expected 9
+[33962000] ERROR CB7_COUNT forced: count 12 n 3 frees 1 -> next 13, expected 10
+[33962000] ERROR CB7_COUNT forced: count 12 n 4 frees 0 -> next 12, expected 8
+[33962000] ERROR CB7_COUNT forced: count 12 n 4 frees 1 -> next 13, expected 9
+[33962000] ERROR CB7_COUNT forced: count 13 n 1 frees 0 -> next 13, expected 12
+[33962000] ERROR CB7_COUNT forced: count 13 n 1 frees 1 -> next 14, expected 13
+[33962000] ERROR CB7_COUNT forced: count 13 n 2 frees 0 -> next 13, expected 11
+[33962000] ERROR CB7_COUNT forced: count 13 n 2 frees 1 -> next 14, expected 12
+[33962000] ERROR CB7_COUNT forced: count 13 n 3 frees 0 -> next 13, expected 10
+[33962000] ERROR CB7_COUNT forced: count 13 n 3 frees 1 -> next 14, expected 11
+[33962000] ERROR CB7_COUNT forced: count 13 n 4 frees 0 -> next 13, expected 9
+[33962000] ERROR CB7_COUNT forced: count 13 n 4 frees 1 -> next 14, expected 10
+[33962000] ERROR CB7_COUNT forced: count 14 n 1 frees 0 -> next 14, expected 13
+[33962000] ERROR CB7_COUNT forced: count 14 n 1 frees 1 -> next 15, expected 14
+[33962000] ERROR CB7_COUNT forced: count 14 n 2 frees 0 -> next 14, expected 12
+[33962000] ERROR CB7_COUNT forced: count 14 n 2 frees 1 -> next 15, expected 13
+[33962000] ERROR CB7_COUNT forced: count 14 n 3 frees 0 -> next 14, expected 11
+[33962000] ERROR CB7_COUNT forced: count 14 n 3 frees 1 -> next 15, expected 12
+[33962000] ERROR CB7_COUNT forced: count 14 n 4 frees 0 -> next 14, expected 10
+[33962000] ERROR CB7_COUNT forced: count 14 n 4 frees 1 -> next 15, expected 11
+[33962000] ERROR CB7_COUNT forced: count 15 n 1 frees 0 -> next 15, expected 14
+[33962000] ERROR CB7_COUNT forced: count 15 n 1 frees 1 -> next 0, expected 15
+[33962000] ERROR CB7_COUNT forced: count 15 n 2 frees 0 -> next 15, expected 13
+[33962000] ERROR CB7_COUNT forced: count 15 n 2 frees 1 -> next 0, expected 14
+[33962000] ERROR CB7_COUNT forced: count 15 n 3 frees 0 -> next 15, expected 12
+[33962000] ERROR CB7_COUNT forced: count 15 n 3 frees 1 -> next 0, expected 13
+[33962000] ERROR CB7_COUNT forced: count 15 n 4 frees 0 -> next 15, expected 11
+[33962000] ERROR CB7_COUNT forced: count 15 n 4 frees 1 -> next 0, expected 12
+CB7_COUNT: 46 of 90 (count, n, S2 free) cases reached in traffic; 160 cases forced; 128 mismatches
+ERROR: CB7_COUNT: free count = test counter = free entries; forced cases exact
+  ok: CB7_COUNT: every forced case ran
+stats: 335 requests (LD 230, ST 105, LR 0, SC 0, AMO 0), 335 answered; max latency per port: P0 787 P1 581 P2 783 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 41 12 13 30 67 79 66 27
+TEST FAILED: tb_tracker (1 errors)
+tb/common/tb_ports_common.vh:725: $finish called at 33962110 (1ps)

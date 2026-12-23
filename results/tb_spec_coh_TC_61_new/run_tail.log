@@ -1,0 +1,11 @@
+=== TC61: reset with requests at the pins: ignored (cycle 25) ===
+  ok: memory equals the reference: TC61: before the reset
+  ok: TC61: no answer for a request seen during reset
+  ok: TC61: no memory write after the reset
+  ok: memory equals the reference: TC61: after the reset and new traffic
+CASE TC61 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 10 requests (LD 5, ST 5, LR 0, SC 0, AMO 0), 10 answered; max latency per port: P0 8 P1 0 P2 37 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 5 0 5 0 0
+TEST PASSED: tb_spec_coh (10 requests, seed 1)
+tb/common/tb_ports_common.vh:725: $finish called at 31390000 (1ps)
