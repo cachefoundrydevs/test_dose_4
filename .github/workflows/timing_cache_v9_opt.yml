@@ -71,7 +71,7 @@ jobs:
           t=
           for d in /OpenROAD-flow-scripts /opt/OpenROAD-flow-scripts; do if [ -f "$d/flow/scripts/synth.tcl" ]; then t=$d/flow/scripts/synth.tcl; break; fi; done
           [ -n "$t" ] || { echo "synth.tcl not found"; exit 1; }
-          sed -i -E "0,/^(write_json|json -o) /s//rename -scramble-name -seed $SEED {w:\$*} {c:\$*} %u\n&/" "$t"
+          sed -i -E "0,/^(write_json|json -o) /s//yosys rename -scramble-name -seed $SEED {w:\$*} {c:\$*} %u\n&/" "$t"
           grep -n -A1 'scramble-name' "$t"
       - shell: bash
         run: |
