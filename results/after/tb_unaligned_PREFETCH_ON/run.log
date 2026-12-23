@@ -1,0 +1,79 @@
+=== load_miss (cycle 25) ===
+progress: TC0 cycle 5000, 98 sent, 98 answered, idle
+progress: TC0 cycle 10000, 238 sent, 238 answered, idle
+progress: TC0 cycle 15000, 378 sent, 378 answered, idle
+=== lr_miss (cycle 19035) ===
+progress: TC0 cycle 20000, 490 sent, 490 answered, idle
+progress: TC0 cycle 25000, 565 sent, 564 answered, requests outstanding
+progress: TC0 cycle 30000, 665 sent, 665 answered, idle
+=== vc_load (cycle 33054) ===
+progress: TC0 cycle 35000, 728 sent, 727 answered, requests outstanding
+progress: TC0 cycle 40000, 851 sent, 851 answered, idle
+progress: TC0 cycle 45000, 994 sent, 994 answered, idle
+progress: TC0 cycle 50000, 1137 sent, 1137 answered, idle
+progress: TC0 cycle 55000, 1269 sent, 1269 answered, idle
+progress: TC0 cycle 60000, 1412 sent, 1412 answered, idle
+progress: TC0 cycle 65000, 1555 sent, 1555 answered, idle
+progress: TC0 cycle 70000, 1688 sent, 1688 answered, idle
+progress: TC0 cycle 75000, 1819 sent, 1819 answered, idle
+progress: TC0 cycle 80000, 1948 sent, 1948 answered, idle
+progress: TC0 cycle 85000, 2077 sent, 2077 answered, idle
+progress: TC0 cycle 90000, 2210 sent, 2210 answered, idle
+progress: TC0 cycle 95000, 2339 sent, 2339 answered, idle
+=== store_hit (cycle 98896) ===
+progress: TC0 cycle 100000, 2441 sent, 2441 answered, idle
+progress: TC0 cycle 105000, 2441 sent, 2441 answered, idle
+progress: TC0 cycle 110000, 2682 sent, 2682 answered, idle
+progress: TC0 cycle 115000, 3133 sent, 3133 answered, idle
+progress: TC0 cycle 120000, 3588 sent, 3587 answered, requests outstanding
+progress: TC0 cycle 125000, 4042 sent, 4041 answered, requests outstanding
+progress: TC0 cycle 130000, 4492 sent, 4492 answered, idle
+=== store_miss (cycle 134419) ===
+progress: TC0 cycle 135000, 4891 sent, 4891 answered, idle
+progress: TC0 cycle 140000, 5273 sent, 5272 answered, requests outstanding
+progress: TC0 cycle 145000, 5862 sent, 5861 answered, requests outstanding
+progress: TC0 cycle 150000, 6447 sent, 6447 answered, idle
+progress: TC0 cycle 155000, 7025 sent, 7025 answered, idle
+=== vc_store (cycle 155637) ===
+progress: TC0 cycle 160000, 7148 sent, 7147 answered, requests outstanding
+progress: TC0 cycle 165000, 7356 sent, 7355 answered, requests outstanding
+progress: TC0 cycle 170000, 7552 sent, 7552 answered, idle
+progress: TC0 cycle 175000, 7793 sent, 7793 answered, idle
+progress: TC0 cycle 180000, 8048 sent, 8047 answered, requests outstanding
+progress: TC0 cycle 185000, 8297 sent, 8297 answered, idle
+progress: TC0 cycle 190000, 8542 sent, 8541 answered, requests outstanding
+progress: TC0 cycle 195000, 8795 sent, 8795 answered, idle
+progress: TC0 cycle 200000, 9038 sent, 9038 answered, idle
+progress: TC0 cycle 205000, 9293 sent, 9293 answered, idle
+progress: TC0 cycle 210000, 9543 sent, 9543 answered, idle
+progress: TC0 cycle 215000, 9798 sent, 9798 answered, idle
+progress: TC0 cycle 220000, 10041 sent, 10041 answered, idle
+progress: TC0 cycle 225000, 10296 sent, 10296 answered, idle
+progress: TC0 cycle 230000, 10543 sent, 10542 answered, requests outstanding
+=== st_ld_hit (cycle 234474) ===
+progress: TC0 cycle 235000, 10771 sent, 10771 answered, idle
+progress: TC0 cycle 240000, 10771 sent, 10771 answered, idle
+progress: TC0 cycle 245000, 10849 sent, 10849 answered, idle
+progress: TC0 cycle 250000, 11042 sent, 11042 answered, idle
+progress: TC0 cycle 255000, 11236 sent, 11236 answered, idle
+progress: TC0 cycle 260000, 11429 sent, 11429 answered, idle
+=== st_ld_miss (cycle 262014) ===
+progress: TC0 cycle 265000, 11542 sent, 11542 answered, idle
+progress: TC0 cycle 270000, 11778 sent, 11778 answered, idle
+progress: TC0 cycle 275000, 11996 sent, 11996 answered, idle
+  ok: memory equals the reference: end of the test, after a flush
+RESULT load_miss: 245 pairs, 0 wrong (wanted 0), 0 unexpected, 0 on another path
+RESULT load_hit: 245 pairs, 0 wrong (wanted 0), 0 unexpected, 0 on another path
+RESULT lr_miss: 118 pairs, 0 wrong (wanted 0), 0 unexpected, 0 on another path
+RESULT lr_hit: 118 pairs, 0 wrong (wanted 0), 0 unexpected, 0 on another path
+RESULT vc_load: 245 pairs, 0 wrong (wanted 0), 0 unexpected, 0 on another path
+RESULT store_hit: 245 pairs, 0 wrong (wanted 0), 0 unexpected, 0 on another path
+RESULT store_miss: 245 pairs, 0 wrong (wanted 0), 0 unexpected, 0 on another path
+RESULT vc_store: 245 pairs, 0 wrong (wanted 0), 0 unexpected, 0 on another path
+RESULT st_ld_hit: 245 pairs, 0 wrong (wanted 0), 0 unexpected, 0 on another path
+RESULT st_ld_miss: 245 pairs, 0 wrong (wanted 0), 0 unexpected, 0 on another path
+RESULT load hits not in 4 cycles: 0; loads not sent in the cycle after their store: 0; contract errors: 0
+stats: 11996 requests (LD 10535, ST 1225, LR 236, SC 0, AMO 0), 11996 answered; max latency per port: P0 216 P1 40 P2 73 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 10681 51 51 460 360 381 12 0
+TEST PASSED: tb_unaligned (11996 requests, seed 1)
+/tmp/tmp.4PQVp8EKyW/after/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 2766280000 (1ps)
