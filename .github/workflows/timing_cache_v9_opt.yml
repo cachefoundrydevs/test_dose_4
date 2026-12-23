@@ -3,7 +3,7 @@ name: timing cache_v9_opt
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/timing_cache_v9_opt.yml']
+    paths: ['cache_v9_opt/opt/rtl/**', 'cache_v9_opt/trial.txt']
   workflow_dispatch:
 permissions:
   contents: write
@@ -22,11 +22,10 @@ jobs:
         env:
           IN_PERIOD: "240"
           IN_MODULES: l1d_mshr_entry l1d_mshr l1d_snoop_buf l1d_snoop_ctrl l1d_l2_port l1d_bank l1d_top
-          IN_TRIAL: run2
           IN_TOP_PARAMS: ""
         run: |
           set -euo pipefail
-          p="$IN_PERIOD"; m="$IN_MODULES"; t="$IN_TRIAL"; tp="$IN_TOP_PARAMS"
+          p="$IN_PERIOD"; m="$IN_MODULES"; t="$(tr -d '[:space:]' < cache_v9_opt/trial.txt)"; tp="$IN_TOP_PARAMS"
           [[ "$p" =~ ^[0-9]+$ && -n "$m" && "$t" =~ ^[A-Za-z0-9_.-]+$ ]] || { echo "bad request"; exit 1; }
           [[ -z "$tp" || "$tp" =~ ^[A-Za-z0-9_\ ]+$ ]] || { echo "bad top_params"; exit 1; }
           for x in $m; do

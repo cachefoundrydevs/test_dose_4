@@ -1,10 +1,11 @@
 name: cache_v9_opt_full
 # Every test of cache_v8_nc_free/cache_for_vivado/sim (tests_all, _spec, _quick, _long; each line once) and cache_v9/sim (f1, unaligned) on
-# cache_v9_opt/opt/rtl with Icarus, split over 16 jobs. A test that fails is run again on cache_v9_opt/base/rtl. Results: results-cache-v9-opt-full.
+# cache_v9_opt/opt/rtl with Icarus, split over 16 jobs. A test that fails is run again on cache_v9_opt/base/rtl. Starts by itself when
+# cache_v9_opt/opt/rtl changes. Results: branch results-cache-v9-opt-full-<name in cache_v9_opt/trial.txt>.
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/cache_v9_opt_full.yml']
+    paths: ['cache_v9_opt/opt/rtl/**', 'cache_v9_opt/trial.txt']
   workflow_dispatch:
 permissions:
   contents: write
@@ -85,13 +86,16 @@ jobs:
             echo "cache_v9_opt results: $(wc -l < summary_new.txt)  passed: $(grep -c '^PASS' summary_new.txt)  failed: $(grep -c '^FAIL' summary_new.txt)"
             echo "failed on cache_v9_opt, then on cache_v9 (base):"
             grep '^FAIL' summary_new.txt | awk '{print $2}' | while read -r n; do
-              echo "  $n | base: $(cat old/$n/result.txt 2>/dev/null || echo 'no result')"
+              c="DIFFERENT, look at it"
+              if [ -s old/$n/run_tail.log ] && [ -s new/$n/run_tail.log ] && cmp -s <(sed 's#/tmp/old/#/tmp/new/#g' old/$n/run_tail.log) new/$n/run_tail.log; then c="same log end"; fi
+              echo "  $n | base: $(cat old/$n/result.txt 2>/dev/null || echo 'no result') | $c"
             done
           } | tee verdict.txt
           cat verdict.txt >> "$GITHUB_STEP_SUMMARY"
           cd $GITHUB_WORKSPACE
           git config user.name tester && git config user.email tester@users.noreply.github.com
-          git checkout --orphan results-cache-v9-opt-full && git rm -rf . > /dev/null 2>&1 || true
+          B=results-cache-v9-opt-full-$(tr -cd 'A-Za-z0-9_.-' < cache_v9_opt/trial.txt)
+          git checkout --orphan "$B" && git rm -rf . > /dev/null 2>&1 || true
           mkdir -p results && cp -r /tmp/res/. results/
-          git add -f results && git commit -q -m "cache_v9_f1_full run ${{ github.run_id }} [skip ci]"
-          git push -f origin results-cache-v9-opt-full
+          git add -f results && git commit -q -m "cache_v9_opt_full run ${{ github.run_id }} [skip ci]"
+          git push -f origin "$B"
