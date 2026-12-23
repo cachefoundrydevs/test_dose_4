@@ -193,23 +193,22 @@ module l1d_bank_r #(
             r_store_byte_en[byte_en_idx] = r_whole_line || ((byte_en_idx >= r_byte_offset) && (byte_en_idx[OFFSET_WIDTH:0] < r_access_end_byte));
     end
     always @(posedge clk) begin : r_to_s1_proc
+        s1_valid    <= r_valid;
+        s1_kind     <= r_kind;
+        s1_seat     <= r_seat;
+        s1_req      <= r_req;
+        s1_mshr_id      <= r_mshr_id;
+        s1_line_addr     <= r_line_addr;
+        s1_maintenance_way     <= r_maintenance_way;
+        s1_maintenance_is_flush      <= r_maintenance_is_flush;
+        s1_snp_inv     <= r_snp_inv;
+        s1_snp_id      <= r_snp_id;
+        s1_kill     <= r_kill;
+        s1_coded_tags <= r_coded_tags;
+        s1_coded_lines    <= r_coded_lines;
+        s1_store_byte_en  <= r_store_byte_en;
         if (rst) begin
             s1_valid <= 1'b0;
-        end else begin
-            s1_valid    <= r_valid;
-            s1_kind     <= r_kind;
-            s1_seat     <= r_seat;
-            s1_req      <= r_req;
-            s1_mshr_id      <= r_mshr_id;
-            s1_line_addr     <= r_line_addr;
-            s1_maintenance_way     <= r_maintenance_way;
-            s1_maintenance_is_flush      <= r_maintenance_is_flush;
-            s1_snp_inv     <= r_snp_inv;
-            s1_snp_id      <= r_snp_id;
-            s1_kill     <= r_kill;
-            s1_coded_tags <= r_coded_tags;
-            s1_coded_lines    <= r_coded_lines;
-            s1_store_byte_en  <= r_store_byte_en;
         end
     end
 endmodule

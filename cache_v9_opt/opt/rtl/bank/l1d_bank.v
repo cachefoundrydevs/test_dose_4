@@ -178,6 +178,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
     wire [SEAT_IDX_WIDTH-1:0]       s2_seat;
     wire [REQ_WIDTH-1:0]        s2_req;
     wire [MSHR_ID_WIDTH-1:0]    s2_mshr_id;
+    wire [TRAIN_TRIPLE_WIDTH-3:0] s2_page_offset_inverted;
     wire [LINE_ADDR_WIDTH-1:0]  s2_line_addr;
     wire                    s2_snp_inv;
     wire [SNP_BUF_IDX_WIDTH-1:0]     s2_snp_id;
@@ -253,7 +254,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
     wire [WAY_WIDTH-1:0]        s3_way;
     wire [LINE_WIDTH-1:0]       s3_old_line;
     wire [LINE_BYTES-1:0]   s3_amo_byte_en;
-    wire [OFFSET_WIDTH-1:0]     s3_amo_byte_offset;
+    wire [WRITE_DATA_WIDTH/8-1:0] s3_amo_rotate_onehot;
     wire [WRITE_DATA_WIDTH-1:0] s3_amo_new_word;
     wire                    s2_train_sent;
     wire [LINE_WIDTH-1:0]       s3_merged_line;
@@ -443,7 +444,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .refill_held (refill_held), .reservation_clear_valid (reservation_clear_valid), .reservation_clear_line (reservation_clear_line),
         .clear_line_is_s2_line (clear_line_is_s2_line), .clear_line_is_reservation (clear_line_is_reservation),
         .vector_read_slot (vector_read_slot), .vector_read_line_data (vector_read_line_data),
-        .s2_valid (s2_valid), .s2_kind (s2_kind), .s2_seat (s2_seat), .s2_req (s2_req), .s2_mshr_id (s2_mshr_id),
+        .s2_valid (s2_valid), .s2_kind (s2_kind), .s2_seat (s2_seat), .s2_req (s2_req), .s2_page_offset_inverted (s2_page_offset_inverted), .s2_mshr_id (s2_mshr_id),
         .s2_line_addr (s2_line_addr), .s2_snp_inv (s2_snp_inv), .s2_snp_id (s2_snp_id),
         .s2_hit (s2_hit), .s2_sc_fail (s2_sc_fail), .s2_snp_hit (s2_snp_hit), .s2_snp_hands_data (s2_snp_hands_data), .s2_way (s2_way),
         .s2_token_held (s2_token_held), .s2_refill_is_swap (s2_refill_is_swap), .s2_kill (s2_kill),
@@ -462,7 +463,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
     );
     l1d_bank_s2 #(`L1D_PARAMS_PASS, .BANK_ID(BANK_ID)) u_bank_s2 (
         .clk (clk), .rst (rst),
-        .s2_valid (s2_valid), .s2_kind (s2_kind), .s2_seat (s2_seat), .s2_req (s2_req), .s2_mshr_id (s2_mshr_id),
+        .s2_valid (s2_valid), .s2_kind (s2_kind), .s2_seat (s2_seat), .s2_req (s2_req), .s2_page_offset_inverted (s2_page_offset_inverted), .s2_mshr_id (s2_mshr_id),
         .s2_line_addr (s2_line_addr), .s2_snp_inv (s2_snp_inv),
         .s2_hit (s2_hit), .s2_sc_fail (s2_sc_fail), .s2_snp_hit (s2_snp_hit), .s2_snp_hands_data (s2_snp_hands_data), .s2_way (s2_way),
         .s2_token_held (s2_token_held), .s2_refill_is_swap (s2_refill_is_swap), .s2_kill (s2_kill),
@@ -501,7 +502,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .snp_action_valid (snp_action_valid), .snp_action_code (snp_action_code), .snp_action_wait_id (snp_action_wait_id),
         .vc_snp_hit (vc_snp_hit), .vc_insert (vc_insert), .vc_release (vc_release),
         .s3_amo_valid (s3_amo_valid), .s3_line_addr (s3_line_addr), .s3_way (s3_way), .s3_old_line (s3_old_line),
-        .s3_amo_byte_en (s3_amo_byte_en), .s3_amo_byte_offset (s3_amo_byte_offset), .s3_amo_new_word (s3_amo_new_word),
+        .s3_amo_byte_en (s3_amo_byte_en), .s3_amo_rotate_onehot (s3_amo_rotate_onehot), .s3_amo_new_word (s3_amo_new_word),
         .s2_train_sent (s2_train_sent), .train_valid (train_valid), .train_port (train_port), .train_pc (train_pc),
         .train_addr (train_addr), .train_triple_offset (train_triple_offset), .train_is_store (train_is_store), .train_miss (train_miss),
         .train_pf_hit (train_pf_hit), .train_no_train (train_no_train),
@@ -511,7 +512,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
     );
     l1d_bank_s3 #(`L1D_PARAMS_PASS, .BANK_ID(BANK_ID)) u_bank_s3 (
         .clk (clk), .rst (rst),
-        .s3_old_line (s3_old_line), .s3_amo_byte_en (s3_amo_byte_en), .s3_amo_byte_offset (s3_amo_byte_offset), .s3_amo_new_word (s3_amo_new_word), .s3_merged_line (s3_merged_line),
+        .s3_old_line (s3_old_line), .s3_amo_byte_en (s3_amo_byte_en), .s3_amo_rotate_onehot (s3_amo_rotate_onehot), .s3_amo_new_word (s3_amo_new_word), .s3_merged_line (s3_merged_line),
         .s2_rsp_valid (s2_rsp_valid), .s2_rsp_packet (s2_rsp_packet), .s2_seat (s2_seat),
         .mshr_rsp_valid (mshr_rsp_valid), .mshr_rsp_packet (mshr_rsp_packet), .mshr_rsp_seat (mshr_rsp_seat), .mshr_rsp_taken (mshr_rsp_taken),
         .miss_rsp_push_ok (miss_rsp_push_ok), .lsu_response_fifo_free_0 (lsu_response_fifo_free_0), .lsu_response_fifo_free_1 (lsu_response_fifo_free_1),
@@ -585,7 +586,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .allocate_rob_index       (s2_rob_idx),
         .allocate_port            (s2_port),
         .allocate_byte_offset     (s2_byte_offset),
-        .allocate_store_data      (s2_store_data),
+        .allocate_store_rot       (s2_store_line_data[WRITE_DATA_WIDTH-1:0]),
         .can_allocate             (mshr_can_allocate),
         .allocate_entry_id        (mshr_allocate_entry_id),
         .prefetch_can_allocate    (prefetch_can_allocate),

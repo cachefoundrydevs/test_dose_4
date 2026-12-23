@@ -148,6 +148,12 @@ module l1d_meta_flops #(
         end
     end
     always @(posedge clk) begin : meta_held_write_proc
+        pend_state_set <= state_write_set;
+        pend_state_value <= state_write_way_value;
+        pend_plru_set  <= plru_write_set;
+        pend_plru_way_value <= plru_write_way_value;
+        pend_pf_set    <= pf_write_set;
+        pend_pf_value    <= pf_write_value;
         if (rst) begin
             for (set_idx = 0; set_idx < SETS; set_idx = set_idx + 1) begin
                 states_held[set_idx] <= {2*WAYS{1'b0}};
@@ -163,15 +169,9 @@ module l1d_meta_flops #(
                 plru_held[set_idx]   <= plru[set_idx];
                 pf_held[set_idx]     <= pf_bit[set_idx];
             end
-            pend_state_set <= state_write_set;
             pend_state_en  <= state_write_way_enable;
-            pend_state_value <= state_write_way_value;
-            pend_plru_set  <= plru_write_set;
             pend_plru_en   <= plru_write_way_enable;
-            pend_plru_way_value <= plru_write_way_value;
-            pend_pf_set    <= pf_write_set;
             pend_pf_en     <= pf_write_way_enable;
-            pend_pf_value    <= pf_write_value;
         end
     end
     end

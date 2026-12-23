@@ -14,7 +14,7 @@ module l1d_bank_s1 #(
     sc_reservation_matches, reservation_line_addr,
     refill_held, reservation_clear_valid, reservation_clear_line, clear_line_is_s2_line, clear_line_is_reservation,
     vector_read_slot, vector_read_line_data,
-    s2_valid, s2_kind, s2_seat, s2_req, s2_mshr_id, s2_line_addr, s2_snp_inv, s2_snp_id,
+    s2_valid, s2_kind, s2_seat, s2_req, s2_page_offset_inverted, s2_mshr_id, s2_line_addr, s2_snp_inv, s2_snp_id,
     s2_hit, s2_sc_fail, s2_snp_hit, s2_snp_hands_data, s2_way, s2_token_held, s2_refill_is_swap, s2_kill,
     s2_load_words, s2_lines, s2_store_line_data,
     s2_victim_wb_pend, s2_victim_keep, s2_victim_valid, s2_victim_dirty, s2_victim_shared, s2_victim_line_addr, s2_victim_vc_slot,
@@ -27,6 +27,7 @@ module l1d_bank_s1 #(
 );
     `include "l1d_encodings.vh"
     `include "l1d_fields.vh"
+    localparam TRAIN_PAGE_OFFSET_WIDTH = $clog2(`L1D_PF_PAGE_BYTES);
     localparam [BANK_WIDTH-1:0]   BANK_FIELD = BANK_ID;
     localparam DATA_SYNDROME_WIDTH   = WAYS * GRANULES * DATA_HAMMING_WIDTH;
     localparam TAG_SYNDROME_WIDTH  = WAYS * TAG_HAMMING_WIDTH;
@@ -73,6 +74,7 @@ module l1d_bank_s1 #(
     output reg  [SEAT_IDX_WIDTH-1:0]           s2_seat;
     output reg  [REQ_WIDTH-1:0]            s2_req;
     output reg  [MSHR_ID_WIDTH-1:0]        s2_mshr_id;
+    output reg  [TRAIN_PAGE_OFFSET_WIDTH-1:0]   s2_page_offset_inverted;
     output reg  [LINE_ADDR_WIDTH-1:0]      s2_line_addr;
     output reg                         s2_snp_inv;
     output reg  [SNP_BUF_IDX_WIDTH-1:0]         s2_snp_id;
@@ -524,10 +526,14 @@ module l1d_bank_s1 #(
                                    (event_is_walk && (s1_maintenance_is_flush == MAINTENANCE_FLUSH) && walk_way_onehot[write_way_idx]);
         end
     endgenerate
-    wire [LINE_WIDTH-1:0]     store_data_extended;
-    wire [LINE_WIDTH-1:0]     store_line_data;
-    assign store_data_extended = {{(LINE_WIDTH-WRITE_DATA_WIDTH){1'b0}}, s1_write_data};
-    assign store_line_data  = s1_whole_line ? vector_read_line_data : (store_data_extended << {s1_byte_offset, 3'b000});
+    localparam STORE_WORDS_PER_LINE = LINE_WIDTH / WRITE_DATA_WIDTH;
+    localparam STORE_LOW_WIDTH      = $clog2(WRITE_DATA_WIDTH / 8);
+    wire [LINE_WIDTH-1:0]         store_line_data;
+    wire [2*WRITE_DATA_WIDTH-1:0] store_word_shifted;
+    wire [WRITE_DATA_WIDTH-1:0]   store_word_rotated;
+    assign store_word_shifted = {{WRITE_DATA_WIDTH{1'b0}}, s1_write_data} << {s1_byte_offset[STORE_LOW_WIDTH-1:0], 3'b000};
+    assign store_word_rotated = store_word_shifted[WRITE_DATA_WIDTH-1:0] | store_word_shifted[2*WRITE_DATA_WIDTH-1:WRITE_DATA_WIDTH];
+    assign store_line_data  = s1_whole_line ? vector_read_line_data : {STORE_WORDS_PER_LINE{store_word_rotated}};
     wire [WAYS*WRITE_DATA_WIDTH-1:0] s1_load_words;
     genvar word_way_idx;
     generate
@@ -594,9 +600,9 @@ module l1d_bank_s1 #(
         end
     endgenerate
     always @(posedge clk) begin : onehot_copy_proc
+        s2_way_onehot_copy     <= {S2_WAY_COPIES{s1_way_onehot}};
+        s2_mshr_id_onehot_copy <= {GRANULES{s1_mshr_id_onehot}};
         if (rst) begin
-            s2_way_onehot_copy <= {S2_WAY_COPIES{s2_way_decoded}};
-            s2_mshr_id_onehot_copy <= {GRANULES{s2_mshr_id_decoded}};
             s2_kind_onehot_copy[KIND_LSU]    <= 1'b0;
             s2_kind_onehot_copy[KIND_REFILL] <= 1'b0;
             s2_kind_onehot_copy[KIND_MAINTENANCE]  <= 1'b0;
@@ -606,8 +612,6 @@ module l1d_bank_s1 #(
             s2_keep_byte_sel              <= {LINE_BYTES{1'b0}};
             s2_keep_way_sel               <= {(GRANULES*WAYS){1'b0}};
         end else begin
-            s2_way_onehot_copy <= {S2_WAY_COPIES{s1_way_onehot}};
-            s2_mshr_id_onehot_copy <= {GRANULES{s1_mshr_id_onehot}};
             s2_kind_onehot_copy[KIND_LSU]    <= s1_lsu;
             s2_kind_onehot_copy[KIND_REFILL] <= s1_refill;
             s2_kind_onehot_copy[KIND_MAINTENANCE]  <= s1_maintenance_valid;
@@ -619,57 +623,59 @@ module l1d_bank_s1 #(
         end
     end
     always @(posedge clk) begin : s1_to_s2_proc
+        s2_valid       <= s1_valid;
+        s2_kind        <= s1_kind;
+        s2_seat        <= s1_seat;
+        s2_req         <= s1_req;
+        s2_mshr_id         <= s1_mshr_id;
+        s2_line_addr        <= s1_line_addr;
+        s2_snp_inv        <= s1_snp_inv;
+        s2_snp_id         <= s1_snp_id;
+        s2_hit         <= s1_hit;
+        s2_sc_fail      <= s1_sc_fail;
+        s2_snp_hit     <= s1_snp && tag_hit;
+        s2_snp_hands_data        <= snp_hands_data;
+        s2_way         <= s1_way;
+        s2_token_held        <= refill_held || maintenance_held;
+        s2_refill_is_swap        <= install_is_swap;
+        s2_kill        <= s1_kill;
+        s2_load_words       <= s1_load_words;
+        s2_lines       <= s1_lines;
+        s2_store_line_data      <= store_line_data;
+        s2_victim_wb_pend      <= s1_maintenance_valid;
+        s2_victim_keep         <= s1_maintenance_valid && (s1_maintenance_is_flush == MAINTENANCE_CLEAN);
+        s2_tag_hit     <= s1_lsu && tag_hit;
+        s2_pf_hit      <= pf_demand_hit;
+        s2_data_syndrome   <= data_syndrome;
+        s2_data_granule_correctable    <= data_granule_correctable;
+        s2_data_way_correctable     <= data_way_correctable;
+        s2_data_way_uncorrectable     <= data_way_uncorrectable;
+        s2_stored_check <= s1_stored_check;
+        s2_tag_syndrome    <= tag_syndrome;
+        s2_tag_correctable_raw     <= tag_correctable_raw;
+        s2_tag_correctable      <= tag_correctable;
+        s2_tag_uncorrectable      <= tag_uncorrectable;
+        s2_tag_blocked <= s1_lsu && !s1_kill && !s1_pf && tag_err_any;
+        s2_tags        <= s1_tags;
+        if (s1_maintenance_valid) begin
+            s2_victim_valid  <= walk_gives_up_line;
+            s2_victim_dirty  <= (REPORT_CLEAN_EVICT != 0) ? walk_dirty : 1'b1;
+            s2_victim_shared <= 1'b0;
+            s2_victim_line_addr   <= walk_line_addr;
+            s2_victim_vc_slot    <= vc_free_slot;
+        end else begin
+            s2_victim_valid  <= victim_valid;
+            s2_victim_dirty  <= victim_dirty;
+            s2_victim_shared <= (victim_state == STATE_SHARED);
+            s2_victim_line_addr   <= victim_line_addr;
+            s2_victim_vc_slot    <= refill_vc_slot;
+        end
         if (rst) begin
             s2_valid <= 1'b0;
-        end else begin
-            s2_valid       <= s1_valid;
-            s2_kind        <= s1_kind;
-            s2_seat        <= s1_seat;
-            s2_req         <= s1_req;
-            s2_mshr_id         <= s1_mshr_id;
-            s2_line_addr        <= s1_line_addr;
-            s2_snp_inv        <= s1_snp_inv;
-            s2_snp_id         <= s1_snp_id;
-            s2_hit         <= s1_hit;
-            s2_sc_fail      <= s1_sc_fail;
-            s2_snp_hit     <= s1_snp && tag_hit;
-            s2_snp_hands_data        <= snp_hands_data;
-            s2_way         <= s1_way;
-            s2_token_held        <= refill_held || maintenance_held;
-            s2_refill_is_swap        <= install_is_swap;
-            s2_kill        <= s1_kill;
-            s2_load_words       <= s1_load_words;
-            s2_lines       <= s1_lines;
-            s2_store_line_data      <= store_line_data;
-            s2_victim_wb_pend      <= s1_maintenance_valid;
-            s2_victim_keep         <= s1_maintenance_valid && (s1_maintenance_is_flush == MAINTENANCE_CLEAN);
-            s2_tag_hit     <= s1_lsu && tag_hit;
-            s2_pf_hit      <= pf_demand_hit;
-            s2_data_syndrome   <= data_syndrome;
-            s2_data_granule_correctable    <= data_granule_correctable;
-            s2_data_way_correctable     <= data_way_correctable;
-            s2_data_way_uncorrectable     <= data_way_uncorrectable;
-            s2_stored_check <= s1_stored_check;
-            s2_tag_syndrome    <= tag_syndrome;
-            s2_tag_correctable_raw     <= tag_correctable_raw;
-            s2_tag_correctable      <= tag_correctable;
-            s2_tag_uncorrectable      <= tag_uncorrectable;
-            s2_tag_blocked <= s1_lsu && !s1_kill && !s1_pf && tag_err_any;
-            s2_tags        <= s1_tags;
-            if (s1_maintenance_valid) begin
-                s2_victim_valid  <= walk_gives_up_line;
-                s2_victim_dirty  <= (REPORT_CLEAN_EVICT != 0) ? walk_dirty : 1'b1;
-                s2_victim_shared <= 1'b0;
-                s2_victim_line_addr   <= walk_line_addr;
-                s2_victim_vc_slot    <= vc_free_slot;
-            end else begin
-                s2_victim_valid  <= victim_valid;
-                s2_victim_dirty  <= victim_dirty;
-                s2_victim_shared <= (victim_state == STATE_SHARED);
-                s2_victim_line_addr   <= victim_line_addr;
-                s2_victim_vc_slot    <= refill_vc_slot;
-            end
         end
+    end
+    always @(posedge clk) begin : page_offset_proc
+        s2_page_offset_inverted <= ~{s1_line_addr[TRAIN_PAGE_OFFSET_WIDTH-OFFSET_WIDTH-1:0], s1_byte_offset};
     end
 endmodule
 `default_nettype wire

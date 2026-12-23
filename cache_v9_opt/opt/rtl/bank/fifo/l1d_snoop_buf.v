@@ -51,7 +51,7 @@ module l1d_snoop_buf #(`L1D_PARAMS) (
     reg [LINE_ADDR_WIDTH-1:0] entry_line_addr_q  [0:ENTRIES-1];
     reg                   entry_invalidate_q  [0:ENTRIES-1];
     reg [WAIT_ID_WIDTH-1:0]       entry_wait_id_q [0:ENTRIES-1];
-    reg [ENTRIES-1:0]           same_line_q  [0:ENTRIES-1];
+    reg [ENTRIES-1:0]           wait_behind_q  [0:ENTRIES-1];
     reg [ENTRIES-1:0]           entry_wb_hold_q;
     wire [ENTRIES-1:0]        entry_used;
     wire [ENTRIES-1:0]        free_entry_onehot;
@@ -80,7 +80,6 @@ module l1d_snoop_buf #(`L1D_PARAMS) (
     wire [ENTRIES-1:0]   entry_in_flight;
     reg  [ENTRIES-1:0]   candidate_mask;
     integer candidate_idx;
-    integer other_idx;
     genvar entry_idx;
     generate
         for (entry_idx = 0; entry_idx < ENTRIES; entry_idx = entry_idx + 1) begin : g_entry
@@ -90,11 +89,9 @@ module l1d_snoop_buf #(`L1D_PARAMS) (
     endgenerate
     always @* begin
         for (candidate_idx = 0; candidate_idx < ENTRIES; candidate_idx = candidate_idx + 1) begin
-            candidate_mask[candidate_idx] = entry_valid_q[candidate_idx] && (entry_state_q[candidate_idx] == SNP_HEAD_READY) && !amo_read_in_pipeline &&
-                                            !entry_wb_hold_q[candidate_idx];
-            for (other_idx = 0; other_idx < ENTRIES; other_idx = other_idx + 1)
-                if (other_idx != candidate_idx && entry_valid_q[other_idx] && older_than_flat[other_idx*ENTRIES + candidate_idx] && same_line_q[other_idx][candidate_idx])
-                    candidate_mask[candidate_idx] = 1'b0;
+            candidate_mask[candidate_idx] = (entry_state_q[candidate_idx] == SNP_HEAD_READY) && !amo_read_in_pipeline &&
+                                            !entry_wb_hold_q[candidate_idx] &&
+                                            !(|wait_behind_q[candidate_idx]);
         end
     end
     wire any_candidate;
@@ -204,17 +201,24 @@ module l1d_snoop_buf #(`L1D_PARAMS) (
                                                                                                        : entry_line_wb_pending[hold_entry_idx];
         end
     end
+    reg  [ENTRIES-1:0] entry_freed_now;
+    integer            freed_entry_idx;
+    always @* begin : entry_freed_proc
+        for (freed_entry_idx = 0; freed_entry_idx < ENTRIES; freed_entry_idx = freed_entry_idx + 1)
+            entry_freed_now[freed_entry_idx] = s2_action_valid && (s2_action_code == SNP_ACTION_DONE) &&
+                                               (s2_action_entry_id == freed_entry_idx[SNP_BUF_IDX_WIDTH-1:0]);
+    end
     integer state_entry_idx;
     integer pair_entry_idx;
     always @(posedge clk) begin
         if (rst) begin
             for (state_entry_idx = 0; state_entry_idx < ENTRIES; state_entry_idx = state_entry_idx + 1) begin
                 entry_valid_q[state_entry_idx]  <= 1'b0;
-                entry_state_q[state_entry_idx]  <= SNP_HEAD_READY;
+                entry_state_q[state_entry_idx]  <= SNP_HEAD_IN_FLIGHT;
                 entry_line_addr_q[state_entry_idx]  <= {LINE_ADDR_WIDTH{1'b0}};
                 entry_invalidate_q[state_entry_idx]  <= 1'b0;
                 entry_wait_id_q[state_entry_idx] <= {WAIT_ID_WIDTH{1'b0}};
-                same_line_q[state_entry_idx]  <= {ENTRIES{1'b1}};
+                wait_behind_q[state_entry_idx]  <= {ENTRIES{1'b0}};
             end
         end else begin
             for (state_entry_idx = 0; state_entry_idx < ENTRIES; state_entry_idx = state_entry_idx + 1) begin
@@ -230,17 +234,17 @@ module l1d_snoop_buf #(`L1D_PARAMS) (
                     entry_invalidate_q[state_entry_idx] <= new_snoop_invalidate;
                 end
                 for (pair_entry_idx = 0; pair_entry_idx < ENTRIES; pair_entry_idx = pair_entry_idx + 1) begin
-                    if (pair_entry_idx != state_entry_idx) begin
-                        if (allocate_now && free_entry_onehot[state_entry_idx])       same_line_q[state_entry_idx][pair_entry_idx] <= new_line_matches_entry[pair_entry_idx];
-                        else if (allocate_now && free_entry_onehot[pair_entry_idx]) same_line_q[state_entry_idx][pair_entry_idx] <= new_line_matches_entry[state_entry_idx];
-                    end
+                    if (entry_freed_now[pair_entry_idx] || (pair_entry_idx == state_entry_idx))
+                        wait_behind_q[state_entry_idx][pair_entry_idx] <= 1'b0;
+                    else if (allocate_now && free_entry_onehot[state_entry_idx])
+                        wait_behind_q[state_entry_idx][pair_entry_idx] <= entry_valid_q[pair_entry_idx] && new_line_matches_entry[pair_entry_idx];
                 end
                 if (offer_granted && oldest_candidate_onehot[state_entry_idx])
                     entry_state_q[state_entry_idx] <= SNP_HEAD_IN_FLIGHT;
                 if (s2_action_valid && (s2_action_entry_id == state_entry_idx[SNP_BUF_IDX_WIDTH-1:0])) begin
                     if (s2_action_code == SNP_ACTION_DONE) begin
                         entry_valid_q[state_entry_idx] <= 1'b0;
-                        entry_state_q[state_entry_idx] <= SNP_HEAD_READY;
+                        entry_state_q[state_entry_idx] <= SNP_HEAD_IN_FLIGHT;
                     end else begin
                         entry_state_q[state_entry_idx]  <= pick_wait_state(s2_action_code, s2_action_wait_id);
                         entry_wait_id_q[state_entry_idx] <= s2_action_wait_id;

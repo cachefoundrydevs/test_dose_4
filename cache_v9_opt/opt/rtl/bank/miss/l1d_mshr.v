@@ -5,7 +5,7 @@ module l1d_mshr #(`L1D_PARAMS) (
     clk, rst,
     lookup_line_addr_next, lookup_line_addr, lookup_hit, lookup_entry_id, lookup_entry_has_data,
     allocate_valid, allocate_line_addr, allocate_is_swap, allocate_swap_line_data, allocate_swap_dirty, allocate_swap_shared, allocate_swap_vc_slot,
-    allocate_unique_read, allocate_seat, allocate_is_write, allocate_no_response, allocate_is_prefetch, allocate_access_size, allocate_master_id, allocate_rob_index, allocate_port, allocate_byte_offset, allocate_store_data, can_allocate, allocate_entry_id, prefetch_can_allocate,
+    allocate_unique_read, allocate_seat, allocate_is_write, allocate_no_response, allocate_is_prefetch, allocate_access_size, allocate_master_id, allocate_rob_index, allocate_port, allocate_byte_offset, allocate_store_rot, can_allocate, allocate_entry_id, prefetch_can_allocate,
     l2_read_request_valid, l2_read_request_ready, l2_read_request_line_addr, l2_read_request_entry_id, l2_read_request_unique,
     l2_fill_valid, l2_fill_entry_id, l2_fill_line_data, l2_fill_error, l2_fill_shared, l2_fill_dirty,
     response_valid, response_packet, response_seat, response_taken,
@@ -42,7 +42,7 @@ module l1d_mshr #(`L1D_PARAMS) (
     input  wire [ROB_IDX_WIDTH-1:0]         allocate_rob_index;
     input  wire [PORT_IDX_WIDTH-1:0]           allocate_port;
     input  wire [OFFSET_WIDTH-1:0]         allocate_byte_offset;
-    input  wire [WRITE_DATA_WIDTH-1:0] allocate_store_data;
+    input  wire [WRITE_DATA_WIDTH-1:0] allocate_store_rot;
     output wire                        can_allocate;
     output wire [MSHR_ID_WIDTH-1:0]        allocate_entry_id;
     output wire                        prefetch_can_allocate;
@@ -302,13 +302,12 @@ module l1d_mshr #(`L1D_PARAMS) (
     localparam ACCESS_BEAT_IDX_WIDTH = OFFSET_WIDTH - BEAT_OFFSET_WIDTH;
     localparam BEATS_PER_LINE = LINE_BYTES / BEAT_BYTES;
     localparam ACCESS_WINDOW_BYTES = BEAT_BYTES + STORE_WORD_BYTES - 1;
-    reg  [WRITE_DATA_WIDTH-1:0]    allocate_store_rot;
     reg  [ACCESS_WINDOW_BYTES-1:0] allocate_window_mask;
     reg  [BEATS_PER_LINE-1:0]      allocate_beat_onehot;
     reg  [STORE_WORD_BYTES-1:0]    allocate_rotate_onehot;
     reg  [BEAT_BYTES-1:0]          offset_in_beat_onehot;
     reg  [STORE_WORD_BYTES-1:0]    access_size_mask;
-    integer onehot_idx, window_byte_idx, access_byte_idx, rot_byte_idx, rot_sel_idx;
+    integer onehot_idx, window_byte_idx, access_byte_idx;
     always @* begin : access_decode_proc
         for (onehot_idx = 0; onehot_idx < BEATS_PER_LINE; onehot_idx = onehot_idx + 1)
             allocate_beat_onehot[onehot_idx] = (allocate_byte_offset[OFFSET_WIDTH-1:BEAT_OFFSET_WIDTH] == onehot_idx[ACCESS_BEAT_IDX_WIDTH-1:0]);
@@ -325,12 +324,56 @@ module l1d_mshr #(`L1D_PARAMS) (
                     allocate_window_mask[window_byte_idx] = allocate_window_mask[window_byte_idx] |
                         (offset_in_beat_onehot[window_byte_idx-access_byte_idx] & access_size_mask[access_byte_idx]);
         end
-        for (rot_byte_idx = 0; rot_byte_idx < STORE_WORD_BYTES; rot_byte_idx = rot_byte_idx + 1) begin
-            allocate_store_rot[rot_byte_idx*8 +: 8] = 8'h00;
-            for (rot_sel_idx = 0; rot_sel_idx < STORE_WORD_BYTES; rot_sel_idx = rot_sel_idx + 1)
-                allocate_store_rot[rot_byte_idx*8 +: 8] = allocate_store_rot[rot_byte_idx*8 +: 8] |
-                    ({8{allocate_rotate_onehot[rot_sel_idx]}} & allocate_store_data[((rot_byte_idx + STORE_WORD_BYTES - rot_sel_idx) % STORE_WORD_BYTES)*8 +: 8]);
+    end
+    wire [ENTRIES*ACCESS_WINDOW_BYTES-1:0] entry_window_mask;
+    wire [ENTRIES*BEATS_PER_LINE-1:0]      entry_beat_onehot;
+    wire [ENTRIES*STORE_WORD_BYTES-1:0]   entry_rotate_onehot;
+    reg  [ACCESS_WINDOW_BYTES-1:0]  fill_window_mask;
+    reg  [BEATS_PER_LINE-1:0]       fill_beat_onehot;
+    reg  [STORE_WORD_BYTES-1:0]    fill_rotate_onehot;
+    reg  [LINE_BYTES-1:0]           fill_byte_mask;
+    reg  [WRITE_DATA_WIDTH-1:0]     fill_lanes_next;
+    reg  [WRITE_DATA_WIDTH-1:0]     fill_lanes_q;
+    reg  [STORE_WORD_BYTES-1:0]    fill_rotate_onehot_q;
+    reg  [WRITE_DATA_WIDTH-1:0]     fill_load_data;
+    integer fill_entry_idx;
+    integer fill_byte_idx, fill_beat_idx;
+    integer fill_lane_idx, fill_word_idx;
+    integer fill_answer_idx, fill_rotate_idx;
+    always @* begin : fill_access_pick_proc
+        fill_window_mask   = {ACCESS_WINDOW_BYTES{1'b0}};
+        fill_beat_onehot   = {BEATS_PER_LINE{1'b0}};
+        fill_rotate_onehot = {STORE_WORD_BYTES{1'b0}};
+        for (fill_entry_idx = 0; fill_entry_idx < ENTRIES; fill_entry_idx = fill_entry_idx + 1) begin
+            fill_window_mask   = fill_window_mask   | ({ACCESS_WINDOW_BYTES{l2_fill_entry_id == fill_entry_idx}} & entry_window_mask[fill_entry_idx*ACCESS_WINDOW_BYTES +: ACCESS_WINDOW_BYTES]);
+            fill_beat_onehot   = fill_beat_onehot   | ({BEATS_PER_LINE{l2_fill_entry_id == fill_entry_idx}}      & entry_beat_onehot[fill_entry_idx*BEATS_PER_LINE +: BEATS_PER_LINE]);
+            fill_rotate_onehot = fill_rotate_onehot | ({STORE_WORD_BYTES{l2_fill_entry_id == fill_entry_idx}}   & entry_rotate_onehot[fill_entry_idx*STORE_WORD_BYTES +: STORE_WORD_BYTES]);
         end
+    end
+    always @* begin : fill_lanes_proc
+        for (fill_byte_idx = 0; fill_byte_idx < LINE_BYTES; fill_byte_idx = fill_byte_idx + 1) begin
+            fill_byte_mask[fill_byte_idx] = 1'b0;
+            for (fill_beat_idx = 0; fill_beat_idx < BEATS_PER_LINE; fill_beat_idx = fill_beat_idx + 1)
+                if ((fill_byte_idx >= fill_beat_idx*BEAT_BYTES) && (fill_byte_idx - fill_beat_idx*BEAT_BYTES < ACCESS_WINDOW_BYTES))
+                    fill_byte_mask[fill_byte_idx] = fill_byte_mask[fill_byte_idx] |
+                        (fill_beat_onehot[fill_beat_idx] & fill_window_mask[fill_byte_idx - fill_beat_idx*BEAT_BYTES]);
+        end
+        fill_lanes_next = {WRITE_DATA_WIDTH{1'b0}};
+        for (fill_lane_idx = 0; fill_lane_idx < STORE_WORD_BYTES; fill_lane_idx = fill_lane_idx + 1)
+            for (fill_word_idx = 0; fill_word_idx < LINE_BYTES/STORE_WORD_BYTES; fill_word_idx = fill_word_idx + 1)
+                fill_lanes_next[fill_lane_idx*8 +: 8] = fill_lanes_next[fill_lane_idx*8 +: 8] |
+                    ({8{fill_byte_mask[fill_word_idx*STORE_WORD_BYTES + fill_lane_idx]}} & l2_fill_line_data[(fill_word_idx*STORE_WORD_BYTES + fill_lane_idx)*8 +: 8]);
+    end
+    always @(posedge clk) begin : fill_lanes_reg_proc
+        fill_lanes_q         <= fill_lanes_next;
+        fill_rotate_onehot_q <= fill_rotate_onehot;
+    end
+    always @* begin : fill_load_data_proc
+        fill_load_data = {WRITE_DATA_WIDTH{1'b0}};
+        for (fill_answer_idx = 0; fill_answer_idx < STORE_WORD_BYTES; fill_answer_idx = fill_answer_idx + 1)
+            for (fill_rotate_idx = 0; fill_rotate_idx < STORE_WORD_BYTES; fill_rotate_idx = fill_rotate_idx + 1)
+                fill_load_data[fill_answer_idx*8 +: 8] = fill_load_data[fill_answer_idx*8 +: 8] |
+                    ({8{fill_rotate_onehot_q[fill_rotate_idx]}} & fill_lanes_q[((fill_answer_idx + fill_rotate_idx) % STORE_WORD_BYTES)*8 +: 8]);
     end
     genvar entry_idx;
     generate
@@ -358,6 +401,10 @@ module l1d_mshr #(`L1D_PARAMS) (
                 .allocate_window_mask    (allocate_window_mask),
                 .allocate_beat_onehot    (allocate_beat_onehot),
                 .allocate_rotate_onehot  (allocate_rotate_onehot),
+                .access_window_mask      (entry_window_mask[entry_idx*ACCESS_WINDOW_BYTES +: ACCESS_WINDOW_BYTES]),
+                .access_beat_onehot      (entry_beat_onehot[entry_idx*BEATS_PER_LINE +: BEATS_PER_LINE]),
+                .access_rotate_onehot    (entry_rotate_onehot[entry_idx*STORE_WORD_BYTES +: STORE_WORD_BYTES]),
+                .fill_load_data          (fill_load_data),
                 .l2_read_request_accepted  (l2_read_request_ready && read_addr_control_gnt_onehot[entry_idx]),
                 .l2_fill_valid     (l2_fill_valid && (l2_fill_entry_id == entry_idx)),
                 .l2_fill_line_data      (l2_fill_line_data),

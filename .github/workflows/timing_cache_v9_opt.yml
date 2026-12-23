@@ -33,7 +33,7 @@ jobs:
             [[ -n "$f" ]] || { echo "module $x is not in filelists/rtl.f"; exit 1; }
           done
           echo "period=$p" >> "$GITHUB_OUTPUT"; echo "trial=$t" >> "$GITHUB_OUTPUT"; echo "top_params=$tp" >> "$GITHUB_OUTPUT"
-          echo "matrix=$(printf '%s\n' $m | jq -R . | jq -sc '{variant: ["base","opt"], module: .}')" >> "$GITHUB_OUTPUT"
+          echo "matrix=$(printf '%s\n' $m | jq -R . | jq -sc '{include: ([.[] as $m | ("base","opt") | {variant: ., module: $m, seed: ""}] + [("base","opt") as $v | ("1","2","3") | {variant: $v, module: "l1d_top", seed: .}])}')" >> "$GITHUB_OUTPUT"
   timing:
     needs: plan
     runs-on: ubuntu-24.04
@@ -50,12 +50,21 @@ jobs:
       TOP_PARAMS: ${{ needs.plan.outputs.top_params }}
       OUT: timing_results/${{ matrix.module }}
       VARIANT: ${{ matrix.variant }}
+      SEED: ${{ matrix.seed }}
       KEEP_WORK: 1
     steps:
       - uses: actions/checkout@v4
       - name: put the frozen design at rtl/
         shell: bash
         run: rm -rf rtl && cp -r "cache_v9_opt/$VARIANT/rtl" rtl && cp rtl/files.f filelists/rtl.f
+      - name: other internal net names (same RTL), to measure the spread of the tool
+        if: matrix.seed != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          t=$(ls /OpenROAD-flow-scripts/flow/scripts/synth.tcl /opt/OpenROAD-flow-scripts/flow/scripts/synth.tcl 2>/dev/null | head -1)
+          sed -i -E "0,/^(write_json|json -o) /s//rename -scramble-name -seed $SEED {w:\$*} {c:\$*} %u\n&/" "$t"
+          grep -n -A1 'scramble-name' "$t"
       - shell: bash
         run: |
           set -euo pipefail
@@ -87,7 +96,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: timing-${{ matrix.variant }}-${{ matrix.module }}
+          name: timing-${{ matrix.variant }}${{ matrix.seed && format('_seed{0}', matrix.seed) }}-${{ matrix.module }}
           path: |
             timing_results/${{ matrix.module }}/results
             timing_results/${{ matrix.module }}/inputs

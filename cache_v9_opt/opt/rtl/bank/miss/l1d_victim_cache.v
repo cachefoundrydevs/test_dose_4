@@ -113,22 +113,17 @@ module l1d_victim_cache #(`L1D_PARAMS) (
             assign slot_line_addr_flat[slot_idx*LINE_ADDR_WIDTH +: LINE_ADDR_WIDTH] = slot_line_addr[slot_idx];
         end
     endgenerate
-    reg  [SLOTS-1:0] lookup_line_match_q;
-    wire [SLOTS-1:0] lookup_slot_match = lookup_line_match_q & slot_in_use_q;
-    wire [SLOTS-1:0] lookup_match = lookup_slot_match;
-    reg  [SLOTS-1:0] lookup_first_onehot;
+    reg                    lookup_hit_q;
+    reg  [SLOTS-1:0]       lookup_pick_onehot;
     reg  [VC_ID_WIDTH-1:0] lookup_first_idx;
     integer      lookup_slot_idx;
-    always @* begin
+    always @* begin : lookup_encode_proc
         lookup_first_idx  = {VC_ID_WIDTH{1'b0}};
-        for (lookup_slot_idx = 0; lookup_slot_idx < SLOTS; lookup_slot_idx = lookup_slot_idx + 1) begin
-            lookup_first_onehot[lookup_slot_idx] = lookup_match[lookup_slot_idx] & ~|(lookup_match & ((1 << lookup_slot_idx) - 1));
-            if (lookup_first_onehot[lookup_slot_idx]) lookup_first_idx = lookup_first_idx | lookup_slot_idx[VC_ID_WIDTH-1:0];
-        end
+        for (lookup_slot_idx = 0; lookup_slot_idx < SLOTS; lookup_slot_idx = lookup_slot_idx + 1)
+            if (lookup_pick_onehot[lookup_slot_idx]) lookup_first_idx = lookup_first_idx | lookup_slot_idx[VC_ID_WIDTH-1:0];
     end
-    assign lookup_hit  = |lookup_match;
+    assign lookup_hit  = lookup_hit_q;
     assign lookup_slot = lookup_first_idx;
-    wire [SLOTS-1:0] lookup_pick_onehot = {lookup_first_onehot[SLOTS-1:1], lookup_match[0] | ~|lookup_match[SLOTS-1:1]};
     reg  [2:0]        lookup_state_pick;
     reg               lookup_dirty_pick, lookup_shared_pick;
     always @* begin
@@ -277,48 +272,63 @@ module l1d_victim_cache #(`L1D_PARAMS) (
         end
     end
     reg [SLOTS-1:0] slot_in_use_next;
+    reg             slot_stays;
+    reg             slot_dropped;
     integer use_slot_idx;
-    always @* for (use_slot_idx = 0; use_slot_idx < SLOTS; use_slot_idx = use_slot_idx + 1) slot_in_use_next[use_slot_idx] = (slot_state_next[use_slot_idx] != VC_SLOT_FREE);
+    always @* begin : slot_in_use_next_proc
+        for (use_slot_idx = 0; use_slot_idx < SLOTS; use_slot_idx = use_slot_idx + 1) begin
+            slot_stays   = slot_in_use_q[use_slot_idx] &&
+                           !(writeback_done_valid && (writeback_done_slot_id == use_slot_idx[VC_ID_WIDTH-1:0])) &&
+                           !(!CLEAN_EVICT_ON && drain_enable && ({1'b0, slot_state[use_slot_idx]} == VC_SLOT_VALID) && !slot_dirty[use_slot_idx]);
+            slot_dropped = (snoop_hit_valid && (snoop_invalidate || snoop_drops_slot[use_slot_idx]) && snoop_slot_onehot[use_slot_idx]) ||
+                           (release_valid && (release_slot == use_slot_idx[VC_ID_WIDTH-1:0]));
+            slot_in_use_next[use_slot_idx] = slot_inserted_now[use_slot_idx] ||
+                           (!slot_dropped && (slot_stays || (swap_start_valid && swap_slot_onehot[use_slot_idx])));
+        end
+    end
     localparam LOOKUP_COPIES = 4;
     localparam LOOKUP_PART_WIDTH  = LINE_WIDTH / LOOKUP_COPIES;
-    reg [SLOTS-1:0] lookup_copy_match_q [0:LOOKUP_COPIES-1];
     wire [SLOTS-1:0] lookup_match_next = lookup_line_match_next & slot_in_use_next;
-    wire             lookup_none_next  = ~|lookup_match_next;
+    reg  [SLOTS-1:0] lookup_pick_next;
+    integer          pick_next_idx;
+    always @* begin : lookup_pick_next_proc
+        for (pick_next_idx = 0; pick_next_idx < SLOTS; pick_next_idx = pick_next_idx + 1)
+            lookup_pick_next[pick_next_idx] = lookup_match_next[pick_next_idx] & ~|(lookup_match_next & ((1 << pick_next_idx) - 1));
+        lookup_pick_next[0] = lookup_match_next[0] | ~|lookup_match_next;
+    end
     genvar copy_idx;
     generate
         for (copy_idx = 0; copy_idx < LOOKUP_COPIES; copy_idx = copy_idx + 1) begin : g_lookup_copy
-            wire [SLOTS-1:0] copy_match = lookup_copy_match_q[copy_idx];
             wire [LOOKUP_PART_WIDTH-1:0] tree_value [0:2*SLOTS-2];
-            wire             tree_any_match [0:2*SLOTS-2];
+            reg  [SLOTS-2:0] tree_select_q;
+            wire [SLOTS-2:0] tree_select_next;
             genvar leaf_idx, level_idx, node_idx;
             for (leaf_idx = 0; leaf_idx < SLOTS; leaf_idx = leaf_idx + 1) begin : g_leaf
                 assign tree_value[leaf_idx] = slot_line_data[leaf_idx][copy_idx*LOOKUP_PART_WIDTH +: LOOKUP_PART_WIDTH];
-                assign tree_any_match[leaf_idx] = copy_match[leaf_idx];
             end
             for (level_idx = 1; level_idx <= VC_ID_WIDTH; level_idx = level_idx + 1) begin : g_level
                 for (node_idx = 0; node_idx < (SLOTS >> level_idx); node_idx = node_idx + 1) begin : g_node
-                    wire select_lower = tree_any_match[2*SLOTS - ((2*SLOTS) >> (level_idx - 1)) + 2*node_idx] | ~tree_any_match[2*SLOTS - ((2*SLOTS) >> (level_idx - 1)) + 2*node_idx + 1];
+                    wire lower_match_next = |lookup_match_next[(node_idx << level_idx) +: (1 << (level_idx - 1))];
+                    wire upper_match_next = |lookup_match_next[(node_idx << level_idx) + (1 << (level_idx - 1)) +: (1 << (level_idx - 1))];
+                    assign tree_select_next[SLOTS - (SLOTS >> (level_idx - 1)) + node_idx] =
+                           (lower_match_next || (((copy_idx % 2) != 0) && !upper_match_next)) ^ (((copy_idx / 2) % 2) != 0);
+                    wire select_lower = tree_select_q[SLOTS - (SLOTS >> (level_idx - 1)) + node_idx] ^ (((copy_idx / 2) % 2) != 0);
                     assign tree_value[2*SLOTS - ((2*SLOTS) >> level_idx) + node_idx] = select_lower ? tree_value[2*SLOTS - ((2*SLOTS) >> (level_idx - 1)) + 2*node_idx]
                                                                : tree_value[2*SLOTS - ((2*SLOTS) >> (level_idx - 1)) + 2*node_idx + 1];
-                    assign tree_any_match[2*SLOTS - ((2*SLOTS) >> level_idx) + node_idx] = tree_any_match[2*SLOTS - ((2*SLOTS) >> (level_idx - 1)) + 2*node_idx]
-                                                        | tree_any_match[2*SLOTS - ((2*SLOTS) >> (level_idx - 1)) + 2*node_idx + 1];
                 end
             end
             assign lookup_line_data[copy_idx*LOOKUP_PART_WIDTH +: LOOKUP_PART_WIDTH] = tree_value[2*SLOTS-2];
-            always @(posedge clk) begin
-                if (rst) begin
-                    lookup_copy_match_q[copy_idx] <= {SLOTS{1'b0}};
-                end else begin
-                    lookup_copy_match_q[copy_idx] <= lookup_match_next |
-                                                     ({SLOTS{lookup_none_next}} & ({{(SLOTS-1){1'b0}}, 1'b1} << (copy_idx % SLOTS)));
-                end
+            always @(posedge clk) begin : tree_select_proc
+                if (rst) tree_select_q <= {(SLOTS-1){1'b0}};
+                else     tree_select_q <= tree_select_next;
             end
         end
     endgenerate
     integer flop_slot_idx;
     always @(posedge clk) begin
         if (rst) begin
-            lookup_line_match_q <= {SLOTS{1'b0}};
+            lookup_hit_q       <= 1'b0;
+            lookup_pick_onehot <= {{(SLOTS-1){1'b0}}, 1'b1};
             slot_in_use_q     <= {SLOTS{1'b0}};
             slot_keep         <= {SLOTS{1'b0}};
             for (flop_slot_idx = 0; flop_slot_idx < SLOTS; flop_slot_idx = flop_slot_idx + 1) begin
@@ -337,7 +347,8 @@ module l1d_victim_cache #(`L1D_PARAMS) (
             slot_freed_pulses <= snoop_frees_wb;
             slot_inserted_q   <= slot_inserted_now;
             clean_evict_pick_q <= oldest_clean_onehot;
-            lookup_line_match_q <= lookup_line_match_next;
+            lookup_hit_q       <= |lookup_match_next;
+            lookup_pick_onehot <= lookup_pick_next;
             for (flop_slot_idx = 0; flop_slot_idx < SLOTS; flop_slot_idx = flop_slot_idx + 1) begin
                 slot_state[flop_slot_idx]  <= slot_state_next[flop_slot_idx][1:0];
                 slot_in_use_q[flop_slot_idx] <= slot_in_use_next[flop_slot_idx];

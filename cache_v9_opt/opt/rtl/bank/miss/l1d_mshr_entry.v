@@ -5,6 +5,7 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
     clk, rst,
     allocate_valid, allocate_line_addr, allocate_is_swap, allocate_swap_line_data, allocate_swap_dirty, allocate_swap_shared, allocate_swap_vc_slot,
     allocate_unique_read, allocate_seat, allocate_is_write, allocate_no_response, allocate_is_prefetch, allocate_access_size, allocate_master_id, allocate_rob_index, allocate_port, allocate_store_rot, allocate_window_mask, allocate_beat_onehot, allocate_rotate_onehot,
+    access_window_mask, access_beat_onehot, access_rotate_onehot, fill_load_data,
     l2_read_request_accepted, l2_fill_valid, l2_fill_line_data, l2_fill_error, l2_fill_shared, l2_fill_dirty,
     response_taken, refill_token_granted, refill_token_held_by_s1, install_done_by_s2,
     entry_busy, entry_line_addr, l2_read_request_offer, l2_read_is_unique, response_request, response_packet, response_seat, refill_token_request,
@@ -40,6 +41,10 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
     input  wire [ACCESS_WINDOW_BYTES-1:0] allocate_window_mask;
     input  wire [BEATS_PER_LINE-1:0]   allocate_beat_onehot;
     input  wire [STORE_WORD_BYTES-1:0] allocate_rotate_onehot;
+    output wire [ACCESS_WINDOW_BYTES-1:0] access_window_mask;
+    output wire [BEATS_PER_LINE-1:0]   access_beat_onehot;
+    output wire [STORE_WORD_BYTES-1:0] access_rotate_onehot;
+    input  wire [WRITE_DATA_WIDTH-1:0] fill_load_data;
     input  wire                        l2_read_request_accepted;
     input  wire                        l2_fill_valid;
     input  wire [LINE_WIDTH-1:0]           l2_fill_line_data;
@@ -119,6 +124,9 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
             offset_word_onehot_q <= allocate_rotate_onehot;
         end
     end
+    assign access_window_mask   = access_window_mask_q;
+    assign access_beat_onehot   = offset_beat_onehot_q;
+    assign access_rotate_onehot = offset_word_onehot_q;
     always @* begin : store_byte_mask_proc
         for (line_byte_idx = 0; line_byte_idx < LINE_BYTES; line_byte_idx = line_byte_idx + 1) begin
             store_byte_mask[line_byte_idx] = 1'b0;
@@ -128,24 +136,11 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
                         (offset_beat_onehot_q[beat_idx] & access_window_mask_q[line_byte_idx - beat_idx*BEAT_BYTES]);
         end
     end
-    localparam WORDS_PER_LINE = LINE_BYTES / STORE_WORD_BYTES;
-    reg [WRITE_DATA_WIDTH-1:0] load_lanes_next;
-    integer lane_idx, lane_word_idx;
     reg [LINE_WIDTH-1:0] merged_line;
     integer merge_byte_idx;
     always @* begin
         for (merge_byte_idx = 0; merge_byte_idx < LINE_BYTES; merge_byte_idx = merge_byte_idx + 1)
             merged_line[merge_byte_idx*8 +: 8] = store_byte_mask[merge_byte_idx] ? access_data_q[(merge_byte_idx % STORE_WORD_BYTES)*8 +: 8] : line_buffer_q[merge_byte_idx*8 +: 8];
-    end
-    reg [WRITE_DATA_WIDTH-1:0] load_data;
-    integer load_byte_idx, load_rot_idx;
-    always @* begin : load_rotate_proc
-        for (load_byte_idx = 0; load_byte_idx < STORE_WORD_BYTES; load_byte_idx = load_byte_idx + 1) begin
-            load_data[load_byte_idx*8 +: 8] = 8'h00;
-            for (load_rot_idx = 0; load_rot_idx < STORE_WORD_BYTES; load_rot_idx = load_rot_idx + 1)
-                load_data[load_byte_idx*8 +: 8] = load_data[load_byte_idx*8 +: 8] |
-                    ({8{offset_word_onehot_q[load_rot_idx]}} & access_data_q[((load_byte_idx + load_rot_idx) % STORE_WORD_BYTES)*8 +: 8]);
-        end
     end
     always @(posedge clk) begin
         if (rst) begin
@@ -279,20 +274,11 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
             line_buffer_q <= merged_line;
         end
     end
-    always @* begin : load_lanes_proc
-        load_lanes_next = {WRITE_DATA_WIDTH{1'b0}};
-        for (lane_idx = 0; lane_idx < STORE_WORD_BYTES; lane_idx = lane_idx + 1)
-            for (lane_word_idx = 0; lane_word_idx < WORDS_PER_LINE; lane_word_idx = lane_word_idx + 1)
-                load_lanes_next[lane_idx*8 +: 8] = load_lanes_next[lane_idx*8 +: 8] |
-                    ({8{store_byte_mask[lane_word_idx*STORE_WORD_BYTES + lane_idx]}} & l2_fill_line_data[(lane_word_idx*STORE_WORD_BYTES + lane_idx)*8 +: 8]);
-    end
     always @(posedge clk) begin : access_data_proc
         if (!busy_q) begin
             access_data_q <= allocate_store_rot;
-        end else if (line_arrived && (primary_is_write != OPERATION_WRITE)) begin
-            access_data_q <= load_lanes_next;
         end else if (in_merge_q) begin
-            access_data_q <= (primary_is_write == OPERATION_WRITE) ? {WRITE_DATA_WIDTH{1'b0}} : load_data;
+            access_data_q <= (primary_is_write == OPERATION_WRITE) ? {WRITE_DATA_WIDTH{1'b0}} : fill_load_data;
         end
     end
     assign l2_read_request_offer    = in_send_addr_arb_q;

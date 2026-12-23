@@ -539,23 +539,22 @@ module l1d_bank_s0 #(
     end
     integer copy_idx;
     always @(posedge clk) begin : book_fields_proc
+        book_set_q          <= book_set_next;
+        book_port_q         <= book_port_next;
+        book_is_write_q     <= book_is_write_next;
+        book_is_amo_q       <= book_is_amo_next;
+        book_entry_onehot_q <= book_entry_onehot;
+        for (copy_idx = 0; copy_idx < 4; copy_idx = copy_idx + 1) book_entry_sel_q[copy_idx] <= book_entry_onehot;
+        book_snp_id_q          <= snp_offer_id;
+        book_snp_inv_q         <= snp_offer_inv;
+        book_mshr_id_q          <= refill_token_mshr_id;
+        book_maintenance_way_q         <= maintenance_token_way;
+        book_maintenance_is_flush_q          <= maintenance_token_is_flush;
+        pf_booked_q         <= book_now_prefetch;
         if (rst) begin
             book_entry_onehot_q <= {SEATS{1'b0}};
             for (copy_idx = 0; copy_idx < 4; copy_idx = copy_idx + 1) book_entry_sel_q[copy_idx] <= {SEATS{1'b0}};
             pf_booked_q <= 1'b0;
-        end else begin
-            book_set_q          <= book_set_next;
-            book_port_q         <= book_port_next;
-            book_is_write_q     <= book_is_write_next;
-            book_is_amo_q       <= book_is_amo_next;
-            book_entry_onehot_q <= book_entry_onehot;
-            for (copy_idx = 0; copy_idx < 4; copy_idx = copy_idx + 1) book_entry_sel_q[copy_idx] <= book_entry_onehot;
-            book_snp_id_q          <= snp_offer_id;
-            book_snp_inv_q         <= snp_offer_inv;
-            book_mshr_id_q          <= refill_token_mshr_id;
-            book_maintenance_way_q         <= maintenance_token_way;
-            book_maintenance_is_flush_q          <= maintenance_token_is_flush;
-            pf_booked_q         <= book_now_prefetch;
         end
     end
     wire snoop_issue;
@@ -622,23 +621,22 @@ module l1d_bank_s0 #(
         end
     end
     always @(posedge clk) begin : stage_r_load_proc
+        r_valid <= book_issue || fresh_issue;
+        r_cpu_q <= book_entry_issue || fresh_issue;
+        r_fresh_issue  <= fresh_issue;
+        r_kind  <= book_valid ? booked_kind : KIND_LSU;
+        r_req   <= book_valid ? booked_packet : fresh_packet;
+        r_line_addr  <= book_valid ? book_line_addr : fresh_line_addr;
+        r_seat  <= book_valid ? booked_seat : fresh_seat;
+        r_mshr_id   <= book_mshr_id_q;
+        r_maintenance_way  <= book_maintenance_way_q;
+        r_maintenance_is_flush   <= book_maintenance_is_flush_q;
+        r_snp_inv  <= book_snp_inv_q;
+        r_snp_id   <= book_snp_id_q;
         if (rst) begin
             r_valid <= 1'b0;
             r_cpu_q <= 1'b0;
             r_fresh_issue  <= 1'b0;
-        end else begin
-            r_valid <= book_issue || fresh_issue;
-            r_cpu_q <= book_entry_issue || fresh_issue;
-            r_fresh_issue  <= fresh_issue;
-            r_kind  <= book_valid ? booked_kind : KIND_LSU;
-            r_req   <= book_valid ? booked_packet : fresh_packet;
-            r_line_addr  <= book_valid ? book_line_addr : fresh_line_addr;
-            r_seat  <= book_valid ? booked_seat : fresh_seat;
-            r_mshr_id   <= book_mshr_id_q;
-            r_maintenance_way  <= book_maintenance_way_q;
-            r_maintenance_is_flush   <= book_maintenance_is_flush_q;
-            r_snp_inv  <= book_snp_inv_q;
-            r_snp_id   <= book_snp_id_q;
         end
     end
 endmodule
