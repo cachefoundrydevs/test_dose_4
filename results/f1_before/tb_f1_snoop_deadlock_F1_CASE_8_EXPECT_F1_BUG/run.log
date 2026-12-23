@@ -1,0 +1,17 @@
+tb_f1_snoop_deadlock: case 8, snoop buffer 2 entries
+HANG cycle 6704: a snoop is not answered
+  snoop offered 1 taken 0; open snoops:
+    id 0 line 24 invalidate 0
+    id 1 line 25 invalidate 1
+    id 2 line 26 invalidate 0
+  walker state 0, writes without ack 8
+    slot 0 state 3 sent 1 line 000000000004000
+    slot 1 state 3 sent 1 line 000000000004004
+    slot 2 state 3 sent 1 line 000000000004008
+    slot 3 state 3 sent 1 line 00000000000400c
+    slot 4 state 3 sent 1 line 000000000004020
+    slot 5 state 3 sent 1 line 000000000004024
+    slot 6 state 3 sent 1 line 000000000004028
+    slot 7 state 3 sent 1 line 00000000000402c
+TEST PASSED: case 8 hangs as F1 predicts
+/tmp/tmp.gPRk4TTSLf/f1_before/cache_for_vivado/tb/tests/tb_f1_snoop_deadlock.v:401: $finish called at 67090000 (1ps)
