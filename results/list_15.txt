@@ -1,0 +1,10 @@
+tb_l1d_coh -d TINY
+tb_ports_amo -d TINY -d NOPS=600 -d NLR=70 -d SEED=3
+tb_s0_sameset
+tb_ecc
+tb_spec_basic -d TC=7
+tb_spec_assoc -d TC=23
+tb_spec_assoc -d TC=39
+tb_spec_atomic -d TC=55
+tb_spec_coh -d TC=74
+tb_spec_vpu -d TC=90

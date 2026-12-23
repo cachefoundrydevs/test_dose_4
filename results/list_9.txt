@@ -1,0 +1,11 @@
+tb_l1d_random -d "SHARED=30"
+tb_ports -d TINY
+tb_s0_skid -d TINY -d SEED=2
+tb_l1d_atomic -d L1D_SINGLE_PORT_TOP
+tb_spec_basic -d TC=1
+tb_spec_basic -d TC=17
+tb_spec_assoc -d TC=33
+tb_spec_atomic -d TC=49
+tb_spec_coh -d TC=68
+tb_spec_vpu -d TC=84
+tb_spec_vpu -d TC=100

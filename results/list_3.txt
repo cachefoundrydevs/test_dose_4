@@ -1,0 +1,11 @@
+tb_l1d_random -d TINY
+tb_l1d_random -d TINY -d "SEED=11" -d "NOPS=6000"
+tb_ports_stall -d TINY
+tb_s0_stress -d TINY -d SEED=8 -d NOPS=5000
+tb_tracker -d CB7_COUNT -d NOPS=300
+tb_spec_basic -d TC=11
+tb_spec_assoc -d TC=27
+tb_spec_atomic -d TC=43
+tb_spec_coh -d TC=62
+tb_spec_coh -d TC=78
+tb_spec_vpu -d TC=94
