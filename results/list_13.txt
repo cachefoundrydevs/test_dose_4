@@ -1,0 +1,11 @@
+tb_l1d_coh
+tb_ports_order -d TINY -d ONEBANK -d STALL -d NOPS=1500 -d SEED=2
+tb_s0_replay -d SEED=6
+tb_tracker
+tb_spec_basic -d TC=5
+tb_spec_assoc -d TC=21
+tb_spec_assoc -d TC=37
+tb_spec_atomic -d TC=53
+tb_spec_coh -d TC=72
+tb_spec_vpu -d TC=88
+tb_ports_vpu -d TINY -d SEED=3 -d NOPS=1000

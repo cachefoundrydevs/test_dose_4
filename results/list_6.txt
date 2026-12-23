@@ -1,0 +1,11 @@
+tb_l1d_soc
+tb_l1d_coh -d TINY -d MODEB -d "SEED=33" -d "SNP=30"
+tb_ports_vpu -d TINY -d SNOOP -d "SEED=5" -d "NOPS=2500"
+tb_l1d_random -d L1D_SINGLE_PORT_TOP
+tb_keep_bit -d L1D_SINGLE_PORT_TOP
+tb_spec_basic -d TC=14
+tb_spec_assoc -d TC=30
+tb_spec_atomic -d TC=46
+tb_spec_coh -d TC=65
+tb_spec_vpu -d TC=81
+tb_spec_vpu -d TC=97

@@ -1,0 +1,11 @@
+tb_l1d_random -d TINY -d "SHARED=40" -d "SEED=7"
+tb_ports -d TINY -d "SEED=9" -d "NOPS=8000"
+tb_s0_order
+tb_l1d_snoop -d L1D_SINGLE_PORT_TOP
+tb_spec_basic -d TC=2
+tb_spec_basic -d TC=18
+tb_spec_assoc -d TC=34
+tb_spec_atomic -d TC=50
+tb_spec_coh -d TC=69
+tb_spec_vpu -d TC=85
+tb_l1d_random -d TINY -d "NOPS=500"

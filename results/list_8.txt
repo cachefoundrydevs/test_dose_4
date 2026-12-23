@@ -1,0 +1,11 @@
+tb_l1d_random -d TINY -d L1D_DEBUG -d "NOPS=300"
+tb_ports
+tb_s0_skid
+tb_l1d_random -d L1D_SINGLE_PORT_TOP -d TINY -d "SHARED=40" -d "SEED=7"
+tb_evict -d L1D_SINGLE_PORT_TOP
+tb_spec_basic -d TC=16
+tb_spec_assoc -d TC=32
+tb_spec_atomic -d TC=48
+tb_spec_coh -d TC=67
+tb_spec_vpu -d TC=83
+tb_spec_vpu -d TC=99
