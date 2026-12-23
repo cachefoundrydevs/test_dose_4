@@ -1,0 +1,97 @@
+name: cache_v9_opt_full
+# Every test of cache_v8_nc_free/cache_for_vivado/sim (tests_all, _spec, _quick, _long; each line once) and cache_v9/sim (f1, unaligned) on
+# cache_v9_opt/opt/rtl with Icarus, split over 16 jobs. A test that fails is run again on cache_v9_opt/base/rtl. Results: results-cache-v9-opt-full.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cache_v9_opt_full.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sim:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
+      - uses: actions/checkout@v4
+      - name: tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq iverilog gawk > /dev/null
+          iverilog -V | head -1
+      - name: run
+        shell: bash
+        run: |
+          set -u
+          export V8=$PWD/cache_v8 DEBUG_RERUN=0 TIMEOUT=9000 JOBS=4
+          unset NCF
+          S=cache_v8_nc_free
+          for v in new old; do
+            mkdir -p /tmp/$v && cp -r $S/cache_for_vivado $S/wrapper $S/L2_port_arbiter /tmp/$v/
+          done
+          cp -r cache_v9_opt/opt/rtl /tmp/new/rtl; cp -r cache_v9_opt/base/rtl /tmp/old/rtl
+          for v in new old; do cp cache_v9/tb/tests/*.v /tmp/$v/cache_for_vivado/tb/tests/; done
+          L=$S/cache_for_vivado/sim
+          cat $L/tests_all.txt $L/tests_spec.txt $L/tests_quick.txt $L/tests_long.txt cache_v9/sim/tests_f1.txt cache_v9/sim/tests_unaligned.txt | tr -d '\r' | grep -v '^[[:space:]]*\(#\|$\)' \
+            | sed 's/[[:space:]]\+/ /g; s/ $//' | awk '!seen[$0]++' | awk 'NR % 16 == ${{ matrix.shard }}' > /tmp/list.txt
+          wc -l /tmp/list.txt
+          timeout 225m bash /tmp/new/cache_for_vivado/scripts/run_icarus_sim.sh file /tmp/list.txt --out /tmp/sim_new || true
+          cat /tmp/sim_new/*/debug/test_line.txt 2>/dev/null > /tmp/failed.txt || true
+          if [ -s /tmp/failed.txt ]; then
+            timeout 110m bash /tmp/old/cache_for_vivado/scripts/run_icarus_sim.sh file /tmp/failed.txt --out /tmp/sim_old || true
+          fi
+      - name: collect
+        if: always()
+        shell: bash
+        run: |
+          for v in new old; do
+            for d in /tmp/sim_$v/*/; do
+              [ -d "$d" ] || continue
+              o=/tmp/out/$v/$(basename $d); mkdir -p $o
+              cp $d/result.txt $o/ 2>/dev/null || echo "FAIL $(basename $d) (no result: stopped by the job limit)" > $o/result.txt
+              if ! grep -q '^PASS' $o/result.txt; then
+                tail -n 60 $d/run.log > $o/run_tail.log 2>/dev/null || true
+                head -n 40 $d/compile.log > $o/compile_head.log 2>/dev/null || true
+                cp $d/debug/first_error.txt $o/ 2>/dev/null || true
+              fi
+            done
+          done
+          mkdir -p /tmp/out && cp /tmp/list.txt /tmp/out/list_${{ matrix.shard }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shard-${{ matrix.shard }}
+          path: /tmp/out
+  publish:
+    needs: sim
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/art
+      - shell: bash
+        run: |
+          mkdir -p /tmp/res && for a in /tmp/art/shard-*; do cp -r $a/. /tmp/res/; done
+          cd /tmp/res
+          for v in new old; do cat $v/*/result.txt 2>/dev/null | sort > summary_$v.txt || true; done
+          { echo "run=${{ github.run_id }} commit=${{ github.sha }}"
+            echo "tests listed: $(cat list_*.txt | wc -l)"
+            echo "cache_v9_opt results: $(wc -l < summary_new.txt)  passed: $(grep -c '^PASS' summary_new.txt)  failed: $(grep -c '^FAIL' summary_new.txt)"
+            echo "failed on cache_v9_opt, then on cache_v9 (base):"
+            grep '^FAIL' summary_new.txt | awk '{print $2}' | while read -r n; do
+              echo "  $n | base: $(cat old/$n/result.txt 2>/dev/null || echo 'no result')"
+            done
+          } | tee verdict.txt
+          cat verdict.txt >> "$GITHUB_STEP_SUMMARY"
+          cd $GITHUB_WORKSPACE
+          git config user.name tester && git config user.email tester@users.noreply.github.com
+          git checkout --orphan results-cache-v9-opt-full && git rm -rf . > /dev/null 2>&1 || true
+          mkdir -p results && cp -r /tmp/res/. results/
+          git add -f results && git commit -q -m "cache_v9_f1_full run ${{ github.run_id }} [skip ci]"
+          git push -f origin results-cache-v9-opt-full
