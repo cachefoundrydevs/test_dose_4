@@ -1,0 +1,70 @@
+name: cache_v9_failures
+# Only the tests that fail on cache_v9 (and the ones another simulator fails), each in its own job, with the full run.log.
+# Group A on both RTLs; group B and the first coherence cases on the new RTL. No RTL and no bench is changed.
+# Results: branch results-cache-v9-failures (batch 1).
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cache_v9_failures.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sim:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        rtl: [new, old]
+        test:
+          - tb_latency
+          - tb_latency -d L1D_SINGLE_PORT_TOP
+          - tb_l1d_soc
+          - tb_l1d_soc -d L1D_DEBUG -d NOPS=200
+          - tb_l1d_soc -d NOPS=300
+          - tb_ports_vpu -d TINY -d TBP_SHARED=30 -d SEED=7
+          - tb_tracker -d CB7_COUNT -d NOPS=300
+          - tb_spec_assoc -d TC=36
+          - tb_spec_coh -d TC=78
+          - tb_spec_vpu -d TC=96
+        include:
+          - {rtl: new, test: 'tb_ports -d SEED=4 -d NOPS=10000'}
+          - {rtl: new, test: 'tb_evict'}
+          - {rtl: new, test: 'tb_evict -d L1D_SINGLE_PORT_TOP'}
+          - {rtl: new, test: 'tb_spec_basic -d TC=17'}
+          - {rtl: new, test: 'tb_spec_basic -d TC=18'}
+          - {rtl: new, test: 'tb_spec_coh -d TC=61'}
+    steps:
+      - run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq iverilog gawk > /dev/null
+      - id: run
+        shell: bash
+        run: |
+          n=$(echo "${{ matrix.test }}" | sed 's/ -d / /g' | tr -c 'A-Za-z0-9\n' '_')_${{ matrix.rtl }}
+          echo "name=$n" >> $GITHUB_OUTPUT
+          bash failure_probe/run_one.sh "$n" ${{ matrix.rtl }} "${{ matrix.test }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ steps.run.outputs.name }}
+          path: /tmp/out
+  publish:
+    needs: sim
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: /tmp/art}
+      - shell: bash
+        run: |
+          mkdir -p /tmp/res && for a in /tmp/art/*/; do cp -r $a/. /tmp/res/; done
+          { echo "run=${{ github.run_id }} commit=${{ github.sha }}"; cat /tmp/res/*/result.txt; } > /tmp/res/summary.txt; cat /tmp/res/summary.txt
+          git config user.name tester && git config user.email tester@users.noreply.github.com
+          git checkout --orphan results-cache-v9-failures && git rm -rf . > /dev/null 2>&1 || true
+          mkdir -p results && cp -r /tmp/res/. results/
+          git add -f results && git commit -q -m "cache_v9_failures run ${{ github.run_id }} [skip ci]"
+          git push -f origin results-cache-v9-failures
