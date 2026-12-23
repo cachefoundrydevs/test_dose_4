@@ -1,0 +1,41 @@
+name: cache_v9_f1
+# Finding F1 (back-snoops against write-backs): the cases on the RTL before the fix (they must hang) and after (they must pass).
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cache_v9_f1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sim:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [before, after]
+    steps:
+      - run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
+      - uses: actions/checkout@v4
+      - name: tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq iverilog gawk > /dev/null
+          iverilog -V | head -1
+      - name: run
+        run: |
+          mkdir -p /tmp/sim
+          OUT=/tmp/sim JOBS=4 bash cache_v9/scripts/run_f1.sh ${{ matrix.mode }} 2>&1 | tee /tmp/console.log || true
+      - name: publish
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp /tmp/console.log /tmp/out/ || true
+          (cd /tmp/sim && find . -name summary.txt -o -name result.txt | cpio -pdm --quiet /tmp/out) || true
+          (cd /tmp/sim && for f in $(find . -name run.log -o -name compile.log); do mkdir -p /tmp/out/$(dirname $f); tail -n 80 $f > /tmp/out/$f; done) || true
+          git config user.name tester && git config user.email tester@users.noreply.github.com
+          git checkout --orphan results-cache-v9-f1-${{ matrix.mode }} && git rm -rf . > /dev/null 2>&1 || true
+          mkdir -p results && cp -r /tmp/out/. results/
+          git add -f results && git commit -q -m "cache_v9_f1 ${{ matrix.mode }} run ${{ github.run_id }} [skip ci]"
+          git push -f origin results-cache-v9-f1-${{ matrix.mode }}
+      - name: verdict
+        run: grep -q '^CACHE_V9 F1 ${{ matrix.mode }}. OK' /tmp/console.log
