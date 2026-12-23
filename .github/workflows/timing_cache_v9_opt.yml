@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths: ['cache_v9_opt/opt/rtl/**', 'cache_v9_opt/trial.txt']
   workflow_dispatch:
+    inputs:
+      seeds_only:
+        description: 'only the l1d_top runs with other net names; results branch gets the suffix -seeds'
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -23,17 +28,18 @@ jobs:
           IN_PERIOD: "240"
           IN_MODULES: l1d_mshr_entry l1d_mshr l1d_snoop_buf l1d_snoop_ctrl l1d_l2_port l1d_bank l1d_top
           IN_TOP_PARAMS: ""
+          SEEDS_ONLY: ${{ inputs.seeds_only }}
         run: |
           set -euo pipefail
-          p="$IN_PERIOD"; m="$IN_MODULES"; t="$(tr -d '[:space:]' < cache_v9_opt/trial.txt)"; tp="$IN_TOP_PARAMS"
-          [[ "$p" =~ ^[0-9]+$ && -n "$m" && "$t" =~ ^[A-Za-z0-9_.-]+$ ]] || { echo "bad request"; exit 1; }
+          p="$IN_PERIOD"; m="$IN_MODULES"; t="$(tr -d '[:space:]' < cache_v9_opt/trial.txt)"; if [ "$SEEDS_ONLY" = true ]; then t="$t-seeds"; m=""; fi; tp="$IN_TOP_PARAMS"
+          [[ "$p" =~ ^[0-9]+$ && "$t" =~ ^[A-Za-z0-9_.-]+$ ]] || { echo "bad request"; exit 1; }
           [[ -z "$tp" || "$tp" =~ ^[A-Za-z0-9_\ ]+$ ]] || { echo "bad top_params"; exit 1; }
           for x in $m; do
             f=$(grep -v "^[-#]" cache_v9_opt/base/rtl/files.f | grep "/$x.v$" | head -1)
             [[ -n "$f" ]] || { echo "module $x is not in filelists/rtl.f"; exit 1; }
           done
           echo "period=$p" >> "$GITHUB_OUTPUT"; echo "trial=$t" >> "$GITHUB_OUTPUT"; echo "top_params=$tp" >> "$GITHUB_OUTPUT"
-          echo "matrix=$(printf '%s\n' $m | jq -R . | jq -sc '{include: ([.[] as $m | ("base","opt") | {variant: ., module: $m, seed: ""}] + [("base","opt") as $v | ("1","2","3") | {variant: $v, module: "l1d_top", seed: .}])}')" >> "$GITHUB_OUTPUT"
+          echo "matrix=$(printf '%s\n' $m | jq -R 'select(. != "")' | jq -sc '{include: ([.[] as $m | ("base","opt") | {variant: ., module: $m, seed: ""}] + [("base","opt") as $v | ("1","2","3") | {variant: $v, module: "l1d_top", seed: .}])}')" >> "$GITHUB_OUTPUT"
   timing:
     needs: plan
     runs-on: ubuntu-24.04
@@ -62,7 +68,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          t=$(ls /OpenROAD-flow-scripts/flow/scripts/synth.tcl /opt/OpenROAD-flow-scripts/flow/scripts/synth.tcl 2>/dev/null | head -1)
+          t=
+          for d in /OpenROAD-flow-scripts /opt/OpenROAD-flow-scripts; do if [ -f "$d/flow/scripts/synth.tcl" ]; then t=$d/flow/scripts/synth.tcl; break; fi; done
+          [ -n "$t" ] || { echo "synth.tcl not found"; exit 1; }
           sed -i -E "0,/^(write_json|json -o) /s//rename -scramble-name -seed $SEED {w:\$*} {c:\$*} %u\n&/" "$t"
           grep -n -A1 'scramble-name' "$t"
       - shell: bash
