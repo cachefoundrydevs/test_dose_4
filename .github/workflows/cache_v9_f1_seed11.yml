@@ -1,0 +1,44 @@
+name: cache_v9_f1_seed11
+# One test (tb_l1d_random TINY SEED=11 NOPS=6000) that hit the 9000 s limit in cache_v9_f1_full: again, longer limit, progress with time stamps.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cache_v9_f1_seed11.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sim:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        rtl: [new, old]
+    steps:
+      - run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq iverilog gawk > /dev/null
+      - name: run
+        shell: bash
+        run: |
+          export V8=$PWD/cache_v8 DEBUG_RERUN=0 TIMEOUT=19000 JOBS=1
+          unset NCF
+          S=cache_v8_nc_free
+          mkdir -p /tmp/t /tmp/out && cp -r $S/cache_for_vivado $S/wrapper $S/L2_port_arbiter /tmp/t/
+          if [ ${{ matrix.rtl }} = new ]; then cp -r cache_v9/rtl /tmp/t/rtl; else cp -r $S/rtl /tmp/t/rtl; fi
+          grep -h '^tb_l1d_random ' $S/cache_for_vivado/sim/tests_*.txt | tr -d '\r' | grep 'TINY' | grep 'SEED=11' | grep 'NOPS=6000' | sort -u | head -1 > /tmp/list.txt
+          cat /tmp/list.txt; [ -s /tmp/list.txt ]
+          ( while sleep 60; do echo "$(date -u +%T) $(cat /tmp/sim/*/run.log 2>/dev/null | tail -1)"; done > /tmp/out/progress.txt ) &
+          P=$!
+          bash /tmp/t/cache_for_vivado/scripts/run_icarus_sim.sh file /tmp/list.txt --out /tmp/sim || true
+          kill $P || true
+      - name: publish
+        if: always()
+        run: |
+          mkdir -p /tmp/out; cp /tmp/sim/*/result.txt /tmp/sim/*/run.log /tmp/out/ || true
+          git config user.name tester && git config user.email tester@users.noreply.github.com
+          git checkout --orphan results-cache-v9-f1-seed11-${{ matrix.rtl }} && git rm -rf . > /dev/null 2>&1 || true
+          mkdir -p results && cp -r /tmp/out/. results/
+          git add -f results && git commit -q -m "cache_v9_f1_seed11 ${{ matrix.rtl }} run ${{ github.run_id }} [skip ci]"
+          git push -f origin results-cache-v9-f1-seed11-${{ matrix.rtl }}
