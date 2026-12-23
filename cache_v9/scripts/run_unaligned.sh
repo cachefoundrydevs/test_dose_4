@@ -11,7 +11,7 @@ unset NCF                                     # the overlay itself is the defaul
 command -v iverilog >/dev/null || { echo "iverilog not found"; exit 1; }
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
 
-run_list() {   # run_list NAME RTL_DIR LIST: run LIST on RTL_DIR, results in OUT/NAME; fails when a test did not run
+run_list() {
     local name=$1 rtl=$2 list=$3 tree=$WORK/$1 want got
     mkdir -p "$tree"
     cp -r "$SRC/cache_for_vivado" "$SRC/wrapper" "$SRC/L2_port_arbiter" "$tree/" || return 1

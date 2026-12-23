@@ -13,7 +13,9 @@ module l1d_victim_cache #(`L1D_PARAMS) (
     writeback_req_dirty,
     writeback_done_valid, writeback_done_slot_id,
     all_slots_free, slot_freed_pulses,
-    writeback_pending_mask, slot_line_addr_flat
+    writeback_pending_mask, slot_line_addr_flat,
+    writeback_in_flight_mask, snooped_slot_mask,
+    lookup_writeback_in_flight
 );
     `include "l1d_encodings.vh"
     `include "l1d_fields.vh"
@@ -61,6 +63,9 @@ module l1d_victim_cache #(`L1D_PARAMS) (
     output reg  [SLOTS-1:0]           slot_freed_pulses;
     output wire [SLOTS-1:0]           writeback_pending_mask;
     output wire [SLOTS*LINE_ADDR_WIDTH-1:0] slot_line_addr_flat;
+    output wire [SLOTS-1:0]           writeback_in_flight_mask;
+    input  wire [SLOTS-1:0]           snooped_slot_mask;
+    output wire                   lookup_writeback_in_flight;
     reg [1:0]             slot_state   [0:SLOTS-1];
     reg [LINE_ADDR_WIDTH-1:0] slot_line_addr   [0:SLOTS-1];
     reg                   slot_dirty  [0:SLOTS-1];
@@ -74,6 +79,9 @@ module l1d_victim_cache #(`L1D_PARAMS) (
     wire [SLOTS-1:0]             slot_inserted_now;
     wire [SLOTS-1:0]             slot_takes_victim;
     wire [SLOTS-1:0]             slot_is_wb_pend;
+    reg  [SLOTS-1:0]             slot_inserted_q;
+    wire [SLOTS-1:0]             snoop_drops_slot;
+    wire [SLOTS-1:0]             snoop_frees_wb;
     wire [SLOTS-1:0]             swap_slot_onehot;
     wire [SLOTS-1:0]             snoop_slot_onehot;
     wire                     available_if_none;
@@ -90,7 +98,8 @@ module l1d_victim_cache #(`L1D_PARAMS) (
             assign free_candidate[slot_idx]  = !slot_in_use_q[slot_idx] && !slot_excluded[slot_idx];
             assign clean_candidate[slot_idx] = ({1'b0, slot_state[slot_idx]} == VC_SLOT_VALID) && !slot_dirty[slot_idx] && !slot_excluded[slot_idx];
             assign dirty_candidate[slot_idx] = ({1'b0, slot_state[slot_idx]} == VC_SLOT_VALID) &&  slot_dirty[slot_idx] && !slot_excluded[slot_idx];
-            assign wb_pend_candidate[slot_idx]  = ({1'b0, slot_state[slot_idx]} == VC_SLOT_WB_PEND) && !slot_wb_sent[slot_idx];
+            assign wb_pend_candidate[slot_idx]  = ({1'b0, slot_state[slot_idx]} == VC_SLOT_WB_PEND) && !slot_wb_sent[slot_idx] &&
+                                                  !snooped_slot_mask[slot_idx] && !slot_inserted_q[slot_idx];
             assign slot_takes_victim[slot_idx] = (CLEAN_EVICT_ON ? !slot_in_use_q[slot_idx]
                                                                  : (!slot_in_use_q[slot_idx] || (({1'b0, slot_state[slot_idx]} == VC_SLOT_VALID) && !slot_dirty[slot_idx]))) &&
                                                  !slot_inserted_now[slot_idx];
@@ -98,6 +107,9 @@ module l1d_victim_cache #(`L1D_PARAMS) (
             assign snoop_slot_onehot[slot_idx] = (snoop_hit_slot == slot_idx);
             assign slot_is_wb_pend[slot_idx]        = ({1'b0, slot_state[slot_idx]} == VC_SLOT_WB_PEND);
             assign writeback_pending_mask[slot_idx] = slot_is_wb_pend[slot_idx];
+            assign snoop_drops_slot[slot_idx] = slot_is_wb_pend[slot_idx] && (slot_keep[slot_idx] || !CLEAN_EVICT_ON);
+            assign snoop_frees_wb[slot_idx]   = snoop_hit_valid && snoop_slot_onehot[slot_idx] && slot_is_wb_pend[slot_idx] &&
+                                                (snoop_invalidate || snoop_drops_slot[slot_idx]);
             assign slot_line_addr_flat[slot_idx*LINE_ADDR_WIDTH +: LINE_ADDR_WIDTH] = slot_line_addr[slot_idx];
         end
     endgenerate
@@ -184,6 +196,16 @@ module l1d_victim_cache #(`L1D_PARAMS) (
     reg                wb_active;
     reg [VC_ID_WIDTH-1:0]  wb_slot;
     reg [SLOTS-1:0]        wb_slot_onehot;
+    wire [SLOTS-1:0] slot_wb_in_flight;
+    genvar flight_slot_idx;
+    generate
+        for (flight_slot_idx = 0; flight_slot_idx < SLOTS; flight_slot_idx = flight_slot_idx + 1) begin : g_wb_in_flight
+            assign slot_wb_in_flight[flight_slot_idx] = slot_is_wb_pend[flight_slot_idx] &&
+                                                        (slot_wb_sent[flight_slot_idx] || (wb_active && wb_slot_onehot[flight_slot_idx]));
+        end
+    endgenerate
+    assign writeback_in_flight_mask   = slot_wb_in_flight;
+    assign lookup_writeback_in_flight = |(lookup_pick_onehot & slot_wb_in_flight);
     wire wb_pressure  = !any_free || drain_enable;
     reg  [SLOTS-1:0]       clean_evict_pick_q;
     wire [SLOTS-1:0]       clean_evict_onehot;
@@ -231,7 +253,7 @@ module l1d_victim_cache #(`L1D_PARAMS) (
     reg  [SLOTS-1:0]           lookup_line_match_next;
     reg  [SLOTS-1:0]           slot_wb_sent_next;
     reg  [2:0]             state_base, state_override, state_before_wb;
-    reg                    override_hit, wb_start_here, hit_swap, hit_snp_inv, hit_release, hit_insert, line_match_next, hit_wb_handover;
+    reg                    override_hit, wb_start_here, hit_swap, hit_snp_free, hit_release, hit_insert, line_match_next, hit_wb_handover;
     wire                   insert_line_matches = (insert_line_addr == lookup_line_addr_next);
     integer next_slot_idx;
     always @* begin
@@ -240,11 +262,11 @@ module l1d_victim_cache #(`L1D_PARAMS) (
             if (writeback_done_valid && (writeback_done_slot_id == next_slot_idx[VC_ID_WIDTH-1:0]))     state_base = VC_SLOT_FREE;
             if (!CLEAN_EVICT_ON && drain_enable && ({1'b0, slot_state[next_slot_idx]} == VC_SLOT_VALID) && !slot_dirty[next_slot_idx]) state_base = VC_SLOT_FREE;
             hit_swap = swap_start_valid && (swap_start_slot == next_slot_idx[VC_ID_WIDTH-1:0]);
-            hit_snp_inv = snoop_hit_valid && snoop_invalidate && (snoop_hit_slot == next_slot_idx[VC_ID_WIDTH-1:0]);
+            hit_snp_free = snoop_hit_valid && (snoop_invalidate || snoop_drops_slot[next_slot_idx]) && (snoop_hit_slot == next_slot_idx[VC_ID_WIDTH-1:0]);
             hit_release = release_valid && (release_slot == next_slot_idx[VC_ID_WIDTH-1:0]);
             hit_insert = insert_valid && (insert_slot == next_slot_idx[VC_ID_WIDTH-1:0]);
-            override_hit    = hit_swap || hit_snp_inv || hit_release || hit_insert;
-            state_override = hit_insert ? (insert_as_writeback_pending ? VC_SLOT_WB_PEND : VC_SLOT_VALID) : ((hit_release || hit_snp_inv) ? VC_SLOT_FREE : VC_SLOT_MOVING);
+            override_hit    = hit_swap || hit_snp_free || hit_release || hit_insert;
+            state_override = hit_insert ? (insert_as_writeback_pending ? VC_SLOT_WB_PEND : VC_SLOT_VALID) : ((hit_release || hit_snp_free) ? VC_SLOT_FREE : VC_SLOT_MOVING);
             state_before_wb   = override_hit ? state_override : state_base;
             wb_start_here      = wb_start_onehot[next_slot_idx] && !override_hit;
             slot_state_next[next_slot_idx] = ({3{wb_start_here}} & VC_SLOT_WB_PEND) | ({3{!wb_start_here}} & state_before_wb);
@@ -310,8 +332,10 @@ module l1d_victim_cache #(`L1D_PARAMS) (
             wb_slot_onehot   <= {{(SLOTS-1){1'b0}}, 1'b1};
             slot_freed_pulses   <= {SLOTS{1'b0}};
             clean_evict_pick_q  <= {SLOTS{1'b0}};
+            slot_inserted_q     <= {SLOTS{1'b0}};
         end else begin
-            slot_freed_pulses <= {SLOTS{1'b0}};
+            slot_freed_pulses <= snoop_frees_wb;
+            slot_inserted_q   <= slot_inserted_now;
             clean_evict_pick_q <= oldest_clean_onehot;
             lookup_line_match_q <= lookup_line_match_next;
             for (flop_slot_idx = 0; flop_slot_idx < SLOTS; flop_slot_idx = flop_slot_idx + 1) begin

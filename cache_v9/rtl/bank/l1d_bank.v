@@ -301,6 +301,9 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
     wire [VC_SLOTS-1:0]     vc_freed;
     wire [VC_SLOTS-1:0]     vc_writeback_pending_mask;
     wire [VC_SLOTS*LINE_ADDR_WIDTH-1:0] vc_slot_line_addr_flat;
+    wire [VC_SLOTS-1:0]     vc_writeback_in_flight_mask;
+    wire [VC_SLOTS-1:0]     vc_snooped_slot_mask;
+    wire                    vc_hit_writeback_in_flight;
     wire                    maintenance_token_valid;
     wire [INDEX_WIDTH-1:0]      maintenance_token_set;
     wire [WAY_WIDTH-1:0]        maintenance_token_way;
@@ -401,6 +404,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .mshr_rsp_valid (mshr_rsp_valid),
         .mshr_freed (mshr_freed), .vc_freed (vc_freed),
         .vc_writeback_pending_mask (vc_writeback_pending_mask), .vc_slot_line_addr_flat (vc_slot_line_addr_flat),
+        .vc_writeback_in_flight_mask (vc_writeback_in_flight_mask), .vc_snooped_slot_mask (vc_snooped_slot_mask),
         .sram_read_en (sram_read_en), .sram_read_set (sram_read_set), .refill_token_gnt (refill_token_gnt), .maintenance_token_gnt (maintenance_token_gnt),
         .r_valid (r_valid), .r_kind (r_kind), .r_seat (r_seat), .r_req (r_req), .r_fresh_issue (r_fresh_issue), .r_mshr_id (r_mshr_id),
         .r_line_addr (r_line_addr), .r_maintenance_way (r_maintenance_way), .r_maintenance_is_flush (r_maintenance_is_flush), .r_snp_inv (r_snp_inv), .r_snp_id (r_snp_id), .r_seat_dependencies (r_seat_dependencies),
@@ -478,6 +482,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .mshr_hit (mshr_hit), .mshr_hit_entry_id (mshr_hit_entry_id), .mshr_hit_has_data (mshr_hit_has_data), .mshr_can_allocate (mshr_can_allocate), .mshr_allocate_entry_id (mshr_allocate_entry_id),
         .prefetch_can_allocate (prefetch_can_allocate),
         .vc_hit (vc_hit), .vc_hit_slot (vc_hit_slot), .vc_hit_slot_state (vc_hit_slot_state), .vc_hit_line_data (vc_hit_line_data), .vc_hit_dirty (vc_hit_dirty),
+        .vc_hit_writeback_in_flight (vc_hit_writeback_in_flight),
         .s2_refill_install (s2_refill_install), .s2_maintenance_valid (s2_maintenance_valid), .s2_line_wr (s2_line_wr), .s2_tag_scrub_wr (s2_tag_scrub_wr),
         .s2_write_way (s2_write_way), .s2_write_way_onehot (s2_write_way_onehot),
         .s2_store_or_refill_line (s2_store_or_refill_line), .s2_store_or_refill_check (s2_store_or_refill_check),
@@ -659,7 +664,10 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .all_slots_free              (vc_empty),
         .slot_freed_pulses           (vc_freed),
         .writeback_pending_mask      (vc_writeback_pending_mask),
-        .slot_line_addr_flat         (vc_slot_line_addr_flat)
+        .slot_line_addr_flat         (vc_slot_line_addr_flat),
+        .writeback_in_flight_mask    (vc_writeback_in_flight_mask),
+        .snooped_slot_mask           (vc_snooped_slot_mask),
+        .lookup_writeback_in_flight  (vc_hit_writeback_in_flight)
     );
     wire bank_idle;
     assign bank_idle = tracker_empty && !r_valid && !s1_valid && !s2_valid && !s3_amo_valid && !mshr_busy && !amo_lock_valid;

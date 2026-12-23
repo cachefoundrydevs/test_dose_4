@@ -29,6 +29,7 @@ module l1d_bank_s0 #(
     mshr_rsp_valid,
     mshr_freed, vc_freed,
     vc_writeback_pending_mask, vc_slot_line_addr_flat,
+    vc_writeback_in_flight_mask, vc_snooped_slot_mask,
     sram_read_en, sram_read_set, refill_token_gnt, maintenance_token_gnt,
     r_valid, r_kind, r_seat, r_req, r_fresh_issue, r_mshr_id, r_line_addr, r_maintenance_way, r_maintenance_is_flush, r_snp_inv, r_snp_id, r_seat_dependencies,
     tracker_empty, miss_rsp_push_ok, own_response_push_port,
@@ -126,6 +127,8 @@ module l1d_bank_s0 #(
     input  wire [VC_SLOTS-1:0]         vc_freed;
     input  wire [VC_SLOTS-1:0]         vc_writeback_pending_mask;
     input  wire [VC_SLOTS*LINE_ADDR_WIDTH-1:0] vc_slot_line_addr_flat;
+    input  wire [VC_SLOTS-1:0]         vc_writeback_in_flight_mask;
+    output wire [VC_SLOTS-1:0]         vc_snooped_slot_mask;
     output wire                        sram_read_en;
     output wire [INDEX_WIDTH-1:0]          sram_read_set;
     output wire                        refill_token_gnt;
@@ -398,12 +401,8 @@ module l1d_bank_s0 #(
     assign s1_amo_read = s1_lsu  && s1_req[REQ_AMO_BIT] && s1_req[REQ_READ_MODIFY_WRITE_BIT] && !s1_req[REQ_IS_WRITE_BIT];
     assign s2_amo_read = s2_lsu  && s2_req[REQ_AMO_BIT] && s2_req[REQ_READ_MODIFY_WRITE_BIT] && !s2_req[REQ_IS_WRITE_BIT];
     assign amo_read_busy   = r_amo_read || s1_amo_read || s2_amo_read;
-    localparam CLEAN_WINDOW_STAGES = 4;
-    wire                           clean_issue_now;
-    reg  [CLEAN_WINDOW_STAGES-1:0] clean_window_q;
-    wire                           clean_in_pipeline;
     wire amo_hold_snoops;
-    assign amo_hold_snoops = amo_read_busy || refill_handover_busy || clean_in_pipeline;
+    assign amo_hold_snoops = amo_read_busy || refill_handover_busy;
     l1d_snoop_buf #(`L1D_PARAMS_PASS) u_snp (
         .clk                  (clk),
         .rst                  (rst),
@@ -429,6 +428,8 @@ module l1d_bank_s0 #(
         .victim_slot_freed    (vc_freed),
         .writeback_pending_mask  (vc_writeback_pending_mask),
         .writeback_pending_lines (vc_slot_line_addr_flat),
+        .writeback_in_flight_mask (vc_writeback_in_flight_mask),
+        .snooped_slot_mask       (vc_snooped_slot_mask),
         .buffer_empty         ()
     );
     reg                    pf_valid_q;
@@ -549,14 +550,6 @@ module l1d_bank_s0 #(
             book_maintenance_is_flush_q          <= maintenance_token_is_flush;
             pf_booked_q         <= book_now_prefetch;
         end
-    end
-    assign clean_issue_now   = book_valid && book_kind_onehot[BOOK_MAINTENANCE_BIT] && !book_maintenance_is_flush_q;
-    assign clean_in_pipeline = clean_issue_now || (|clean_window_q);
-    always @(posedge clk) begin : clean_window_proc
-        if (rst)
-            clean_window_q <= {CLEAN_WINDOW_STAGES{1'b0}};
-        else
-            clean_window_q <= {clean_window_q[CLEAN_WINDOW_STAGES-2:0], clean_issue_now};
     end
     wire snoop_issue;
     wire refill_issue;

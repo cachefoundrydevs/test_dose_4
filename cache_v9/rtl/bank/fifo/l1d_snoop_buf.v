@@ -8,6 +8,7 @@ module l1d_snoop_buf #(`L1D_PARAMS) (
     s2_action_valid, s2_action_entry_id, s2_action_code, s2_action_wait_id,
     mshr_entry_freed, victim_slot_freed,
     writeback_pending_mask, writeback_pending_lines,
+    writeback_in_flight_mask, snooped_slot_mask,
     buffer_empty
 );
     `include "l1d_encodings.vh"
@@ -38,6 +39,8 @@ module l1d_snoop_buf #(`L1D_PARAMS) (
     input  wire [VC_SLOTS-1:0]     victim_slot_freed;
     input  wire [VC_SLOTS-1:0]     writeback_pending_mask;
     input  wire [VC_SLOTS*LINE_ADDR_WIDTH-1:0] writeback_pending_lines;
+    input  wire [VC_SLOTS-1:0]     writeback_in_flight_mask;
+    output reg  [VC_SLOTS-1:0]     snooped_slot_mask;
     output wire                    buffer_empty;
     reg                   entry_valid_q  [0:ENTRIES-1];
     reg [1:0]             entry_state_q  [0:ENTRIES-1];
@@ -140,26 +143,38 @@ module l1d_snoop_buf #(`L1D_PARAMS) (
     endgenerate
     reg                 new_line_wb_pending;
     reg  [ENTRIES-1:0]  entry_line_wb_pending;
+    reg  [VC_SLOTS-1:0] slot_on_new_line;
+    reg  [VC_SLOTS-1:0] slot_on_entry_line;
+    reg                 slot_entry_same_line;
     integer             wb_slot_idx;
     integer             wb_entry_idx;
     always @* begin : wb_pending_match_proc
         new_line_wb_pending   = 1'b0;
         entry_line_wb_pending = {ENTRIES{1'b0}};
+        slot_on_entry_line    = {VC_SLOTS{1'b0}};
+        slot_entry_same_line  = 1'b0;
         for (wb_slot_idx = 0; wb_slot_idx < VC_SLOTS; wb_slot_idx = wb_slot_idx + 1) begin
+            slot_on_new_line[wb_slot_idx] =
+                (writeback_pending_lines[wb_slot_idx*LINE_ADDR_WIDTH +: LINE_ADDR_WIDTH] == new_snoop_line_addr);
             new_line_wb_pending = new_line_wb_pending ||
-                (writeback_pending_mask[wb_slot_idx] &&
-                 (writeback_pending_lines[wb_slot_idx*LINE_ADDR_WIDTH +: LINE_ADDR_WIDTH] == new_snoop_line_addr));
-            for (wb_entry_idx = 0; wb_entry_idx < ENTRIES; wb_entry_idx = wb_entry_idx + 1)
+                (writeback_in_flight_mask[wb_slot_idx] && slot_on_new_line[wb_slot_idx]);
+            for (wb_entry_idx = 0; wb_entry_idx < ENTRIES; wb_entry_idx = wb_entry_idx + 1) begin
+                slot_entry_same_line =
+                    (writeback_pending_lines[wb_slot_idx*LINE_ADDR_WIDTH +: LINE_ADDR_WIDTH] == entry_line_addr_q[wb_entry_idx]);
                 entry_line_wb_pending[wb_entry_idx] = entry_line_wb_pending[wb_entry_idx] ||
-                    (writeback_pending_mask[wb_slot_idx] &&
-                     (writeback_pending_lines[wb_slot_idx*LINE_ADDR_WIDTH +: LINE_ADDR_WIDTH] == entry_line_addr_q[wb_entry_idx]));
+                    (writeback_in_flight_mask[wb_slot_idx] && slot_entry_same_line);
+                slot_on_entry_line[wb_slot_idx] = slot_on_entry_line[wb_slot_idx] ||
+                    (entry_used[wb_entry_idx] && slot_entry_same_line);
+            end
         end
     end
     integer hold_entry_idx;
     always @(posedge clk) begin : wb_hold_proc
         if (rst) begin
-            entry_wb_hold_q <= {ENTRIES{1'b0}};
+            entry_wb_hold_q   <= {ENTRIES{1'b0}};
+            snooped_slot_mask <= {VC_SLOTS{1'b0}};
         end else begin
+            snooped_slot_mask <= writeback_pending_mask & (slot_on_entry_line | ({VC_SLOTS{allocate_now}} & slot_on_new_line));
             for (hold_entry_idx = 0; hold_entry_idx < ENTRIES; hold_entry_idx = hold_entry_idx + 1)
                 entry_wb_hold_q[hold_entry_idx] <= (allocate_now && free_entry_onehot[hold_entry_idx]) ? new_line_wb_pending
                                                                                                        : entry_line_wb_pending[hold_entry_idx];

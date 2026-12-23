@@ -19,6 +19,7 @@ module l1d_bank_s2 #(
     s2_install_line_data,
     mshr_hit, mshr_hit_entry_id, mshr_hit_has_data, mshr_can_allocate, mshr_allocate_entry_id, prefetch_can_allocate,
     vc_hit, vc_hit_slot, vc_hit_slot_state, vc_hit_line_data, vc_hit_dirty,
+    vc_hit_writeback_in_flight,
     s2_refill_install, s2_maintenance_valid, s2_line_wr, s2_tag_scrub_wr, s2_write_way, s2_write_way_onehot,
     s2_store_or_refill_line, s2_store_or_refill_check, s2_scrub_line, s2_scrub_check, s2_scrub_granule_mask, s2_write_tag, s2_write_tag_check,
     s2_needs_unique, s2_is_amo, s2_allocate_is_write, s2_allocate_no_response, s2_allocate_is_pf,
@@ -143,6 +144,7 @@ module l1d_bank_s2 #(
     input  wire [2:0]                  vc_hit_slot_state;
     input  wire [LINE_WIDTH-1:0]           vc_hit_line_data;
     input  wire                        vc_hit_dirty;
+    input  wire                        vc_hit_writeback_in_flight;
     output wire                        s2_refill_install;
     output wire                        s2_maintenance_valid;
     output wire                        s2_line_wr;
@@ -802,6 +804,10 @@ module l1d_bank_s2 #(
     reg  snp_present;
     reg  snp_dirty;
     reg  snp_from_vc;
+    wire snp_slot_queued;
+    wire snp_slot_in_flight;
+    assign snp_slot_queued    = vc_hit && (vc_hit_slot_state == VC_SLOT_WB_PEND) && !vc_hit_writeback_in_flight;
+    assign snp_slot_in_flight = vc_hit && (vc_hit_slot_state == VC_SLOT_WB_PEND) && vc_hit_writeback_in_flight;
     always @* begin
         snp_rsp_push      = 1'b0;
         snp_present   = 1'b0;
@@ -813,10 +819,15 @@ module l1d_bank_s2 #(
         snp_action_wait_id    = {WAIT_ID_WIDTH{1'b0}};
         if (s2_snp) begin
             snp_action_valid = 1'b1;
-            if (s2_snp_hit) begin
+            if (s2_snp_hit && snp_slot_in_flight && !s2_snp_hands_data) begin
+                snp_action_code = SNP_ACTION_WAIT_VC;
+                snp_action_wait_id   = vc_hit_slot;
+            end else if (s2_snp_hit) begin
                 snp_rsp_push    = 1'b1;
                 snp_present = 1'b1;
-                snp_dirty   = s2_snp_hands_data;
+                snp_dirty   = s2_snp_hands_data || (snp_slot_queued && vc_hit_dirty);
+                snp_from_vc = snp_slot_queued && !s2_snp_hands_data;
+                vc_snp_hit  = snp_slot_queued;
             end else if (mshr_hit) begin
                 if (mshr_hit_has_data) begin
                     snp_action_code = SNP_ACTION_WAIT_MSHR;
@@ -830,7 +841,13 @@ module l1d_bank_s2 #(
                 snp_dirty   = vc_hit_dirty;
                 snp_from_vc = 1'b1;
                 vc_snp_hit      = 1'b1;
-            end else if (vc_hit && vc_hit_slot_state == VC_SLOT_WB_PEND) begin
+            end else if (snp_slot_queued) begin
+                snp_rsp_push    = 1'b1;
+                snp_present = 1'b1;
+                snp_dirty   = vc_hit_dirty;
+                snp_from_vc = 1'b1;
+                vc_snp_hit      = 1'b1;
+            end else if (snp_slot_in_flight) begin
                 snp_action_code = SNP_ACTION_WAIT_VC;
                 snp_action_wait_id   = vc_hit_slot;
             end else if (vc_hit) begin
