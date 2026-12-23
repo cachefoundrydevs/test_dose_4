@@ -1,0 +1,134 @@
+name: timing cache_v9_opt
+# Area and timing of two RTL trees, cache_v9_opt/base and cache_v9_opt/opt (ASAP7, ORFS, ideal clock): same flow as timing_cache_v9.yml.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/timing_cache_v9_opt.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      period: ${{ steps.r.outputs.period }}
+      trial: ${{ steps.r.outputs.trial }}
+      top_params: ${{ steps.r.outputs.top_params }}
+      matrix: ${{ steps.r.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: r
+        shell: bash
+        env:
+          IN_PERIOD: "240"
+          IN_MODULES: l1d_mshr_entry l1d_mshr l1d_prefetch_unit l1d_top
+          IN_TRIAL: run1
+          IN_TOP_PARAMS: ""
+        run: |
+          set -euo pipefail
+          p="$IN_PERIOD"; m="$IN_MODULES"; t="$IN_TRIAL"; tp="$IN_TOP_PARAMS"
+          [[ "$p" =~ ^[0-9]+$ && -n "$m" && "$t" =~ ^[A-Za-z0-9_.-]+$ ]] || { echo "bad request"; exit 1; }
+          [[ -z "$tp" || "$tp" =~ ^[A-Za-z0-9_\ ]+$ ]] || { echo "bad top_params"; exit 1; }
+          for x in $m; do
+            f=$(grep -v "^[-#]" cache_v9_opt/base/rtl/files.f | grep "/$x.v$" | head -1)
+            [[ -n "$f" ]] || { echo "module $x is not in filelists/rtl.f"; exit 1; }
+          done
+          echo "period=$p" >> "$GITHUB_OUTPUT"; echo "trial=$t" >> "$GITHUB_OUTPUT"; echo "top_params=$tp" >> "$GITHUB_OUTPUT"
+          echo "matrix=$(printf '%s\n' $m | jq -R . | jq -sc '{variant: ["base","opt"], module: .}')" >> "$GITHUB_OUTPUT"
+  timing:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    container:
+      image: openroad/orfs:latest
+      options: --user root
+    env:
+      PERIOD: ${{ needs.plan.outputs.period }}
+      MODULES: ${{ matrix.module }}
+      TOP_PARAMS: ${{ needs.plan.outputs.top_params }}
+      OUT: timing_results/${{ matrix.module }}
+      VARIANT: ${{ matrix.variant }}
+      KEEP_WORK: 1
+    steps:
+      - uses: actions/checkout@v4
+      - name: put the frozen design at rtl/
+        shell: bash
+        run: rm -rf rtl && cp -r "cache_v9_opt/$VARIANT/rtl" rtl && cp rtl/files.f filelists/rtl.f
+      - shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$OUT/results"
+          if [[ -n "$TOP_PARAMS" ]]; then export EXTRA_ORFS_CFG="VERILOG_TOP_PARAMS=$TOP_PARAMS"; fi
+          bash flow/asap7/run_timing.sh 2>&1 | tee "$OUT/run.log"
+      - name: check that the top parameters were applied
+        if: always()
+        shell: bash
+        run: |
+          f="$OUT/results/param_check.txt"
+          { echo "requested top_params: ${TOP_PARAMS:-none}"
+            echo "config line:"; grep -h 'VERILOG_TOP_PARAMS' "$OUT"/inputs/*.mk 2>/dev/null || echo "  (none)"
+            echo "chparam lines in the synthesis logs:"
+            grep -rhiE 'chparam|Parameter \\?HAS_VPU|HAS_VPU' "$OUT/results"/synth_*.log "$OUT"/work_*/logs 2>/dev/null | sort -u | head -40 || true
+          } > "$f"
+          if [[ -n "$TOP_PARAMS" ]]; then
+            # applied = the top is re-elaborated with the new values BEFORE the HIERARCHY pass ("derive mode ... for module `\<top>'"
+            # directly followed by "Executing HIERARCHY"); without top parameters Yosys goes straight to HIERARCHY. This Yosys does
+            # not print the word CHPARAM, and the config line alone proves nothing.
+            if awk -v top="$MODULES" 'prev ~ ("derive mode using pre-parsed AST for module `\\\\" top "'"'"'") && /Executing HIERARCHY pass/ {ok=1} {prev=$0} END {exit !ok}' "$OUT"/results/synth_*.log; then
+              echo "PARAMS: APPLIED (top re-elaborated with the new values before HIERARCHY)" >> "$f"
+            else
+              echo "PARAMS: NOT SEEN IN LOGS (result may be for the default parameters)" >> "$f"
+            fi
+          fi
+          cat "$f"
+          rm -rf "$OUT"/work_*
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: timing-${{ matrix.variant }}-${{ matrix.module }}
+          path: |
+            timing_results/${{ matrix.module }}/results
+            timing_results/${{ matrix.module }}/inputs
+            timing_results/${{ matrix.module }}/run.log
+          if-no-files-found: warn
+  publish:
+    needs: [plan, timing]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+        continue-on-error: true
+      - shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/res; cp -r artifacts /tmp/res/artifacts 2>/dev/null || true
+          printf "period=%s\nmodules=%s\ntop_params=%s\ntrial=%s\n" "${{ needs.plan.outputs.period }}" "l1d_mshr_entry l1d_mshr l1d_prefetch_unit l1d_top" "${{ needs.plan.outputs.top_params }}" "${{ needs.plan.outputs.trial }}" > /tmp/res/request.txt
+          git rev-parse HEAD > /tmp/res/commit.txt
+          echo "run=${{ github.run_id }}" > /tmp/res/status.txt
+          echo "timing=${{ needs.timing.result }}" >> /tmp/res/status.txt
+          cat /tmp/res/artifacts/*/results/param_check.txt > /tmp/res/PARAM_CHECK.txt 2>/dev/null || echo "no param check" > /tmp/res/PARAM_CHECK.txt
+          python3 - <<'PY'
+          import csv, glob, os
+          out = ['| tree | module | flop-to-flop slack ps | all-paths slack ps | all-paths Fmax GHz | area um2 | status |', '|---|---|---:|---:|---:|---:|---|']
+          rows = []
+          for f in glob.glob('/tmp/res/artifacts/*/results/modules.csv'):
+              tree = f.split('/artifacts/')[-1].split('/')[0].split('-')[1]
+              with open(f, newline='') as fh:
+                  rows += [(r.get('module'), tree, r) for r in csv.DictReader(fh)]
+          for mod, tree, r in sorted(rows, key=lambda x: (x[0], x[1])):
+              try: fmax = '%.3f' % (1000.0 / (float(r['period_ps']) - float(r['slack_all'])))
+              except Exception: fmax = '-'
+              out.append('| %s | %s | %s | %s | %s | %s | %s |' % (tree, mod, r.get('slack_r2r') or '-', r.get('slack_all') or '-', fmax, r.get('area_um2') or '-', r.get('status')))
+          open('/tmp/res/FMAX.md', 'w').write('\n'.join(out) + '\n')
+          print('\n'.join(out))
+          PY
+          B=timing-cache-v9-opt-${{ needs.plan.outputs.trial }}
+          git config user.name ci; git config user.email ci@example.invalid
+          git checkout --orphan "$B"; git rm -rq --cached .; git clean -fdq
+          cp -r /tmp/res/* .; git add -A; git commit -qm "timing cache_v9_opt ${{ needs.plan.outputs.trial }}"; git push -f origin "$B"
