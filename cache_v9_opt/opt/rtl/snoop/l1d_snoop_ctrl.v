@@ -8,7 +8,7 @@ module l1d_snoop_ctrl #(
     clk, rst,
     snoop_request_valid, snoop_request_sid, snoop_request_addr, snoop_request_invalidate, snoop_request_ready,
     bank_snoop_valid, bank_snoop_line_addr, bank_snoop_invalidate, bank_snoop_ready,
-    bank_snoop_response_valid, bank_snoop_response_packet, bank_snoop_response_fifo_free,
+    bank_snoop_response_valid, bank_snoop_response_packet, bank_snoop_response_entry_id, bank_snoop_response_fifo_free,
     snoop_response_valid, snoop_response_ready, snoop_response_sid, snoop_response_dirty, snoop_response_data
 );
     `include "l1d_encodings.vh"
@@ -28,6 +28,7 @@ module l1d_snoop_ctrl #(
     input  wire                     bank_snoop_ready;
     input  wire                     bank_snoop_response_valid;
     input  wire [SNP_RSP_WIDTH-1:0] bank_snoop_response_packet;
+    input  wire [SNP_BUF_IDX_WIDTH-1:0] bank_snoop_response_entry_id;
     output wire [SNP_RSP_FREE_CNT_WIDTH-1:0] bank_snoop_response_fifo_free;
     output reg                      snoop_response_valid;
     input  wire                     snoop_response_ready;
@@ -38,16 +39,12 @@ module l1d_snoop_ctrl #(
     wire                  bank_snoop_valid_int;
     wire                  snoop_accept;
     reg  [SID_TABLE_ENTRIES-1:0]                   table_valid_q;
-    reg  [SID_TABLE_ENTRIES*LINE_ADDR_WIDTH-1:0]   table_line_q;
     reg  [SID_TABLE_ENTRIES*SNP_SID_WIDTH-1:0]     table_sid_q;
-    reg  [SID_TABLE_ENTRIES*SID_TABLE_ENTRIES-1:0] table_older_q;
     reg  [SID_TABLE_ENTRIES-1:0]  table_free_onehot;
-    reg  [SID_TABLE_ENTRIES-1:0]  table_new_line_match;
     reg  [SID_TABLE_ENTRIES-1:0]  table_answer_match;
     reg  [SID_TABLE_ENTRIES-1:0]  table_retire;
     reg  [SNP_SID_WIDTH-1:0]      answer_sid;
     reg                           free_seen;
-    wire [LINE_ADDR_WIDTH-1:0]    answer_line_addr;
     integer                       scan_entry_idx;
     integer                       update_entry_idx;
     wire                           answer_fifo_empty;
@@ -68,10 +65,8 @@ module l1d_snoop_ctrl #(
     assign bank_snoop_line_addr  = snoop_request_addr[OFFSET_WIDTH +: LINE_ADDR_WIDTH];
     assign bank_snoop_invalidate = snoop_request_invalidate;
     assign snoop_request_ready   = snoop_enabled && bank_snoop_ready;
-    assign answer_line_addr = bank_snoop_response_packet[SNP_RSP_LINE_ADDR_LSB +: LINE_ADDR_WIDTH];
     always @* begin : table_scan_proc
         table_free_onehot    = {SID_TABLE_ENTRIES{1'b0}};
-        table_new_line_match = {SID_TABLE_ENTRIES{1'b0}};
         table_answer_match   = {SID_TABLE_ENTRIES{1'b0}};
         table_retire         = {SID_TABLE_ENTRIES{1'b0}};
         answer_sid           = {SNP_SID_WIDTH{1'b0}};
@@ -79,11 +74,7 @@ module l1d_snoop_ctrl #(
         for (scan_entry_idx = 0; scan_entry_idx < SID_TABLE_ENTRIES; scan_entry_idx = scan_entry_idx + 1) begin
             table_free_onehot[scan_entry_idx] = !table_valid_q[scan_entry_idx] && !free_seen;
             free_seen = free_seen || !table_valid_q[scan_entry_idx];
-            table_new_line_match[scan_entry_idx] = table_valid_q[scan_entry_idx] &&
-                (table_line_q[scan_entry_idx*LINE_ADDR_WIDTH +: LINE_ADDR_WIDTH] == bank_snoop_line_addr);
-            table_answer_match[scan_entry_idx] = table_valid_q[scan_entry_idx] &&
-                (table_line_q[scan_entry_idx*LINE_ADDR_WIDTH +: LINE_ADDR_WIDTH] == answer_line_addr) &&
-                !(|table_older_q[scan_entry_idx*SID_TABLE_ENTRIES +: SID_TABLE_ENTRIES]);
+            table_answer_match[scan_entry_idx] = (bank_snoop_response_entry_id == scan_entry_idx[SNP_BUF_IDX_WIDTH-1:0]);
             table_retire[scan_entry_idx] = bank_snoop_response_valid && table_answer_match[scan_entry_idx];
             answer_sid = answer_sid |
                 ({SNP_SID_WIDTH{table_answer_match[scan_entry_idx]}} & table_sid_q[scan_entry_idx*SNP_SID_WIDTH +: SNP_SID_WIDTH]);
@@ -92,21 +83,15 @@ module l1d_snoop_ctrl #(
     always @(posedge clk) begin : table_update_proc
         if (rst) begin
             table_valid_q <= {SID_TABLE_ENTRIES{1'b0}};
-            table_older_q <= {(SID_TABLE_ENTRIES*SID_TABLE_ENTRIES){1'b0}};
         end else begin
             for (update_entry_idx = 0; update_entry_idx < SID_TABLE_ENTRIES; update_entry_idx = update_entry_idx + 1) begin
                 if (snoop_accept && table_free_onehot[update_entry_idx]) begin
                     table_valid_q[update_entry_idx] <= 1'b1;
-                    table_line_q[update_entry_idx*LINE_ADDR_WIDTH +: LINE_ADDR_WIDTH] <= bank_snoop_line_addr;
                     table_sid_q[update_entry_idx*SNP_SID_WIDTH +: SNP_SID_WIDTH]      <= snoop_request_sid;
-                    table_older_q[update_entry_idx*SID_TABLE_ENTRIES +: SID_TABLE_ENTRIES]
-                        <= table_new_line_match & ~table_retire;
                 end else begin
                     if (table_retire[update_entry_idx]) begin
                         table_valid_q[update_entry_idx] <= 1'b0;
                     end
-                    table_older_q[update_entry_idx*SID_TABLE_ENTRIES +: SID_TABLE_ENTRIES]
-                        <= table_older_q[update_entry_idx*SID_TABLE_ENTRIES +: SID_TABLE_ENTRIES] & ~table_retire;
                 end
             end
         end

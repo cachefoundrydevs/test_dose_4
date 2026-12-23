@@ -172,11 +172,7 @@ module l1d_prefetch_unit #(
         .ADDR_WIDTH     (ADDR_WIDTH),
         .PHYSICAL_ADDR_WIDTH       (PF_PHYSICAL_ADDR_WIDTH),
         .LINE_BYTES (LINE_BYTES),
-        .PAGE_BYTES (`L1D_PF_PAGE_BYTES),
-        .EVENT_COPIES  (4),
-        .FILTER_COPIES (4),
-        .PICK_COPIES   (4),
-        .FOLD_COPIES   (2)
+        .PAGE_BYTES (`L1D_PF_PAGE_BYTES)
     ) u_stride (
         .clk            (clk),
         .rst            (rst),

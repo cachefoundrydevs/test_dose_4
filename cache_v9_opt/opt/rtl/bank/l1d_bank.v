@@ -13,7 +13,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
     lsu_response_fifo_free_0, lsu_response_fifo_free_1, lsu_response_fifo_free_2, lsu_response_fifo_free_3,
     lsu_response_fifo_free_next_0, lsu_response_fifo_free_next_1, lsu_response_fifo_free_next_2, lsu_response_fifo_free_next_3,
     snoop_request_valid, snoop_request_line_addr, snoop_request_invalidate, snoop_request_ready,
-    snoop_response_valid, snoop_response_packet, snoop_response_fifo_free,
+    snoop_response_valid, snoop_response_packet, snoop_response_entry_id, snoop_response_fifo_free,
     prefetch_request_valid, prefetch_request_line_addr, prefetch_request_unique, prefetch_request_ready,
     axi_read_req_valid, axi_read_req_ready, axi_read_req_addr, axi_read_req_burst_len, axi_read_req_sub_id, axi_read_req_unique,
     axi_read_data_valid, axi_read_data_sub_id, axi_read_line_data, axi_read_data_error, axi_read_data_shared, axi_read_data_dirty,
@@ -80,6 +80,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
     output wire                     snoop_request_ready;
     output wire                     snoop_response_valid;
     output wire [SNP_RSP_WIDTH-1:0]        snoop_response_packet;
+    output wire [SNP_BUF_IDX_WIDTH-1:0]    snoop_response_entry_id;
     input  wire [SNP_RSP_FREE_CNT_WIDTH-1:0]    snoop_response_fifo_free;
     input  wire                     prefetch_request_valid;
     input  wire [LINE_ADDR_WIDTH-1:0]   prefetch_request_line_addr;
@@ -191,7 +192,6 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
     wire [WAYS*WRITE_DATA_WIDTH-1:0] s2_load_words;
     wire [WAYS*LINE_WIDTH-1:0]  s2_lines;
     wire [WAYS*TAG_WIDTH-1:0]   s2_tags;
-    wire [LINE_BYTES-1:0]   s2_store_byte_en;
     wire [LINE_WIDTH-1:0]       s2_store_line_data;
     wire                    s2_victim_wb_pend;
     wire                    s2_victim_keep;
@@ -320,15 +320,13 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
     wire                    vector_release_valid;
     wire [VECTOR_SLOT_IDX_WIDTH-1:0]   vector_release_slot;
     wire [LINE_WIDTH-1:0]       s2_line_answer;
-    wire [ADDR_WIDTH-1:0]           s2_addr;
     wire [OFFSET_WIDTH-1:0]         s2_byte_offset;
     wire [ACCESS_SIZE_WIDTH-1:0]    s2_access_size;
     wire [MASTER_ID_WIDTH-1:0]   s2_master_id;
     wire [ROB_IDX_WIDTH-1:0]         s2_rob_idx;
     wire [PORT_IDX_WIDTH-1:0]           s2_port;
     wire [WRITE_DATA_WIDTH-1:0] s2_store_data;
-    assign s2_addr  = s2_req[REQ_ADDR_LSB +: ADDR_WIDTH];
-    assign s2_byte_offset   = s2_addr[OFFSET_WIDTH-1:0];
+    assign s2_byte_offset   = s2_req[REQ_ADDR_LSB +: OFFSET_WIDTH];
     assign s2_access_size  = s2_req[REQ_SIZE_LSB +: ACCESS_SIZE_WIDTH];
     assign s2_master_id = s2_req[REQ_MASTER_ID_LSB +: MASTER_ID_WIDTH];
     assign s2_rob_idx   = s2_req[REQ_ROB_IDX_LSB +: ROB_IDX_WIDTH];
@@ -404,6 +402,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .mshr_rsp_valid (mshr_rsp_valid),
         .mshr_freed (mshr_freed), .vc_freed (vc_freed),
         .vc_writeback_pending_mask (vc_writeback_pending_mask), .vc_slot_line_addr_flat (vc_slot_line_addr_flat),
+        .vc_insert_valid (vc_insert), .vc_insert_slot (s2_victim_vc_slot), .vc_insert_line_addr (s2_victim_line_addr),
         .vc_writeback_in_flight_mask (vc_writeback_in_flight_mask), .vc_snooped_slot_mask (vc_snooped_slot_mask),
         .sram_read_en (sram_read_en), .sram_read_set (sram_read_set), .refill_token_gnt (refill_token_gnt), .maintenance_token_gnt (maintenance_token_gnt),
         .r_valid (r_valid), .r_kind (r_kind), .r_seat (r_seat), .r_req (r_req), .r_fresh_issue (r_fresh_issue), .r_mshr_id (r_mshr_id),
@@ -448,7 +447,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .s2_line_addr (s2_line_addr), .s2_snp_inv (s2_snp_inv), .s2_snp_id (s2_snp_id),
         .s2_hit (s2_hit), .s2_sc_fail (s2_sc_fail), .s2_snp_hit (s2_snp_hit), .s2_snp_hands_data (s2_snp_hands_data), .s2_way (s2_way),
         .s2_token_held (s2_token_held), .s2_refill_is_swap (s2_refill_is_swap), .s2_kill (s2_kill),
-        .s2_load_words (s2_load_words), .s2_lines (s2_lines), .s2_store_byte_en (s2_store_byte_en), .s2_store_line_data (s2_store_line_data),
+        .s2_load_words (s2_load_words), .s2_lines (s2_lines), .s2_store_line_data (s2_store_line_data),
         .s2_victim_wb_pend (s2_victim_wb_pend), .s2_victim_valid (s2_victim_valid), .s2_victim_dirty (s2_victim_dirty), .s2_victim_shared (s2_victim_shared),
         .s2_victim_keep (s2_victim_keep),
         .s2_victim_line_addr (s2_victim_line_addr), .s2_victim_vc_slot (s2_victim_vc_slot),
@@ -470,7 +469,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .s2_way_onehot_copy (s2_way_onehot_copy),
         .s2_kind_onehot_copy (s2_kind_onehot_copy), .s2_live_copy (s2_live_copy),
         .s2_new_byte_sel (s2_new_byte_sel), .s2_keep_byte_sel (s2_keep_byte_sel), .s2_keep_way_sel (s2_keep_way_sel),
-        .s2_load_words (s2_load_words), .s2_lines (s2_lines), .s2_tags (s2_tags), .s2_store_byte_en (s2_store_byte_en), .s2_store_line_data (s2_store_line_data),
+        .s2_load_words (s2_load_words), .s2_lines (s2_lines), .s2_tags (s2_tags), .s2_store_line_data (s2_store_line_data),
         .s2_victim_wb_pend (s2_victim_wb_pend), .s2_victim_valid (s2_victim_valid), .s2_victim_dirty (s2_victim_dirty), .s2_victim_shared (s2_victim_shared),
         .s2_victim_line_addr (s2_victim_line_addr), .s2_victim_vc_slot (s2_victim_vc_slot),
         .s2_tag_hit (s2_tag_hit), .s2_pf_hit (s2_pf_hit), .s2_tag_blocked (s2_tag_blocked),
@@ -533,6 +532,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .axi_write_req_keep (axi_write_req_keep),
         .axi_write_req_dirty (axi_write_req_dirty)
     );
+    assign snoop_response_entry_id = s2_snp_id;
     l1d_reservation_unit #(`L1D_PARAMS_PASS) u_reservation_unit (
         .clk                    (clk),
         .rst                    (rst),

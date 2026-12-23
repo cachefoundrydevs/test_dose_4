@@ -295,6 +295,43 @@ module l1d_mshr #(`L1D_PARAMS) (
                                              : pf_room_if_none;
     end
     assign prefetch_can_allocate = pf_room_q;
+    localparam STORE_WORD_BYTES = WRITE_DATA_WIDTH / 8;
+    localparam STORE_WORD_IDX_WIDTH = $clog2(STORE_WORD_BYTES);
+    localparam BEAT_BYTES = AXI_DATA_WIDTH / 8;
+    localparam BEAT_OFFSET_WIDTH = $clog2(BEAT_BYTES);
+    localparam ACCESS_BEAT_IDX_WIDTH = OFFSET_WIDTH - BEAT_OFFSET_WIDTH;
+    localparam BEATS_PER_LINE = LINE_BYTES / BEAT_BYTES;
+    localparam ACCESS_WINDOW_BYTES = BEAT_BYTES + STORE_WORD_BYTES - 1;
+    reg  [WRITE_DATA_WIDTH-1:0]    allocate_store_rot;
+    reg  [ACCESS_WINDOW_BYTES-1:0] allocate_window_mask;
+    reg  [BEATS_PER_LINE-1:0]      allocate_beat_onehot;
+    reg  [STORE_WORD_BYTES-1:0]    allocate_rotate_onehot;
+    reg  [BEAT_BYTES-1:0]          offset_in_beat_onehot;
+    reg  [STORE_WORD_BYTES-1:0]    access_size_mask;
+    integer onehot_idx, window_byte_idx, access_byte_idx, rot_byte_idx, rot_sel_idx;
+    always @* begin : access_decode_proc
+        for (onehot_idx = 0; onehot_idx < BEATS_PER_LINE; onehot_idx = onehot_idx + 1)
+            allocate_beat_onehot[onehot_idx] = (allocate_byte_offset[OFFSET_WIDTH-1:BEAT_OFFSET_WIDTH] == onehot_idx[ACCESS_BEAT_IDX_WIDTH-1:0]);
+        for (onehot_idx = 0; onehot_idx < STORE_WORD_BYTES; onehot_idx = onehot_idx + 1) begin
+            allocate_rotate_onehot[onehot_idx] = (allocate_byte_offset[STORE_WORD_IDX_WIDTH-1:0] == onehot_idx[STORE_WORD_IDX_WIDTH-1:0]);
+            access_size_mask[onehot_idx] = (onehot_idx < (1 << allocate_access_size));
+        end
+        for (onehot_idx = 0; onehot_idx < BEAT_BYTES; onehot_idx = onehot_idx + 1)
+            offset_in_beat_onehot[onehot_idx] = (allocate_byte_offset[BEAT_OFFSET_WIDTH-1:0] == onehot_idx[BEAT_OFFSET_WIDTH-1:0]);
+        for (window_byte_idx = 0; window_byte_idx < ACCESS_WINDOW_BYTES; window_byte_idx = window_byte_idx + 1) begin
+            allocate_window_mask[window_byte_idx] = 1'b0;
+            for (access_byte_idx = 0; access_byte_idx < STORE_WORD_BYTES; access_byte_idx = access_byte_idx + 1)
+                if ((window_byte_idx >= access_byte_idx) && (window_byte_idx - access_byte_idx < BEAT_BYTES))
+                    allocate_window_mask[window_byte_idx] = allocate_window_mask[window_byte_idx] |
+                        (offset_in_beat_onehot[window_byte_idx-access_byte_idx] & access_size_mask[access_byte_idx]);
+        end
+        for (rot_byte_idx = 0; rot_byte_idx < STORE_WORD_BYTES; rot_byte_idx = rot_byte_idx + 1) begin
+            allocate_store_rot[rot_byte_idx*8 +: 8] = 8'h00;
+            for (rot_sel_idx = 0; rot_sel_idx < STORE_WORD_BYTES; rot_sel_idx = rot_sel_idx + 1)
+                allocate_store_rot[rot_byte_idx*8 +: 8] = allocate_store_rot[rot_byte_idx*8 +: 8] |
+                    ({8{allocate_rotate_onehot[rot_sel_idx]}} & allocate_store_data[((rot_byte_idx + STORE_WORD_BYTES - rot_sel_idx) % STORE_WORD_BYTES)*8 +: 8]);
+        end
+    end
     genvar entry_idx;
     generate
         for (entry_idx = 0; entry_idx < ENTRIES; entry_idx = entry_idx + 1) begin : g_entry
@@ -317,8 +354,10 @@ module l1d_mshr #(`L1D_PARAMS) (
                 .allocate_master_id      (allocate_master_id),
                 .allocate_rob_index      (allocate_rob_index),
                 .allocate_port           (allocate_port),
-                .allocate_byte_offset    (allocate_byte_offset),
-                .allocate_store_data     (allocate_store_data),
+                .allocate_store_rot      (allocate_store_rot),
+                .allocate_window_mask    (allocate_window_mask),
+                .allocate_beat_onehot    (allocate_beat_onehot),
+                .allocate_rotate_onehot  (allocate_rotate_onehot),
                 .l2_read_request_accepted  (l2_read_request_ready && read_addr_control_gnt_onehot[entry_idx]),
                 .l2_fill_valid     (l2_fill_valid && (l2_fill_entry_id == entry_idx)),
                 .l2_fill_line_data      (l2_fill_line_data),

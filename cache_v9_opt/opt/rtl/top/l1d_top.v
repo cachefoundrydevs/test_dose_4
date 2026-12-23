@@ -360,6 +360,7 @@ module l1d_top #(
     wire [BANKS-1:0]               bank_snoop_invalidate;
     wire [BANKS-1:0]               bank_snoop_response_valid;
     wire [BANKS*SNP_RSP_WIDTH-1:0]        bank_snoop_response_packet;
+    wire [BANKS*SNP_BUF_IDX_WIDTH-1:0]    bank_snoop_response_entry_id;
     wire [BANKS*SNP_RSP_FREE_CNT_WIDTH-1:0]    bank_snoop_response_fifo_free;
     genvar bank_idx;
     generate
@@ -407,6 +408,7 @@ module l1d_top #(
                 .snoop_request_ready          (bank_snoop_ready[bank_idx]),
                 .snoop_response_valid         (bank_snoop_response_valid[bank_idx]),
                 .snoop_response_packet        (bank_snoop_response_packet[bank_idx*SNP_RSP_WIDTH +: SNP_RSP_WIDTH]),
+                .snoop_response_entry_id      (bank_snoop_response_entry_id[bank_idx*SNP_BUF_IDX_WIDTH +: SNP_BUF_IDX_WIDTH]),
                 .snoop_response_fifo_free     (bank_snoop_response_fifo_free[bank_idx*SNP_RSP_FREE_CNT_WIDTH +: SNP_RSP_FREE_CNT_WIDTH]),
                 .prefetch_request_valid       (pf_hint_valid[bank_idx]),
                 .prefetch_request_line_addr   (pf_hint_line_addr[bank_idx*LINE_ADDR_WIDTH +: LINE_ADDR_WIDTH]),
@@ -545,6 +547,7 @@ module l1d_top #(
                 .bank_snoop_ready              (bank_snoop_ready[snoop_bank_idx]),
                 .bank_snoop_response_valid     (bank_snoop_response_valid[snoop_bank_idx]),
                 .bank_snoop_response_packet    (bank_snoop_response_packet[snoop_bank_idx*SNP_RSP_WIDTH +: SNP_RSP_WIDTH]),
+                .bank_snoop_response_entry_id  (bank_snoop_response_entry_id[snoop_bank_idx*SNP_BUF_IDX_WIDTH +: SNP_BUF_IDX_WIDTH]),
                 .bank_snoop_response_fifo_free (bank_snoop_response_fifo_free[snoop_bank_idx*SNP_RSP_FREE_CNT_WIDTH +: SNP_RSP_FREE_CNT_WIDTH]),
                 .snoop_response_valid          (l2_ans_valid_bus[snoop_bank_idx]),
                 .snoop_response_ready          (l2_ans_ready_bus[snoop_bank_idx]),

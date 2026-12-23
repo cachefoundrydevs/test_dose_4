@@ -4,7 +4,7 @@
 module l1d_mshr_entry #(`L1D_PARAMS) (
     clk, rst,
     allocate_valid, allocate_line_addr, allocate_is_swap, allocate_swap_line_data, allocate_swap_dirty, allocate_swap_shared, allocate_swap_vc_slot,
-    allocate_unique_read, allocate_seat, allocate_is_write, allocate_no_response, allocate_is_prefetch, allocate_access_size, allocate_master_id, allocate_rob_index, allocate_port, allocate_byte_offset, allocate_store_data,
+    allocate_unique_read, allocate_seat, allocate_is_write, allocate_no_response, allocate_is_prefetch, allocate_access_size, allocate_master_id, allocate_rob_index, allocate_port, allocate_store_rot, allocate_window_mask, allocate_beat_onehot, allocate_rotate_onehot,
     l2_read_request_accepted, l2_fill_valid, l2_fill_line_data, l2_fill_error, l2_fill_shared, l2_fill_dirty,
     response_taken, refill_token_granted, refill_token_held_by_s1, install_done_by_s2,
     entry_busy, entry_line_addr, l2_read_request_offer, l2_read_is_unique, response_request, response_packet, response_seat, refill_token_request,
@@ -14,6 +14,10 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
 );
     `include "l1d_encodings.vh"
     `include "l1d_fields.vh"
+    localparam STORE_WORD_BYTES = WRITE_DATA_WIDTH / 8;
+    localparam BEAT_BYTES = AXI_DATA_WIDTH / 8;
+    localparam BEATS_PER_LINE = LINE_BYTES / BEAT_BYTES;
+    localparam ACCESS_WINDOW_BYTES = BEAT_BYTES + STORE_WORD_BYTES - 1;
     input  wire                        clk;
     input  wire                        rst;
     input  wire                        allocate_valid;
@@ -32,8 +36,10 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
     input  wire [MASTER_ID_WIDTH-1:0]   allocate_master_id;
     input  wire [ROB_IDX_WIDTH-1:0]         allocate_rob_index;
     input  wire [PORT_IDX_WIDTH-1:0]           allocate_port;
-    input  wire [OFFSET_WIDTH-1:0]         allocate_byte_offset;
-    input  wire [WRITE_DATA_WIDTH-1:0] allocate_store_data;
+    input  wire [WRITE_DATA_WIDTH-1:0] allocate_store_rot;
+    input  wire [ACCESS_WINDOW_BYTES-1:0] allocate_window_mask;
+    input  wire [BEATS_PER_LINE-1:0]   allocate_beat_onehot;
+    input  wire [STORE_WORD_BYTES-1:0] allocate_rotate_onehot;
     input  wire                        l2_read_request_accepted;
     input  wire                        l2_fill_valid;
     input  wire [LINE_WIDTH-1:0]           l2_fill_line_data;
@@ -100,79 +106,45 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
     reg [MASTER_ID_WIDTH-1:0]   primary_master_id;
     reg [ROB_IDX_WIDTH-1:0]         primary_rob_idx;
     reg [PORT_IDX_WIDTH-1:0]           primary_port;
-    reg [OFFSET_WIDTH-1:0]         primary_byte_offset;
-    reg [WRITE_DATA_WIDTH-1:0] primary_store_data;
-    localparam STORE_WORD_BYTES = WRITE_DATA_WIDTH / 8;
-    localparam BEAT_BYTES = AXI_DATA_WIDTH / 8;
-    localparam BEAT_OFFSET_WIDTH = $clog2(BEAT_BYTES);
-    localparam BEATS_PER_LINE = LINE_BYTES / BEAT_BYTES;
-    localparam LOAD_TAIL_WIDTH   = (STORE_WORD_BYTES - 1) * 8;
-    localparam LOAD_WINDOW_WIDTH = AXI_DATA_WIDTH + LOAD_TAIL_WIDTH;
-    reg  [BEATS_PER_LINE-1:0]       offset_beat_onehot_q;
-    reg  [BEAT_BYTES-1:0] offset_byte_onehot_q;
-    reg  [LINE_BYTES-1:0] offset_onehot_q;
-    reg  [STORE_WORD_BYTES-1:0]     size_byte_mask_q;
-    reg  [LINE_BYTES-1:0] store_byte_mask_q;
-    reg  [WRITE_DATA_WIDTH-1:0] store_rot_q;
-    reg  [LINE_BYTES-1:0] store_byte_mask_next;
-    reg  [WRITE_DATA_WIDTH-1:0] store_rot_next;
-    reg  [STORE_WORD_BYTES-1:0] offset_word_onehot;
-    integer offset_idx, store_byte_idx, line_byte_idx;
-    integer rot_byte_idx, rot_sel_idx, word_idx;
-    always @(posedge clk) begin
-        for (offset_idx = 0; offset_idx < BEATS_PER_LINE; offset_idx = offset_idx + 1)
-            offset_beat_onehot_q[offset_idx] <= (primary_byte_offset[OFFSET_WIDTH-1:BEAT_OFFSET_WIDTH] == offset_idx[OFFSET_WIDTH-BEAT_OFFSET_WIDTH-1:0]);
-        for (offset_idx = 0; offset_idx < BEAT_BYTES; offset_idx = offset_idx + 1)
-            offset_byte_onehot_q[offset_idx] <= (primary_byte_offset[BEAT_OFFSET_WIDTH-1:0] == offset_idx[BEAT_OFFSET_WIDTH-1:0]);
-        for (offset_idx = 0; offset_idx < LINE_BYTES; offset_idx = offset_idx + 1)
-            offset_onehot_q[offset_idx] <= offset_beat_onehot_q[offset_idx / BEAT_BYTES] & offset_byte_onehot_q[offset_idx % BEAT_BYTES];
-        for (store_byte_idx = 0; store_byte_idx < STORE_WORD_BYTES; store_byte_idx = store_byte_idx + 1)
-            size_byte_mask_q[store_byte_idx] <= (store_byte_idx < (1 << primary_access_size));
+    reg  [ACCESS_WINDOW_BYTES-1:0] access_window_mask_q;
+    reg  [BEATS_PER_LINE-1:0]      offset_beat_onehot_q;
+    reg  [STORE_WORD_BYTES-1:0]    offset_word_onehot_q;
+    reg  [WRITE_DATA_WIDTH-1:0]    access_data_q;
+    reg  [LINE_BYTES-1:0]          store_byte_mask;
+    integer line_byte_idx, beat_idx;
+    always @(posedge clk) begin : access_shape_proc
+        if (!busy_q) begin
+            access_window_mask_q <= allocate_window_mask;
+            offset_beat_onehot_q <= allocate_beat_onehot;
+            offset_word_onehot_q <= allocate_rotate_onehot;
+        end
     end
-    always @* begin
+    always @* begin : store_byte_mask_proc
         for (line_byte_idx = 0; line_byte_idx < LINE_BYTES; line_byte_idx = line_byte_idx + 1) begin
-            store_byte_mask_next[line_byte_idx] = 1'b0;
-            for (store_byte_idx = 0; store_byte_idx < STORE_WORD_BYTES; store_byte_idx = store_byte_idx + 1)
-                if (line_byte_idx - store_byte_idx >= 0) begin
-                    store_byte_mask_next[line_byte_idx] = store_byte_mask_next[line_byte_idx] | (offset_onehot_q[line_byte_idx-store_byte_idx] & size_byte_mask_q[store_byte_idx]);
-                end
+            store_byte_mask[line_byte_idx] = 1'b0;
+            for (beat_idx = 0; beat_idx < BEATS_PER_LINE; beat_idx = beat_idx + 1)
+                if ((line_byte_idx >= beat_idx*BEAT_BYTES) && (line_byte_idx - beat_idx*BEAT_BYTES < ACCESS_WINDOW_BYTES))
+                    store_byte_mask[line_byte_idx] = store_byte_mask[line_byte_idx] |
+                        (offset_beat_onehot_q[beat_idx] & access_window_mask_q[line_byte_idx - beat_idx*BEAT_BYTES]);
         end
     end
-    always @* begin
-        for (rot_sel_idx = 0; rot_sel_idx < STORE_WORD_BYTES; rot_sel_idx = rot_sel_idx + 1) begin
-            offset_word_onehot[rot_sel_idx] = 1'b0;
-            for (word_idx = rot_sel_idx; word_idx < BEAT_BYTES; word_idx = word_idx + STORE_WORD_BYTES)
-                offset_word_onehot[rot_sel_idx] = offset_word_onehot[rot_sel_idx] | offset_byte_onehot_q[word_idx];
-        end
-        for (rot_byte_idx = 0; rot_byte_idx < STORE_WORD_BYTES; rot_byte_idx = rot_byte_idx + 1) begin
-            store_rot_next[rot_byte_idx*8 +: 8] = 8'h00;
-            for (rot_sel_idx = 0; rot_sel_idx < STORE_WORD_BYTES; rot_sel_idx = rot_sel_idx + 1)
-                store_rot_next[rot_byte_idx*8 +: 8] = store_rot_next[rot_byte_idx*8 +: 8] | ({8{offset_word_onehot[rot_sel_idx]}} & primary_store_data[((rot_byte_idx + STORE_WORD_BYTES - rot_sel_idx) % STORE_WORD_BYTES)*8 +: 8]);
-        end
-    end
-    always @(posedge clk) begin
-        store_byte_mask_q <= store_byte_mask_next;
-        store_rot_q       <= store_rot_next;
-    end
-    reg [WRITE_DATA_WIDTH-1:0] rsp_load_data_q;
-    wire [LINE_WIDTH+LOAD_TAIL_WIDTH-1:0] fill_line_padded;
-    reg [LOAD_WINDOW_WIDTH-1:0] load_window_q;
-    reg [LOAD_WINDOW_WIDTH-1:0] line_access_window;
-    integer                     access_beat_idx;
-    assign fill_line_padded = {{LOAD_TAIL_WIDTH{1'b0}}, l2_fill_line_data};
+    localparam WORDS_PER_LINE = LINE_BYTES / STORE_WORD_BYTES;
+    reg [WRITE_DATA_WIDTH-1:0] load_lanes_next;
+    integer lane_idx, lane_word_idx;
     reg [LINE_WIDTH-1:0] merged_line;
     integer merge_byte_idx;
     always @* begin
         for (merge_byte_idx = 0; merge_byte_idx < LINE_BYTES; merge_byte_idx = merge_byte_idx + 1)
-            merged_line[merge_byte_idx*8 +: 8] = store_byte_mask_q[merge_byte_idx] ? store_rot_q[(merge_byte_idx % STORE_WORD_BYTES)*8 +: 8] : line_buffer_q[merge_byte_idx*8 +: 8];
+            merged_line[merge_byte_idx*8 +: 8] = store_byte_mask[merge_byte_idx] ? access_data_q[(merge_byte_idx % STORE_WORD_BYTES)*8 +: 8] : line_buffer_q[merge_byte_idx*8 +: 8];
     end
     reg [WRITE_DATA_WIDTH-1:0] load_data;
-    integer load_byte_idx, beat_byte_idx;
-    always @* begin
+    integer load_byte_idx, load_rot_idx;
+    always @* begin : load_rotate_proc
         for (load_byte_idx = 0; load_byte_idx < STORE_WORD_BYTES; load_byte_idx = load_byte_idx + 1) begin
             load_data[load_byte_idx*8 +: 8] = 8'h00;
-            for (beat_byte_idx = 0; beat_byte_idx < BEAT_BYTES; beat_byte_idx = beat_byte_idx + 1)
-                load_data[load_byte_idx*8 +: 8] = load_data[load_byte_idx*8 +: 8] | ({8{size_byte_mask_q[load_byte_idx] & offset_byte_onehot_q[beat_byte_idx]}} & load_window_q[(beat_byte_idx+load_byte_idx)*8 +: 8]);
+            for (load_rot_idx = 0; load_rot_idx < STORE_WORD_BYTES; load_rot_idx = load_rot_idx + 1)
+                load_data[load_byte_idx*8 +: 8] = load_data[load_byte_idx*8 +: 8] |
+                    ({8{offset_word_onehot_q[load_rot_idx]}} & access_data_q[((load_byte_idx + load_rot_idx) % STORE_WORD_BYTES)*8 +: 8]);
         end
     end
     always @(posedge clk) begin
@@ -188,8 +160,6 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
         end else begin
             case (entry_state)
                 ENTRY_IDLE: begin
-                  primary_byte_offset   <= allocate_byte_offset;
-                  primary_store_data <= allocate_store_data;
                   swap_vc_slot_q  <= allocate_swap_vc_slot;
                   if (allocate_valid) begin
                     line_addr_q  <= allocate_line_addr;
@@ -226,7 +196,6 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
                     if (primary_is_write == OPERATION_WRITE) begin
                         install_dirty_q <= 1'b1;
                     end
-                    rsp_load_data_q  <= (primary_is_write == OPERATION_WRITE) ? {WRITE_DATA_WIDTH{1'b0}} : load_data;
                     entry_state <= drop_failed_prefetch ? ENTRY_IDLE :
                                    (skip_response ? ENTRY_WAIT_TOKEN : ENTRY_RESPOND);
                 end
@@ -310,17 +279,20 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
             line_buffer_q <= merged_line;
         end
     end
-    always @* begin : line_access_window_proc
-        line_access_window = {LOAD_WINDOW_WIDTH{1'b0}};
-        for (access_beat_idx = 0; access_beat_idx < BEATS_PER_LINE; access_beat_idx = access_beat_idx + 1) begin
-            line_access_window = line_access_window |
-                ({LOAD_WINDOW_WIDTH{offset_beat_onehot_q[access_beat_idx]}} &
-                 fill_line_padded[access_beat_idx*AXI_DATA_WIDTH +: LOAD_WINDOW_WIDTH]);
-        end
+    always @* begin : load_lanes_proc
+        load_lanes_next = {WRITE_DATA_WIDTH{1'b0}};
+        for (lane_idx = 0; lane_idx < STORE_WORD_BYTES; lane_idx = lane_idx + 1)
+            for (lane_word_idx = 0; lane_word_idx < WORDS_PER_LINE; lane_word_idx = lane_word_idx + 1)
+                load_lanes_next[lane_idx*8 +: 8] = load_lanes_next[lane_idx*8 +: 8] |
+                    ({8{store_byte_mask[lane_word_idx*STORE_WORD_BYTES + lane_idx]}} & l2_fill_line_data[(lane_word_idx*STORE_WORD_BYTES + lane_idx)*8 +: 8]);
     end
-    always @(posedge clk) begin : load_window_capture_proc
-        if (line_arrived) begin
-            load_window_q <= line_access_window;
+    always @(posedge clk) begin : access_data_proc
+        if (!busy_q) begin
+            access_data_q <= allocate_store_rot;
+        end else if (line_arrived && (primary_is_write != OPERATION_WRITE)) begin
+            access_data_q <= load_lanes_next;
+        end else if (in_merge_q) begin
+            access_data_q <= (primary_is_write == OPERATION_WRITE) ? {WRITE_DATA_WIDTH{1'b0}} : load_data;
         end
     end
     assign l2_read_request_offer    = in_send_addr_arb_q;
@@ -342,6 +314,6 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
     assign entry_freed_pulse     = (in_respond_q && response_taken && read_error_q) ||
                        (in_install_q && install_done_by_s2) ||
                        (in_merge_q && drop_failed_prefetch);
-    assign response_packet = {primary_port, primary_is_write, primary_access_size, primary_master_id, primary_rob_idx, rsp_load_data_q};
+    assign response_packet = {primary_port, primary_is_write, primary_access_size, primary_master_id, primary_rob_idx, access_data_q};
 endmodule
 `default_nettype wire

@@ -44,7 +44,12 @@ module l1d_l2_port #(
     localparam L1_RSP_PKT_TRID_LSB  = L1_RSP_PKT_DATA_LSB + LINE_WIDTH;
     localparam L1_RSP_PKT_MID_LSB   = L1_RSP_PKT_TRID_LSB + L2_ID_WIDTH;
     localparam L1_RSP_PKT_WIDTH     = L1_RSP_PKT_MID_LSB + L2_MASTER_ID_WIDTH;
-    localparam NUM_L2_IDS           = 1 << L2_ID_WIDTH;
+    localparam PACKET_L2_IDS        = 1 << L2_ID_WIDTH;
+    localparam MAX_REQUESTS_OUT     = MSHR_ENTRIES + VC_SLOTS;
+    localparam L2_ID_DIGITS         = 3;
+    localparam TID_BLOCK_SIZE       = 1 << (2 * (L2_ID_WIDTH / L2_ID_DIGITS));
+    localparam TRACKED_ROUNDED_UP   = ((MAX_REQUESTS_OUT + TID_BLOCK_SIZE - 1) / TID_BLOCK_SIZE) * TID_BLOCK_SIZE;
+    localparam NUM_L2_IDS           = (TRACKED_ROUNDED_UP < PACKET_L2_IDS) ? TRACKED_ROUNDED_UP : PACKET_L2_IDS;
     localparam [L2_MASTER_ID_WIDTH-1:0] MASTER_ID_VALUE = L2_MASTER_ID;
     localparam ROUTE_WIDTH          = 1 + AXI_SUB_ID_WIDTH;
     localparam ROUTE_WRITE_BIT      = ROUTE_WIDTH - 1;

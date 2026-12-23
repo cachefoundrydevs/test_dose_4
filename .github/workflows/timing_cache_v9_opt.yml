@@ -21,8 +21,8 @@ jobs:
         shell: bash
         env:
           IN_PERIOD: "240"
-          IN_MODULES: l1d_mshr_entry l1d_mshr l1d_prefetch_unit l1d_top
-          IN_TRIAL: run1
+          IN_MODULES: l1d_mshr_entry l1d_mshr l1d_snoop_buf l1d_snoop_ctrl l1d_l2_port l1d_bank l1d_top
+          IN_TRIAL: run2
           IN_TOP_PARAMS: ""
         run: |
           set -euo pipefail
@@ -108,7 +108,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/res; cp -r artifacts /tmp/res/artifacts 2>/dev/null || true
-          printf "period=%s\nmodules=%s\ntop_params=%s\ntrial=%s\n" "${{ needs.plan.outputs.period }}" "l1d_mshr_entry l1d_mshr l1d_prefetch_unit l1d_top" "${{ needs.plan.outputs.top_params }}" "${{ needs.plan.outputs.trial }}" > /tmp/res/request.txt
+          printf "period=%s\nmodules=%s\ntop_params=%s\ntrial=%s\n" "${{ needs.plan.outputs.period }}" "l1d_mshr_entry l1d_mshr l1d_snoop_buf l1d_snoop_ctrl l1d_l2_port l1d_bank l1d_top" "${{ needs.plan.outputs.top_params }}" "${{ needs.plan.outputs.trial }}" > /tmp/res/request.txt
           git rev-parse HEAD > /tmp/res/commit.txt
           echo "run=${{ github.run_id }}" > /tmp/res/status.txt
           echo "timing=${{ needs.timing.result }}" >> /tmp/res/status.txt

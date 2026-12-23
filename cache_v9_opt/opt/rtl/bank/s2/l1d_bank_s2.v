@@ -10,7 +10,7 @@ module l1d_bank_s2 #(
     s2_valid, s2_kind, s2_seat, s2_req, s2_mshr_id, s2_line_addr, s2_snp_inv,
     s2_hit, s2_sc_fail, s2_snp_hit, s2_snp_hands_data, s2_way, s2_way_onehot_copy, s2_token_held, s2_refill_is_swap, s2_kill,
     s2_kind_onehot_copy, s2_live_copy, s2_new_byte_sel, s2_keep_byte_sel, s2_keep_way_sel,
-    s2_load_words, s2_lines, s2_tags, s2_store_byte_en, s2_store_line_data,
+    s2_load_words, s2_lines, s2_tags, s2_store_line_data,
     s2_victim_wb_pend, s2_victim_valid, s2_victim_dirty, s2_victim_shared, s2_victim_line_addr, s2_victim_vc_slot,
     s2_tag_hit, s2_pf_hit, s2_tag_blocked,
     s2_data_syndrome, s2_data_granule_correctable, s2_data_way_correctable, s2_data_way_uncorrectable, s2_stored_check,
@@ -111,7 +111,6 @@ module l1d_bank_s2 #(
     input  wire [WAYS*WRITE_DATA_WIDTH-1:0] s2_load_words;
     input  wire [WAYS*LINE_WIDTH-1:0]      s2_lines;
     input  wire [WAYS*TAG_WIDTH-1:0]       s2_tags;
-    input  wire [LINE_BYTES-1:0]       s2_store_byte_en;
     input  wire [LINE_WIDTH-1:0]           s2_store_line_data;
     input  wire                        s2_victim_wb_pend;
     input  wire                        s2_victim_valid;
@@ -245,7 +244,7 @@ module l1d_bank_s2 #(
     assign s2_is_lr   = s2_is_atomic && !s2_read_modify_write && !s2_store;
     assign s2_is_sc   = s2_is_atomic && !s2_read_modify_write &&  s2_store;
     assign s2_is_amo    = s2_is_atomic && s2_read_modify_write;
-    assign s2_addr    = s2_req[REQ_ADDR_LSB +: ADDR_WIDTH];
+    assign s2_addr    = {s2_line_addr, s2_req[REQ_ADDR_LSB +: OFFSET_WIDTH]};
     wire [TRAIN_TRIPLE_WIDTH-1:0] s2_triple_offset = {2'b00, s2_addr[TRAIN_PAGE_OFFSET_WIDTH-1:0]}
                                                    + {1'b0, s2_addr[TRAIN_PAGE_OFFSET_WIDTH-1:0], 1'b0};
     assign s2_byte_offset     = s2_addr[OFFSET_WIDTH-1:0];
@@ -763,7 +762,7 @@ module l1d_bank_s2 #(
         s3_line_addr <= s2_line_addr;
         s3_way  <= s2_way;
         s3_old_line  <= s2_used_way_line;
-        s3_amo_byte_en   <= s2_store_byte_en;
+        s3_amo_byte_en   <= s2_new_byte_sel;
         s3_amo_byte_offset  <= s2_byte_offset;
         s3_amo_new_word  <= amo_new_word;
     end
