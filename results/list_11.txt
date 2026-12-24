@@ -1,0 +1,11 @@
+tb_l1d_atomic
+tb_ports -d "SEED=4" -d "NOPS=10000"
+tb_s0_order -d TINY -d SEED=4
+tb_l1d_coh -d L1D_SINGLE_PORT_TOP
+tb_spec_basic -d TC=3
+tb_spec_basic -d TC=19
+tb_spec_assoc -d TC=35
+tb_spec_atomic -d TC=51
+tb_spec_coh -d TC=70
+tb_spec_vpu -d TC=86
+tb_l1d_coh -d TINY -d "NOPS=500"
