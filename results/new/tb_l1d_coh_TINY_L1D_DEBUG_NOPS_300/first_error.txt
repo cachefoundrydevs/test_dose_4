@@ -1,0 +1,11 @@
+first error line number: 7 of 9
+-------- 40 lines before, the line, 15 after --------
+random phase: 301 requests (154 loads, 118 stores, 0 NC, 9 LR, SC 0 ok / 9 fail, 11 AMO), 301 answered
+snoops: 237 sent (116 invalidate), answers: 87 present, 30 dirty, 150 not present; 0 cancelled; mode B writes 0
+flush finished after 183 cycles
+memory matches the reference after flush
+events: snoop tag hits 75 (M handed over 24), snoop on VC slot 12, snoop waits install 1 / writeback 2, snoop vs MSHR still fetching 37
+        S installs 35, upgrades 10, cycles with a snoop buffered while a lock holds snoops 0, refill victim moved off the locked line 0
+ERROR: a required event never happened (see the counts above)
+TEST FAILED: tb_l1d_coh (1 errors)
+/tmp/new/cache_for_vivado/tb/tests/tb_l1d_coh.v:693: $finish called at 61710000 (1ps)

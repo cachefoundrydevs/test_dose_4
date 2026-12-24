@@ -1,0 +1,49 @@
+=== S0: requests at the pins during reset ===
+  ok: S0 no answer for a request that was sent during reset
+  ok: S0 the first request after reset is answered
+  ok: all stops are 0 when idle, after S0
+=== S1: all three scalar ports stall for 600 cycles ===
+  sent during the stall: P0 8, P1 8, P2 8 (at most 8 each)
+  ok: S1 every port could send before its stop
+  ok: S1 no answer was taken or lost during the stall
+SLOW 8715000: port 0 idx 0 kind 0 @0000000000000000 took 599 cycles (sent at cycle 272)
+SLOW 8715000: port 1 idx 0 kind 0 @0000000000000040 took 599 cycles (sent at cycle 272)
+SLOW 8715000: port 2 idx 0 kind 1 @00000000000001b0 took 599 cycles (sent at cycle 272)
+SLOW 8725000: port 0 idx 2 kind 0 @0000000000000038 took 598 cycles (sent at cycle 274)
+SLOW 8725000: port 1 idx 2 kind 0 @0000000000000048 took 598 cycles (sent at cycle 274)
+SLOW 8725000: port 2 idx 1 kind 1 @0000000000000198 took 599 cycles (sent at cycle 273)
+SLOW 8735000: port 0 idx 5 kind 0 @0000000000000008 took 596 cycles (sent at cycle 277)
+SLOW 8735000: port 1 idx 5 kind 0 @0000000000000040 took 596 cycles (sent at cycle 277)
+SLOW 8785000: port 2 idx 2 kind 1 @00000000000001b0 took 604 cycles (sent at cycle 274)
+SLOW 8795000: port 0 idx 1 kind 0 @0000000000000038 took 606 cycles (sent at cycle 273)
+SLOW 8795000: port 1 idx 1 kind 0 @0000000000000070 took 606 cycles (sent at cycle 273)
+SLOW 8845000: port 2 idx 3 kind 1 @00000000000001b8 took 609 cycles (sent at cycle 275)
+SLOW 8855000: port 0 idx 3 kind 0 @0000000000000008 took 610 cycles (sent at cycle 275)
+SLOW 8855000: port 1 idx 3 kind 0 @0000000000000070 took 610 cycles (sent at cycle 275)
+SLOW 8905000: port 2 idx 4 kind 1 @00000000000001a0 took 614 cycles (sent at cycle 276)
+SLOW 8915000: port 0 idx 4 kind 0 @0000000000000018 took 615 cycles (sent at cycle 276)
+SLOW 8915000: port 1 idx 4 kind 0 @0000000000000060 took 615 cycles (sent at cycle 276)
+SLOW 8965000: port 2 idx 5 kind 1 @0000000000000188 took 619 cycles (sent at cycle 277)
+SLOW 8975000: port 0 idx 6 kind 0 @0000000000000030 took 619 cycles (sent at cycle 278)
+SLOW 8975000: port 1 idx 6 kind 0 @0000000000000050 took 619 cycles (sent at cycle 278)
+  ok: all stops are 0 when idle, after S1
+=== S1L: stop seen one cycle late, three ports to one bank, answers stalled ===
+  sent during the stall: P0 7, P1 7, P2 6
+  ok: S1L no answer was taken or lost during the stall
+  ok: all stops are 0 when idle, after S1L
+=== S2a: P1 stalls for 800 cycles, the others work on other banks ===
+  completed in the window: P0 265, P1 0, P2 89
+ERROR: S2a the other ports go on working while P1 stalls (>= 100 each)
+  ok: all stops are 0 when idle, after S2a
+=== S2b: P1 stalls for 800 cycles, the others use P1's bank (information) ===
+INFO S2b: completed in the window while P1 stalls: P0 133, P1 0, P2 132
+  ok: all stops are 0 when idle, after S2b
+=== S3: three scalar ports, one bank, highest rate, 3000 cycles ===
+  completed: P0 504, P1 503, P2 503; largest latency per port: 25 31 27 (bound 96)
+  ok: S3 no answer takes longer than LAT_BOUND cycles
+  ok: S3 every port completes at least 60 % of the busiest port's count
+  ok: all stops are 0 when idle, after S3
+stats: 2218 requests (LD 1470, ST 748, LR 0, SC 0, AMO 0), 2218 answered; max latency per port: P0 25 P1 31 P2 27 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 5 269 4 132 1135 518 89 66
+TEST FAILED: tb_ports_stall (1 errors)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 60130000 (1ps)

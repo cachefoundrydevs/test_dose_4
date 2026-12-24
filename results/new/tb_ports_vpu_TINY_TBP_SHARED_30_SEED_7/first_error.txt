@@ -1,0 +1,19 @@
+first error line number: 2 of 37
+-------- 40 lines before, the line, 15 after --------
+  ok: D1 vector load hit answered in 4 cycles
+ERROR: D2 vector store hit acknowledged in 4 cycles
+ERROR: D3 scalar loads see the vector store data
+ERROR: D4 a vector load sees eight scalar stores from the store port
+  ok: D5 vector store miss fetched its line (CC-15)
+  ok: D6 vector store on an S line took the upgrade path (CC-14)
+  D7 vector loads answered from the victim cache so far: 1
+  D8 cycles a vector store waited at the bank door for a data place: 2
+ERROR: D8 vector stores beyond the data places all completed
+SLOW 11445000: port 2 idx 5 kind 1 @00000000000000c0 took 414 cycles (sent at cycle 730)
+SLOW 11595000: VPU idx 3  load @00000000000000c0 took 422 cycles
+SLOW 12235000: port 2 idx 0 kind 1 @00000000000004fe took 500 cycles (sent at cycle 723)
+SLOW 12725000: VPU idx 6 store @0000000000000840 took 528 cycles
+SLOW 12835000: port 0 idx 3 kind 0 @0000000000000445 took 500 cycles (sent at cycle 783)
+SLOW 12835000: port 2 idx 7 kind 1 @00000000000014d8 took 548 cycles (sent at cycle 735)
+SLOW 13005000: port 0 idx 6 kind 0 @00000000000014c6 took 472 cycles (sent at cycle 828)
+SLOW 13035000: port 1 idx 5 kind 0 @0000000000000034 took 443 cycles (sent at cycle 860)

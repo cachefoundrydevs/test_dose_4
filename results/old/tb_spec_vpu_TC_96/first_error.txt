@@ -1,0 +1,13 @@
+first error line number: 3 of 11
+-------- 40 lines before, the line, 15 after --------
+=== TC96: prefetch helps: a 48-line walk mostly hits (cycle 25) ===
+  17 of 48 loads within LAT-1 (documents: 44)
+ERROR: TC96: at least half of the walk was prefetched
+CASE TC96 FAIL (1 errors)
+spec cases: 1 run, 0 passed, 1 failed
+  failed: TC96
+stats: 48 requests (LD 48, ST 0, LR 0, SC 0, AMO 0), 48 answered; max latency per port: P0 74 P1 0 P2 0 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 17 0 1 2 17 9 2 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST FAILED: tb_spec_vpu (1 errors)
+/tmp/old/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 25270000 (1ps)
