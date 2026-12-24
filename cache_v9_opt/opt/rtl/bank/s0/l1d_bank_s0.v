@@ -29,7 +29,7 @@ module l1d_bank_s0 #(
     mshr_rsp_valid,
     mshr_freed, vc_freed,
     vc_writeback_pending_mask, vc_slot_line_addr_flat,
-    vc_insert_valid, vc_insert_slot, vc_insert_line_addr,
+    vc_insert_valid, vc_insert_slot_onehot, vc_insert_line_addr,
     vc_writeback_in_flight_mask, vc_snooped_slot_mask,
     sram_read_en, sram_read_set, refill_token_gnt, maintenance_token_gnt,
     r_valid, r_kind, r_seat, r_req, r_fresh_issue, r_mshr_id, r_line_addr, r_maintenance_way, r_maintenance_is_flush, r_snp_inv, r_snp_id, r_seat_dependencies,
@@ -129,7 +129,7 @@ module l1d_bank_s0 #(
     input  wire [VC_SLOTS-1:0]         vc_writeback_pending_mask;
     input  wire [VC_SLOTS*LINE_ADDR_WIDTH-1:0] vc_slot_line_addr_flat;
     input  wire                        vc_insert_valid;
-    input  wire [VC_ID_WIDTH-1:0]      vc_insert_slot;
+    input  wire [VC_SLOTS-1:0]      vc_insert_slot_onehot;
     input  wire [LINE_ADDR_WIDTH-1:0]  vc_insert_line_addr;
     input  wire [VC_SLOTS-1:0]         vc_writeback_in_flight_mask;
     output wire [VC_SLOTS-1:0]         vc_snooped_slot_mask;
@@ -433,7 +433,7 @@ module l1d_bank_s0 #(
         .writeback_pending_mask  (vc_writeback_pending_mask),
         .writeback_pending_lines (vc_slot_line_addr_flat),
         .victim_insert_valid     (vc_insert_valid),
-        .victim_insert_slot      (vc_insert_slot),
+        .victim_insert_slot_onehot (vc_insert_slot_onehot),
         .victim_insert_line_addr (vc_insert_line_addr),
         .writeback_in_flight_mask (vc_writeback_in_flight_mask),
         .snooped_slot_mask       (vc_snooped_slot_mask),

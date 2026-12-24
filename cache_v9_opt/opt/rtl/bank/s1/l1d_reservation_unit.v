@@ -57,11 +57,12 @@ module l1d_reservation_unit #(`L1D_PARAMS) (
     always @(posedge clk) begin
         if (rst) begin
             reservation_valid <= 1'b0;
-            reservation_line_addr  <= {LINE_ADDR_WIDTH{1'b0}};
         end else begin
             reservation_valid <= reservation_valid_after_s2 && !s1_clear_hits_reservation && !maintenance_clear;
-            reservation_line_addr  <= reservation_line_after_s2;
         end
+    end
+    always @(posedge clk) begin : reservation_line_proc
+        reservation_line_addr <= reservation_line_after_s2;
     end
     assign amo_lock_valid         = 1'b0;
     assign amo_lock_snoop_hold    = 1'b0;

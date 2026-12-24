@@ -11,7 +11,7 @@ module l1d_bank_s2 #(
     s2_hit, s2_sc_fail, s2_snp_hit, s2_snp_hands_data, s2_way, s2_way_onehot_copy, s2_token_held, s2_refill_is_swap, s2_kill,
     s2_kind_onehot_copy, s2_live_copy, s2_new_byte_sel, s2_keep_byte_sel, s2_keep_way_sel,
     s2_load_words, s2_lines, s2_tags, s2_store_line_data,
-    s2_victim_wb_pend, s2_victim_valid, s2_victim_dirty, s2_victim_shared, s2_victim_line_addr, s2_victim_vc_slot,
+    s2_victim_wb_pend, s2_victim_valid, s2_victim_dirty, s2_victim_shared, s2_victim_line_addr,
     s2_tag_hit, s2_pf_hit, s2_tag_blocked,
     s2_data_syndrome, s2_data_granule_correctable, s2_data_way_correctable, s2_data_way_uncorrectable, s2_stored_check,
     s2_tag_syndrome, s2_tag_correctable, s2_tag_uncorrectable,
@@ -118,7 +118,6 @@ module l1d_bank_s2 #(
     input  wire                        s2_victim_dirty;
     input  wire                        s2_victim_shared;
     input  wire [LINE_ADDR_WIDTH-1:0]      s2_victim_line_addr;
-    input  wire [VC_ID_WIDTH-1:0]          s2_victim_vc_slot;
     input  wire                        s2_tag_hit;
     input  wire                        s2_pf_hit;
     input  wire                        s2_tag_blocked;

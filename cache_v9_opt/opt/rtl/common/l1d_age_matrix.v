@@ -19,7 +19,16 @@ module l1d_age_matrix #(
     output wire [IDX_WIDTH-1:0] oldest_index,
     output wire             any_candidate
 );
+    reg [ENTRIES-1:0] older_q [0:ENTRIES-1];
     reg [ENTRIES-1:0] older_than [0:ENTRIES-1];
+    integer           full_row_idx;
+    integer           full_column_idx;
+    always @* begin : full_matrix_proc
+        for (full_row_idx = 0; full_row_idx < ENTRIES; full_row_idx = full_row_idx + 1)
+            for (full_column_idx = 0; full_column_idx < ENTRIES; full_column_idx = full_column_idx + 1)
+                older_than[full_row_idx][full_column_idx] = (full_column_idx > full_row_idx) ?  older_q[full_row_idx][full_column_idx] :
+                                                            (full_column_idx < full_row_idx) ? ~older_q[full_column_idx][full_row_idx] : 1'b0;
+    end
     integer entry_idx;
     reg [ENTRIES-1:0] allocated_now_mask;
     reg [ENTRIES-1:0] later_groups_mask [0:MULTI_GROUPS-1];
@@ -36,7 +45,7 @@ module l1d_age_matrix #(
                 later_groups_mask[group_idx] = later_groups_mask[group_idx] | allocate_group_onehot[later_group_idx*ENTRIES +: ENTRIES];
         end
         for (row_idx = 0; row_idx < ENTRIES; row_idx = row_idx + 1) begin
-            older_row_next[row_idx] = older_than[row_idx] | allocated_now_mask;
+            older_row_next[row_idx] = older_q[row_idx] | allocated_now_mask;
             for (group_idx = 0; group_idx < MULTI_GROUPS; group_idx = group_idx + 1)
                 if (allocate_group_onehot[group_idx*ENTRIES + row_idx]) older_row_next[row_idx] = later_groups_mask[group_idx];
         end
@@ -44,18 +53,18 @@ module l1d_age_matrix #(
     always @(posedge clk) begin
         if (rst) begin
             for (entry_idx = 0; entry_idx < ENTRIES; entry_idx = entry_idx + 1)
-                older_than[entry_idx] <= {ENTRIES{1'b0}};
+                older_q[entry_idx] <= {ENTRIES{1'b0}};
         end else if (MULTI_ALLOCATE != 0) begin
             for (entry_idx = 0; entry_idx < ENTRIES; entry_idx = entry_idx + 1)
-                older_than[entry_idx] <= older_row_next[entry_idx];
+                older_q[entry_idx] <= older_row_next[entry_idx];
         end else if (allocate_valid) begin
             for (entry_idx = 0; entry_idx < ENTRIES; entry_idx = entry_idx + 1) begin
                 if (ONEHOT_ALLOCATE != 0) begin
-                    if (allocate_onehot[entry_idx]) older_than[entry_idx] <= {ENTRIES{1'b0}};
-                    else                    older_than[entry_idx] <= older_than[entry_idx] | allocate_onehot;
+                    if (allocate_onehot[entry_idx]) older_q[entry_idx] <= {ENTRIES{1'b0}};
+                    else                    older_q[entry_idx] <= older_q[entry_idx] | allocate_onehot;
                 end else begin
-                    if (entry_idx[IDX_WIDTH-1:0] == allocate_index) older_than[entry_idx] <= {ENTRIES{1'b0}};
-                    else                older_than[entry_idx][allocate_index] <= 1'b1;
+                    if (entry_idx[IDX_WIDTH-1:0] == allocate_index) older_q[entry_idx] <= {ENTRIES{1'b0}};
+                    else                older_q[entry_idx][allocate_index] <= 1'b1;
                 end
             end
         end

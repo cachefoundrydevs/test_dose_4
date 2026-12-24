@@ -10,14 +10,14 @@ module l1d_bank_s1 #(
     s1_valid, s1_kind, s1_seat, s1_req, s1_mshr_id, s1_line_addr, s1_maintenance_way, s1_maintenance_is_flush, s1_snp_inv, s1_snp_id, s1_kill,
     s1_coded_tags, s1_coded_lines, s1_store_byte_en, r_line_addr,
     amo_lock_valid, amo_lock_line,
-    install_state, install_is_swap, install_vc_slot, install_is_pf, vc_has_free_slot, vc_free_slot,
+    install_state, install_is_swap, install_vc_slot, install_is_pf, vc_has_free_slot, vc_free_slot_onehot,
     sc_reservation_matches, reservation_line_addr,
     refill_held, reservation_clear_valid, reservation_clear_line, clear_line_is_s2_line, clear_line_is_reservation,
     vector_read_slot, vector_read_line_data,
     s2_valid, s2_kind, s2_seat, s2_req, s2_page_offset_inverted, s2_mshr_id, s2_line_addr, s2_snp_inv, s2_snp_id,
     s2_hit, s2_sc_fail, s2_snp_hit, s2_snp_hands_data, s2_way, s2_token_held, s2_refill_is_swap, s2_kill,
     s2_load_words, s2_lines, s2_store_line_data,
-    s2_victim_wb_pend, s2_victim_keep, s2_victim_valid, s2_victim_dirty, s2_victim_shared, s2_victim_line_addr, s2_victim_vc_slot,
+    s2_victim_wb_pend, s2_victim_keep, s2_victim_valid, s2_victim_dirty, s2_victim_shared, s2_victim_line_addr, s2_victim_slot_onehot,
     s2_tag_hit, s2_pf_hit,
     s2_data_syndrome, s2_data_granule_correctable, s2_data_way_correctable, s2_data_way_uncorrectable, s2_stored_check,
     s2_tag_syndrome, s2_tag_correctable_raw, s2_tag_correctable, s2_tag_uncorrectable, s2_tag_blocked,
@@ -59,7 +59,7 @@ module l1d_bank_s1 #(
     input  wire [VC_ID_WIDTH-1:0]          install_vc_slot;
     input  wire                        install_is_pf;
     input  wire                        vc_has_free_slot;
-    input  wire [VC_ID_WIDTH-1:0]          vc_free_slot;
+    input  wire [VC_SLOTS-1:0]             vc_free_slot_onehot;
     input  wire                        sc_reservation_matches;
     input  wire [LINE_ADDR_WIDTH-1:0]      reservation_line_addr;
     output wire                        refill_held;
@@ -95,7 +95,7 @@ module l1d_bank_s1 #(
     output reg                         s2_victim_dirty;
     output reg                         s2_victim_shared;
     output reg  [LINE_ADDR_WIDTH-1:0]      s2_victim_line_addr;
-    output reg  [VC_ID_WIDTH-1:0]          s2_victim_vc_slot;
+    output reg  [VC_SLOTS-1:0]             s2_victim_slot_onehot;
     output reg                         s2_tag_hit;
     output reg                         s2_pf_hit;
     output reg  [DATA_SYNDROME_WIDTH-1:0]           s2_data_syndrome;
@@ -358,7 +358,7 @@ module l1d_bank_s1 #(
     wire [1:0]             victim_state;
     wire                   victim_valid, victim_dirty;
     wire [LINE_ADDR_WIDTH-1:0] victim_line_addr;
-    wire [VC_ID_WIDTH-1:0]     refill_vc_slot;
+    wire [VC_SLOTS-1:0]     refill_slot_onehot;
     assign lookup_victim_line  = {s1_tags[victim_way*TAG_WIDTH +: TAG_WIDTH], s1_set, BANK_FIELD};
     wire [WAYS-1:0] way_line_is_locked;
     genvar lock_way_idx;
@@ -399,7 +399,7 @@ module l1d_bank_s1 #(
     assign victim_valid  = !any_invalid || |(first_invalid_onehot & way_is_locked & partner_valid);
     assign victim_dirty  = (victim_state == STATE_MODIFIED);
     assign victim_line_addr   = {victim_tag_pick, s1_set, BANK_FIELD};
-    assign refill_vc_slot   = install_is_swap ? install_vc_slot : vc_free_slot;
+    assign refill_slot_onehot = install_is_swap ? ({{(VC_SLOTS-1){1'b0}}, 1'b1} << install_vc_slot) : vc_free_slot_onehot;
     assign refill_held   = s1_refill && victim_valid && !install_is_swap && !vc_has_free_slot;
     wire [1:0]             walk_state;
     wire                   walk_dirty;
@@ -662,13 +662,13 @@ module l1d_bank_s1 #(
             s2_victim_dirty  <= (REPORT_CLEAN_EVICT != 0) ? walk_dirty : 1'b1;
             s2_victim_shared <= 1'b0;
             s2_victim_line_addr   <= walk_line_addr;
-            s2_victim_vc_slot    <= vc_free_slot;
+            s2_victim_slot_onehot    <= vc_free_slot_onehot;
         end else begin
             s2_victim_valid  <= victim_valid;
             s2_victim_dirty  <= victim_dirty;
             s2_victim_shared <= (victim_state == STATE_SHARED);
             s2_victim_line_addr   <= victim_line_addr;
-            s2_victim_vc_slot    <= refill_vc_slot;
+            s2_victim_slot_onehot    <= refill_slot_onehot;
         end
         if (rst) begin
             s2_valid <= 1'b0;

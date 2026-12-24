@@ -88,15 +88,20 @@ module l1d_mshr #(`L1D_PARAMS) (
     wire [ENTRIES*SEAT_IDX_WIDTH-1:0]        entry_rsp_seat;
     wire [ENTRIES*LINE_WIDTH-1:0]        entry_line_data;
     wire [ENTRIES*VC_ID_WIDTH-1:0]       entry_swap_vc_slot;
-    reg  [ENTRIES-1:0] lookup_line_match_q;
+    reg  [ENTRIES-1:0] lookup_match_q;
+    reg                lookup_hit_q;
+    reg                can_allocate_q;
     wire [ENTRIES-1:0] lookup_match;
-    assign lookup_match = lookup_line_match_q & entry_busy;
+    wire [ENTRIES-1:0] lookup_match_kept;
+    assign lookup_match = lookup_match_q;
+    assign lookup_hit   = lookup_hit_q;
     l1d_pri_enc #(.REQUESTERS(ENTRIES), .IDX_WIDTH(MSHR_ID_WIDTH)) u_lookup_pri_enc (
-        .request_bits (lookup_match), .lowest_set_index (lookup_entry_id), .any_set (lookup_hit)
+        .request_bits (lookup_match), .lowest_set_index (lookup_entry_id), .any_set ()
     );
     l1d_pri_enc #(.REQUESTERS(ENTRIES), .IDX_WIDTH(MSHR_ID_WIDTH)) u_free_pri_enc (
-        .request_bits (~entry_busy), .lowest_set_index (allocate_entry_id), .any_set (can_allocate)
+        .request_bits (~entry_busy), .lowest_set_index (allocate_entry_id), .any_set ()
     );
+    assign can_allocate = can_allocate_q;
     reg [ENTRIES-1:0] free_entry_onehot;
     reg         busy_below;
     integer     free_entry_idx;
@@ -435,16 +440,24 @@ module l1d_mshr #(`L1D_PARAMS) (
                 .entry_is_prefetch       (entry_is_prefetch[entry_idx]),
                 .entry_busy_prefetch     (entry_busy_prefetch[entry_idx])
             );
-            always @(posedge clk) begin
-                if (rst) begin
-                    lookup_line_match_q[entry_idx] <= 1'b0;
-                end else if (entry_busy[entry_idx]) begin
-                    lookup_line_match_q[entry_idx] <= (entry_line_addr[entry_idx*LINE_ADDR_WIDTH +: LINE_ADDR_WIDTH] == lookup_line_addr_next);
-                end else begin
-                    lookup_line_match_q[entry_idx] <= (allocate_line_addr == lookup_line_addr_next);
-                end
-            end
+            assign lookup_match_kept[entry_idx] = entry_busy[entry_idx] && !entry_freed_pulses[entry_idx] &&
+                                                  (entry_line_addr[entry_idx*LINE_ADDR_WIDTH +: LINE_ADDR_WIDTH] == lookup_line_addr_next);
         end
     endgenerate
+    wire allocate_line_match;
+    wire second_entry_free;
+    assign allocate_line_match = (allocate_line_addr == lookup_line_addr_next);
+    assign second_entry_free   = |(~entry_busy & ~free_entry_onehot);
+    always @(posedge clk) begin : lookup_reg_proc
+        if (rst) begin
+            lookup_match_q <= {ENTRIES{1'b0}};
+            lookup_hit_q   <= 1'b0;
+            can_allocate_q <= 1'b1;
+        end else begin
+            lookup_match_q <= lookup_match_kept | ({ENTRIES{allocate_valid && allocate_line_match}} & free_entry_onehot);
+            lookup_hit_q   <= (|lookup_match_kept) || (allocate_valid && allocate_line_match && (|free_entry_onehot));
+            can_allocate_q <= (|entry_freed_pulses) || second_entry_free || (!allocate_valid && (|free_entry_onehot));
+        end
+    end
 endmodule
 `default_nettype wire
