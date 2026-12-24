@@ -1,0 +1,142 @@
+Startpoint: arrival_request_0 (input port clocked by clk)
+Endpoint: any_pins_arrival (output port clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     8    3.228    0.000    0.000    0.000 ^ arrival_request_0 (in)
+     1    0.000    2.547    6.554    6.554 ^ _31380_/Y (OR4x1_ASAP7_75t_R)
+                   2.547    0.000    6.554 ^ any_pins_arrival (out)
+                                     6.554   data arrival time
+
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                    -6.554   data arrival time
+---------------------------------------------------------------------------------
+                                    -5.446   slack (VIOLATED)
+
+
+Startpoint: arrival_request_3 (input port clocked by clk)
+Endpoint: fresh_port_onehot[3] (output port clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     5    2.609    0.000    0.000    0.000 v arrival_request_3 (in)
+     1    0.000    2.435    6.744    6.744 v _25256_/Y (AND3x1_ASAP7_75t_R)
+                   2.435    0.000    6.744 v fresh_port_onehot[3] (out)
+                                     6.744   data arrival time
+
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                    -6.744   data arrival time
+---------------------------------------------------------------------------------
+                                    -5.256   slack (VIOLATED)
+
+
+Startpoint: arrival_request_1 (input port clocked by clk)
+Endpoint: fresh_port_onehot[1] (output port clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     6    2.627    0.000    0.000    0.000 v arrival_request_1 (in)
+     1    0.000    2.575    7.277    7.277 v _25258_/Y (AND3x1_ASAP7_75t_R)
+                   2.575    0.000    7.277 v fresh_port_onehot[1] (out)
+                                     7.277   data arrival time
+
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                    -7.277   data arrival time
+---------------------------------------------------------------------------------
+                                    -4.723   slack (VIOLATED)
+
+
+Startpoint: drain_packet[143] (input port clocked by clk)
+Endpoint: arrival_booked_port[0] (output port clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     2    0.952    0.000    0.000    0.000 v drain_packet[143] (in)
+     2    1.370    8.971    5.267    5.267 ^ _18208_/Y (INVx1_ASAP7_75t_R)
+     1    0.000    4.315    4.695    9.962 v _18957_/Y (OAI21x1_ASAP7_75t_R)
+                   4.315    0.000    9.962 v arrival_booked_port[0] (out)
+                                     9.962   data arrival time
+
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                    -9.962   data arrival time
+---------------------------------------------------------------------------------
+                                    -2.038   slack (VIOLATED)
+
+
+Startpoint: arrival_request_0 (input port clocked by clk)
+Endpoint: fresh_port_onehot[2] (output port clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     8    3.228    0.000    0.000    0.000 ^ arrival_request_0 (in)
+     1    0.514    5.489    8.035    8.035 ^ _25254_/Y (OR4x1_ASAP7_75t_R)
+     1    0.000    2.156    3.094   11.129 v _25255_/Y (INVx1_ASAP7_75t_R)
+                   2.156    0.000   11.129 v fresh_port_onehot[2] (out)
+                                    11.129   data arrival time
+
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                            0.000   12.000   output external delay
+                                    12.000   data required time
+---------------------------------------------------------------------------------
+                                    12.000   data required time
+                                   -11.129   data arrival time
+---------------------------------------------------------------------------------
+                                    -0.871   slack (VIOLATED)
+
+

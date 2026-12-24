@@ -1,0 +1,150 @@
+Startpoint: axi_write_req_ready (input port clocked by clk)
+Endpoint: u_victim_cache.wb_active$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     4    2.310    0.000    0.000    0.000 ^ axi_write_req_ready (in)
+     1    0.548    9.687    9.630    9.630 v _464476_/Y (AOI221x1_ASAP7_75t_R)
+                   9.687    0.000    9.630 v u_victim_cache.wb_active$_SDFFE_PP0P_/D (DFFHQNx1_ASAP7_75t_R)
+                                     9.630   data arrival time
+
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                                    12.000 ^ u_victim_cache.wb_active$_SDFFE_PP0P_/CLK (DFFHQNx1_ASAP7_75t_R)
+                            8.314   20.314   library hold time
+                                    20.314   data required time
+---------------------------------------------------------------------------------
+                                    20.314   data required time
+                                    -9.630   data arrival time
+---------------------------------------------------------------------------------
+                                   -10.684   slack (VIOLATED)
+
+
+Startpoint: lsu_request_line_data[0] (input port clocked by clk)
+Endpoint: u_vector_store_buf.slot_line[0][0]$_DFFE_PP_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     2    0.929    0.000    0.000    0.000 v lsu_request_line_data[0] (in)
+     1    0.548    5.850   12.243   12.243 v _438455_/Y (AO21x1_ASAP7_75t_R)
+                   5.850    0.000   12.243 v u_vector_store_buf.slot_line[0][0]$_DFFE_PP_/D (DFFHQNx1_ASAP7_75t_R)
+                                    12.243   data arrival time
+
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                                    12.000 ^ u_vector_store_buf.slot_line[0][0]$_DFFE_PP_/CLK (DFFHQNx1_ASAP7_75t_R)
+                            8.664   20.664   library hold time
+                                    20.664   data required time
+---------------------------------------------------------------------------------
+                                    20.664   data required time
+                                   -12.243   data arrival time
+---------------------------------------------------------------------------------
+                                    -8.421   slack (VIOLATED)
+
+
+Startpoint: lsu_request_line_data[511] (input port clocked by clk)
+Endpoint: u_vector_store_buf.slot_line[0][511]$_DFFE_PP_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     2    0.929    0.000    0.000    0.000 v lsu_request_line_data[511] (in)
+     1    0.548    5.850   12.243   12.243 v _447348_/Y (AO21x1_ASAP7_75t_R)
+                   5.850    0.000   12.243 v u_vector_store_buf.slot_line[0][511]$_DFFE_PP_/D (DFFHQNx1_ASAP7_75t_R)
+                                    12.243   data arrival time
+
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                                    12.000 ^ u_vector_store_buf.slot_line[0][511]$_DFFE_PP_/CLK (DFFHQNx1_ASAP7_75t_R)
+                            8.664   20.664   library hold time
+                                    20.664   data required time
+---------------------------------------------------------------------------------
+                                    20.664   data required time
+                                   -12.243   data arrival time
+---------------------------------------------------------------------------------
+                                    -8.421   slack (VIOLATED)
+
+
+Startpoint: prefetch_request_line_addr[56] (input port clocked by clk)
+Endpoint: u_bank_s0.pf_line_q[56]$_DFFE_PP_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     1    0.464    0.000    0.000    0.000 v prefetch_request_line_addr[56] (in)
+     1    0.548    5.861   12.243   12.243 v _392972_/Y (AO21x1_ASAP7_75t_R)
+                   5.861    0.000   12.243 v u_bank_s0.pf_line_q[56]$_DFFE_PP_/D (DFFHQNx1_ASAP7_75t_R)
+                                    12.243   data arrival time
+
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                                    12.000 ^ u_bank_s0.pf_line_q[56]$_DFFE_PP_/CLK (DFFHQNx1_ASAP7_75t_R)
+                            8.663   20.663   library hold time
+                                    20.663   data required time
+---------------------------------------------------------------------------------
+                                    20.663   data required time
+                                   -12.243   data arrival time
+---------------------------------------------------------------------------------
+                                    -8.420   slack (VIOLATED)
+
+
+Startpoint: lsu_request_line_data[308] (input port clocked by clk)
+Endpoint: u_vector_store_buf.slot_line[0][308]$_DFFE_PP_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 v input external delay
+     2    0.929    0.000    0.000    0.000 v lsu_request_line_data[308] (in)
+     1    0.548    5.865   12.243   12.243 v _437745_/Y (AO21x1_ASAP7_75t_R)
+                   5.865    0.000   12.243 v u_vector_store_buf.slot_line[0][308]$_DFFE_PP_/D (DFFHQNx1_ASAP7_75t_R)
+                                    12.243   data arrival time
+
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                           12.000   12.000   clock uncertainty
+                            0.000   12.000   clock reconvergence pessimism
+                                    12.000 ^ u_vector_store_buf.slot_line[0][308]$_DFFE_PP_/CLK (DFFHQNx1_ASAP7_75t_R)
+                            8.663   20.663   library hold time
+                                    20.663   data required time
+---------------------------------------------------------------------------------
+                                    20.663   data required time
+                                   -12.243   data arrival time
+---------------------------------------------------------------------------------
+                                    -8.420   slack (VIOLATED)
+
+
