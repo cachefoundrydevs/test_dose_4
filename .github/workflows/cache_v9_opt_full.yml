@@ -7,6 +7,11 @@ on:
     branches: [main]
     paths: ['cache_v9_opt/opt/rtl/**', 'cache_v9_opt/trial.txt']
   workflow_dispatch:
+    inputs:
+      only:
+        description: 'run only the test lines that match this regular expression; results branch gets the suffix -only'
+        type: string
+        default: ''
 permissions:
   contents: write
 jobs:
@@ -26,6 +31,8 @@ jobs:
           iverilog -V | head -1
       - name: run
         shell: bash
+        env:
+          ONLY: ${{ inputs.only }}
         run: |
           set -u
           export V8=$PWD/cache_v8 DEBUG_RERUN=0 TIMEOUT=15000 JOBS=4
@@ -36,10 +43,12 @@ jobs:
           done
           cp -r cache_v9_opt/opt/rtl /tmp/new/rtl; cp -r cache_v9_opt/base/rtl /tmp/old/rtl
           for v in new old; do cp cache_v9/tb/tests/*.v /tmp/$v/cache_for_vivado/tb/tests/; done
+          cp cache_v9_opt/tb/tests/*.v /tmp/new/cache_for_vivado/tb/tests/   # tests whose module ports differ in cache_v9_opt
           L=$S/cache_for_vivado/sim
           cat $L/tests_all.txt $L/tests_spec.txt $L/tests_quick.txt $L/tests_long.txt cache_v9/sim/tests_f1.txt cache_v9/sim/tests_unaligned.txt | tr -d '\r' | grep -v '^[[:space:]]*\(#\|$\)' \
-            | sed 's/[[:space:]]\+/ /g; s/ $//' | awk '!seen[$0]++' | awk 'NR % 16 == ${{ matrix.shard }}' > /tmp/list.txt
+            | sed 's/[[:space:]]\+/ /g; s/ $//' | awk '!seen[$0]++' | { if [ -n "$ONLY" ]; then grep -E -- "$ONLY" || true; else cat; fi; } | awk 'NR % 16 == ${{ matrix.shard }}' > /tmp/list.txt
           wc -l /tmp/list.txt
+          [ -s /tmp/list.txt ] || exit 0
           timeout 285m bash /tmp/new/cache_for_vivado/scripts/run_icarus_sim.sh file /tmp/list.txt --out /tmp/sim_new || true
           cat /tmp/sim_new/*/debug/test_line.txt 2>/dev/null > /tmp/failed.txt || true
           if [ -s /tmp/failed.txt ]; then
@@ -94,7 +103,7 @@ jobs:
           cat verdict.txt >> "$GITHUB_STEP_SUMMARY"
           cd $GITHUB_WORKSPACE
           git config user.name tester && git config user.email tester@users.noreply.github.com
-          B=results-cache-v9-opt-full-$(tr -cd 'A-Za-z0-9_.-' < cache_v9_opt/trial.txt)
+          B=results-cache-v9-opt-full-$(tr -cd 'A-Za-z0-9_.-' < cache_v9_opt/trial.txt)${{ inputs.only && '-only' }}
           git checkout --orphan "$B" && git rm -rf . > /dev/null 2>&1 || true
           mkdir -p results && cp -r /tmp/res/. results/
           git add -f results && git commit -q -m "cache_v9_opt_full run ${{ github.run_id }} [skip ci]"
