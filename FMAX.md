@@ -1,0 +1,32 @@
+| tree | module | flop-to-flop slack ps | all-paths slack ps | all-paths Fmax GHz | area um2 | status |
+|---|---|---:|---:|---:|---:|---|
+| base | l1d_bank | -217.373 | -217.373 | 2.186 | 43129 | ok |
+| hit | l1d_bank | -232.656 | -232.656 | 2.116 | 43054 | ok |
+| hit_miss | l1d_bank | -225.358 | -225.358 | 2.149 | 43126 | ok |
+| base | l1d_bank_s0 | -167.916 | -167.916 | 2.451 | 3978 | ok |
+| hit | l1d_bank_s0 | -188.994 | -188.994 | 2.331 | 3978 | ok |
+| hit_miss | l1d_bank_s0 | -172.442 | -172.442 | 2.425 | 3985 | ok |
+| base | l1d_bank_s3 | na | 91.211 | 6.721 | 222 | ok |
+| hit | l1d_bank_s3 | na | 91.211 | 6.721 | 222 | ok |
+| hit_miss | l1d_bank_s3 | na | 81.054 | 6.291 | 216 | ok |
+| base | l1d_mshr | -58.829 | -58.829 | 3.346 | 12933 | ok |
+| hit | l1d_mshr | -58.829 | -58.829 | 3.346 | 12933 | ok |
+| hit_miss | l1d_mshr | -58.916 | -58.916 | 3.345 | 13387 | ok |
+| base | l1d_mshr_entry | 33.351 | 33.351 | 4.839 | 1591 | ok |
+| hit | l1d_mshr_entry | 33.351 | 33.351 | 4.839 | 1591 | ok |
+| hit_miss | l1d_mshr_entry | 23.991 | 23.991 | 4.629 | 1588 | ok |
+| base | l1d_req_tracker | -109.486 | -122.843 | 2.756 | 2247 | ok |
+| hit | l1d_req_tracker | -111.962 | -115.654 | 2.812 | 2236 | ok |
+| hit_miss | l1d_req_tracker | -111.962 | -115.654 | 2.812 | 2236 | ok |
+| base | l1d_top | -245.847 | -245.847 | 2.058 | 214998 | ok |
+| base_seed1 | l1d_top | -238.706 | -238.706 | 2.089 | 215475 | ok |
+| base_seed2 | l1d_top | -264.066 | -264.066 | 1.984 | 215124 | ok |
+| base_seed3 | l1d_top | -237.651 | -237.651 | 2.094 | 215427 | ok |
+| hit | l1d_top | -253.617 | -253.617 | 2.026 | 214933 | ok |
+| hit_miss | l1d_top | -282.147 | -282.147 | 1.915 | 214917 | ok |
+| hit_miss_seed1 | l1d_top | -280.599 | -280.599 | 1.921 | 215180 | ok |
+| hit_miss_seed2 | l1d_top | -257.190 | -257.190 | 2.011 | 215022 | ok |
+| hit_miss_seed3 | l1d_top | -270.255 | -270.255 | 1.960 | 215362 | ok |
+| hit_seed1 | l1d_top | -298.388 | -298.388 | 1.857 | 215157 | ok |
+| hit_seed2 | l1d_top | -249.434 | -249.434 | 2.043 | 215170 | ok |
+| hit_seed3 | l1d_top | -252.681 | -252.681 | 2.030 | 215072 | ok |
