@@ -19,9 +19,9 @@ module l1d_bank_s1 #(
     s2_load_word, s2_used_way_line, s2_store_line_data,
     s2_victim_wb_pend, s2_victim_keep, s2_victim_valid, s2_victim_dirty, s2_victim_shared, s2_victim_line_addr, s2_victim_slot_onehot,
     s2_tag_hit, s2_pf_hit,
-    s2_data_syndrome, s2_data_granule_correctable, s2_data_scrub_needed, s2_data_uncorrectable, s2_stored_check,
-    s2_tag_scrub_way_onehot, s2_tag_scrub_tag, s2_tag_scrub_syndrome, s2_tag_scrub_check, s2_tag_uncorrectable_any, s2_tag_blocked,
-    s2_way_onehot_copy, s2_mshr_id_onehot_copy,
+    s2_data_syndrome, s2_data_granule_correctable, s2_data_way_correctable, s2_data_way_uncorrectable, s2_stored_check,
+    s2_tag_syndrome, s2_tag_correctable_raw, s2_tag_correctable, s2_tag_uncorrectable, s2_tag_blocked,
+    s2_tags, s2_way_onehot_copy, s2_mshr_id_onehot_copy,
     s2_kind_onehot_copy, s2_live_copy,
     s2_new_byte_sel, s2_keep_byte_sel
 );
@@ -33,7 +33,7 @@ module l1d_bank_s1 #(
     localparam TAG_SYNDROME_WIDTH  = WAYS * TAG_HAMMING_WIDTH;
     localparam GRANULE_FLAGS_WIDTH    = WAYS * GRANULES;
     localparam WAY_SYNDROME_WIDTH    = GRANULES * DATA_HAMMING_WIDTH;
-    localparam S2_WAY_COPIES = 1;
+    localparam S2_WAY_COPIES = GRANULES + 1;
     localparam S2_LIVE_COPIES = GRANULES + 2;
     localparam STORED_CHECK_WIDTH = WAYS * GRANULES * (DATA_HAMMING_WIDTH + 1);
     input  wire                        clk;
@@ -101,15 +101,15 @@ module l1d_bank_s1 #(
     output reg                         s2_pf_hit;
     output reg  [WAY_SYNDROME_WIDTH-1:0]   s2_data_syndrome;
     output reg  [GRANULES-1:0]             s2_data_granule_correctable;
-    output reg                         s2_data_scrub_needed;
-    output reg                         s2_data_uncorrectable;
+    output reg  [WAYS-1:0]             s2_data_way_correctable;
+    output reg  [WAYS-1:0]             s2_data_way_uncorrectable;
     output reg  [LINE_ECC_WIDTH-1:0]       s2_stored_check;
-    output reg  [WAYS-1:0]             s2_tag_scrub_way_onehot;
-    output reg  [TAG_WIDTH-1:0]        s2_tag_scrub_tag;
-    output reg  [TAG_HAMMING_WIDTH-1:0] s2_tag_scrub_syndrome;
-    output reg  [TAG_HAMMING_WIDTH:0]  s2_tag_scrub_check;
-    output reg                         s2_tag_uncorrectable_any;
+    output reg  [TAG_SYNDROME_WIDTH-1:0]          s2_tag_syndrome;
+    output reg  [WAYS-1:0]             s2_tag_correctable_raw;
+    output reg  [WAYS-1:0]             s2_tag_correctable;
+    output reg  [WAYS-1:0]             s2_tag_uncorrectable;
     output reg                         s2_tag_blocked;
+    output reg  [WAYS*TAG_WIDTH-1:0]       s2_tags;
     output reg  [S2_WAY_COPIES*WAYS-1:0] s2_way_onehot_copy;
     output reg  [GRANULES*MSHR_ENTRIES-1:0] s2_mshr_id_onehot_copy;
     output reg [KIND_SNOOP:KIND_LSU] s2_kind_onehot_copy;
@@ -600,23 +600,6 @@ module l1d_bank_s1 #(
             used_granule_correctable = used_granule_correctable | ({GRANULES{s1_way_onehot[used_way_idx]}}           & data_granule_correctable[used_way_idx*GRANULES +: GRANULES]);
         end
     end
-    localparam TAG_CHECK_WIDTH = TAG_HAMMING_WIDTH + 1;
-    reg  [WAYS-1:0]              tag_scrub_way_onehot;
-    reg  [TAG_WIDTH-1:0]         tag_scrub_tag;
-    reg  [TAG_HAMMING_WIDTH-1:0] tag_scrub_syndrome;
-    reg  [TAG_CHECK_WIDTH-1:0]   tag_scrub_check;
-    integer                      scrub_way_idx;
-    always @* begin : tag_scrub_pick_proc
-        tag_scrub_tag      = {TAG_WIDTH{1'b0}};
-        tag_scrub_syndrome = {TAG_HAMMING_WIDTH{1'b0}};
-        tag_scrub_check    = {TAG_CHECK_WIDTH{1'b0}};
-        for (scrub_way_idx = 0; scrub_way_idx < WAYS; scrub_way_idx = scrub_way_idx + 1) begin
-            tag_scrub_way_onehot[scrub_way_idx] = tag_correctable[scrub_way_idx] && ~|(tag_correctable & ((1 << scrub_way_idx) - 1));
-            tag_scrub_tag      = tag_scrub_tag      | ({TAG_WIDTH{tag_scrub_way_onehot[scrub_way_idx]}}         & s1_tags[scrub_way_idx*TAG_WIDTH +: TAG_WIDTH]);
-            tag_scrub_syndrome = tag_scrub_syndrome | ({TAG_HAMMING_WIDTH{tag_scrub_way_onehot[scrub_way_idx]}} & tag_syndrome[scrub_way_idx*TAG_HAMMING_WIDTH +: TAG_HAMMING_WIDTH]);
-            tag_scrub_check    = tag_scrub_check    | ({TAG_CHECK_WIDTH{tag_scrub_way_onehot[scrub_way_idx]}}   & s1_coded_tags[scrub_way_idx*CODED_TAG_WIDTH + TAG_WIDTH +: TAG_CHECK_WIDTH]);
-        end
-    end
     always @(posedge clk) begin : onehot_copy_proc
         s2_way_onehot_copy     <= {S2_WAY_COPIES{s1_way_onehot}};
         s2_mshr_id_onehot_copy <= {GRANULES{s1_mshr_id_onehot}};
@@ -664,15 +647,15 @@ module l1d_bank_s1 #(
         s2_pf_hit      <= pf_demand_hit;
         s2_data_syndrome   <= used_syndrome;
         s2_data_granule_correctable    <= used_granule_correctable;
-        s2_data_scrub_needed  <= |(s1_way_onehot & data_way_correctable & ~data_way_uncorrectable);
-        s2_data_uncorrectable <= |(s1_way_onehot & data_way_uncorrectable);
+        s2_data_way_correctable     <= data_way_correctable;
+        s2_data_way_uncorrectable     <= data_way_uncorrectable;
         s2_stored_check <= used_stored_check;
-        s2_tag_scrub_way_onehot  <= tag_scrub_way_onehot;
-        s2_tag_scrub_tag         <= tag_scrub_tag;
-        s2_tag_scrub_syndrome    <= tag_scrub_syndrome;
-        s2_tag_scrub_check       <= tag_scrub_check;
-        s2_tag_uncorrectable_any <= |tag_uncorrectable;
+        s2_tag_syndrome    <= tag_syndrome;
+        s2_tag_correctable_raw     <= tag_correctable_raw;
+        s2_tag_correctable      <= tag_correctable;
+        s2_tag_uncorrectable      <= tag_uncorrectable;
         s2_tag_blocked <= s1_lsu && !s1_kill && !s1_pf && tag_err_any;
+        s2_tags        <= s1_tags;
         if (s1_maintenance_valid) begin
             s2_victim_valid  <= walk_gives_up_line;
             s2_victim_dirty  <= (REPORT_CLEAN_EVICT != 0) ? walk_dirty : 1'b1;

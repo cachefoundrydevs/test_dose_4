@@ -9,7 +9,7 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
     l2_read_request_accepted, l2_fill_valid, l2_fill_line_data, l2_fill_error, l2_fill_shared, l2_fill_dirty,
     response_taken, refill_token_granted, refill_token_held_by_s1, install_done_by_s2,
     entry_busy, entry_line_addr, l2_read_request_offer, l2_read_is_unique, response_request, response_packet, response_seat, refill_token_request,
-    l2_read_request_offer_control, response_request_control, refill_token_request_control,
+    l2_read_request_offer_control, response_enter, refill_token_request_control,
     line_buffer_data, install_state, line_buffer_has_data, entry_is_swap, entry_swap_vc_slot, entry_freed_pulse, entry_is_prefetch,
     entry_busy_prefetch
 );
@@ -64,7 +64,7 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
     output wire [SEAT_IDX_WIDTH-1:0]           response_seat;
     output wire                        refill_token_request;
     output wire                        l2_read_request_offer_control;
-    output wire                        response_request_control;
+    output wire                        response_enter;
     output wire                        refill_token_request_control;
     output wire [LINE_WIDTH-1:0]           line_buffer_data;
     output wire [1:0]                  install_state;
@@ -102,9 +102,8 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
     reg                        in_wait_token_q;
     reg                        in_install_q;
     reg                        in_send_addr_arb_q;
-    reg                        in_respond_arb_q;
     reg                        in_wait_token_arb_q;
-    reg                        in_send_addr_control_q, in_respond_control_q, in_wait_token_control_q;
+    reg                        in_send_addr_control_q, in_wait_token_control_q;
     reg [SEAT_IDX_WIDTH-1:0]           primary_seat;
     reg                        primary_is_write;
     reg [ACCESS_SIZE_WIDTH-1:0]    primary_access_size;
@@ -225,7 +224,8 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
     wire in_send_addr_next = (!busy_q && allocate_valid && !allocate_is_swap) || (in_send_addr_q && !l2_read_request_accepted);
     assign skip_response        = no_response_q && !read_error_q;
     assign drop_failed_prefetch = is_prefetch_q && read_error_q;
-    wire in_respond_next = (in_merge_q && !skip_response && !drop_failed_prefetch) || (in_respond_q && !response_taken);
+    assign response_enter = in_merge_q && !skip_response && !drop_failed_prefetch;
+    wire in_respond_next = response_enter || (in_respond_q && !response_taken);
     wire wait_token_enter = (!busy_q && allocate_valid && allocate_is_swap) || (in_merge_q && skip_response) ||
                      (in_install_q && refill_token_held_by_s1);
     wire in_wait_token_next = in_wait_token_q ? !refill_token_granted :
@@ -249,19 +249,17 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
     end
     always @(posedge clk) begin
         if (rst) begin
-            in_send_addr_arb_q <= 1'b0;  in_respond_arb_q <= 1'b0;  in_wait_token_arb_q <= 1'b0;
+            in_send_addr_arb_q <= 1'b0;  in_wait_token_arb_q <= 1'b0;
         end else begin
             in_send_addr_arb_q <= in_send_addr_next;
-            in_respond_arb_q <= in_respond_next;
             in_wait_token_arb_q <= in_wait_token_next;
         end
     end
     always @(posedge clk) begin
         if (rst) begin
-            in_send_addr_control_q <= 1'b0;  in_respond_control_q <= 1'b0;  in_wait_token_control_q <= 1'b0;
+            in_send_addr_control_q <= 1'b0;  in_wait_token_control_q <= 1'b0;
         end else begin
             in_send_addr_control_q <= in_send_addr_next;
-            in_respond_control_q <= in_respond_next;
             in_wait_token_control_q <= in_wait_token_next;
         end
     end
@@ -283,10 +281,9 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
     end
     assign l2_read_request_offer    = in_send_addr_arb_q;
     assign l2_read_is_unique   = unique_read_q;
-    assign response_request  = in_respond_arb_q;
+    assign response_request  = in_respond_q;
     assign refill_token_request   = in_wait_token_arb_q;
     assign l2_read_request_offer_control = in_send_addr_control_q;
-    assign response_request_control      = in_respond_control_q;
     assign refill_token_request_control  = in_wait_token_control_q;
     assign line_buffer_data      = line_buffer_q;
     assign install_state = install_dirty_q  ? STATE_MODIFIED :

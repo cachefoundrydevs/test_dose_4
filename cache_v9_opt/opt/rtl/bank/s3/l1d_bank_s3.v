@@ -9,7 +9,7 @@ module l1d_bank_s3 #(
     clk, rst,
     s3_old_line, s3_amo_byte_en, s3_amo_rotate_onehot, s3_amo_new_word, s3_merged_line,
     s2_rsp_valid, s2_rsp_packet, s2_seat,
-    mshr_rsp_valid, mshr_rsp_packet, mshr_rsp_seat, mshr_rsp_taken,
+    mshr_rsp_valid, mshr_rsp_packet, mshr_rsp_seat, mshr_rsp_port_onehot, mshr_rsp_taken,
     miss_rsp_push_ok, lsu_response_fifo_free_0, lsu_response_fifo_free_1, lsu_response_fifo_free_2, lsu_response_fifo_free_3,
     lsu_response_valid, lsu_response_packet, own_response_push_port, done_valid, done_seat,
     mshr_rd_valid, mshr_rd_ready, mshr_rd_line_addr, mshr_rd_entry_id, mshr_rd_unique,
@@ -37,6 +37,7 @@ module l1d_bank_s3 #(
     input  wire                        mshr_rsp_valid;
     input  wire [RSP_WIDTH-1:0]           mshr_rsp_packet;
     input  wire [SEAT_IDX_WIDTH-1:0]           mshr_rsp_seat;
+    input  wire [LSU_PORTS-1:0]        mshr_rsp_port_onehot;
     output wire                        mshr_rsp_taken;
     input  wire                        miss_rsp_push_ok;
     input  wire [RSP_FREE_CNT_WIDTH-1:0]           lsu_response_fifo_free_0;
@@ -105,8 +106,7 @@ module l1d_bank_s3 #(
     always @* begin
         for (push_port_idx = 0; push_port_idx < LSU_PORTS; push_port_idx = push_port_idx + 1) begin
             s2_push_port_onehot[push_port_idx]   = s2_rsp_push && (s2_rsp_packet[RSP_PORT_LSB +: PORT_IDX_WIDTH] == push_port_idx[PORT_IDX_WIDTH-1:0]);
-            miss_push_port_onehot[push_port_idx] = !s2_rsp_push && mshr_rsp_valid
-                                                   && (mshr_rsp_packet[RSP_PORT_LSB +: PORT_IDX_WIDTH] == push_port_idx[PORT_IDX_WIDTH-1:0]);
+            miss_push_port_onehot[push_port_idx] = !s2_rsp_push && mshr_rsp_valid && mshr_rsp_port_onehot[push_port_idx];
         end
     end
     assign own_response_push_port = s2_push_port_onehot | (miss_push_port_onehot & {LSU_PORTS{miss_rsp_push_ok}});

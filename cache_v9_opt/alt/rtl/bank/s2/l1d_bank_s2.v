@@ -10,11 +10,11 @@ module l1d_bank_s2 #(
     s2_valid, s2_kind, s2_seat, s2_req, s2_page_offset_inverted, s2_mshr_id, s2_line_addr, s2_snp_inv,
     s2_hit, s2_sc_fail, s2_snp_hit, s2_snp_hands_data, s2_way, s2_way_onehot_copy, s2_token_held, s2_refill_is_swap, s2_kill,
     s2_kind_onehot_copy, s2_live_copy, s2_new_byte_sel, s2_keep_byte_sel,
-    s2_load_word, s2_used_way_line, s2_store_line_data,
+    s2_load_word, s2_used_way_line, s2_tags, s2_store_line_data,
     s2_victim_wb_pend, s2_victim_valid, s2_victim_dirty, s2_victim_shared, s2_victim_line_addr,
     s2_tag_hit, s2_pf_hit, s2_tag_blocked,
-    s2_data_syndrome, s2_data_granule_correctable, s2_data_scrub_needed, s2_data_uncorrectable, s2_stored_check,
-    s2_tag_scrub_way_onehot, s2_tag_scrub_tag, s2_tag_scrub_syndrome, s2_tag_scrub_check, s2_tag_uncorrectable_any,
+    s2_data_syndrome, s2_data_granule_correctable, s2_data_way_correctable, s2_data_way_uncorrectable, s2_stored_check,
+    s2_tag_syndrome, s2_tag_correctable, s2_tag_uncorrectable,
     s2_seat_trained, s2_seat_pc,
     s2_install_line_data,
     mshr_hit, mshr_hit_entry_id, mshr_hit_has_data, mshr_can_allocate, mshr_allocate_entry_id, prefetch_can_allocate,
@@ -43,8 +43,9 @@ module l1d_bank_s2 #(
     localparam HIT_WAY_SYNDROME_WIDTH = GRANULES * DATA_HAMMING_WIDTH;
     localparam TRAIN_PAGE_OFFSET_WIDTH = $clog2(`L1D_PF_PAGE_BYTES);
     localparam TRAIN_TRIPLE_WIDTH = TRAIN_PAGE_OFFSET_WIDTH + 2;
-    localparam S2_WAY_COPIES = 1;
-    localparam WAY_COPY_CONTROL     = 0;
+    localparam ALL_TAG_SYNDROME_WIDTH = WAYS * TAG_HAMMING_WIDTH;
+    localparam S2_WAY_COPIES = GRANULES + 1;
+    localparam WAY_COPY_CONTROL     = GRANULES;
     localparam S2_LIVE_COPIES = GRANULES + 2;
     localparam SCRUB_CHECK_WIDTH  = GRANULES * (DATA_HAMMING_WIDTH + 1);
     function integer find_data_bit_position;
@@ -77,16 +78,6 @@ module l1d_bank_s2 #(
         end
     endfunction
     localparam [(1 << DATA_HAMMING_WIDTH)-1:0] DATA_POSITION_MASK = build_data_position_mask(0);
-    function [(1 << TAG_HAMMING_WIDTH)-1:0] build_tag_position_mask;
-        input integer unused_input;
-        integer tag_bit_idx;
-        begin
-            build_tag_position_mask = {(1 << TAG_HAMMING_WIDTH){1'b0}};
-            for (tag_bit_idx = 0; tag_bit_idx < TAG_WIDTH; tag_bit_idx = tag_bit_idx + 1)
-                build_tag_position_mask[find_data_bit_position(tag_bit_idx)] = 1'b1;
-        end
-    endfunction
-    localparam [(1 << TAG_HAMMING_WIDTH)-1:0] TAG_POSITION_MASK = build_tag_position_mask(0);
     input  wire                        clk;
     input  wire                        rst;
     input  wire                        s2_valid;
@@ -112,6 +103,7 @@ module l1d_bank_s2 #(
     input  wire [S2_LIVE_COPIES-1:0]   s2_live_copy;
     input  wire [WRITE_DATA_WIDTH-1:0]     s2_load_word;
     input  wire [LINE_WIDTH-1:0]           s2_used_way_line;
+    input  wire [WAYS*TAG_WIDTH-1:0]       s2_tags;
     input  wire [LINE_WIDTH-1:0]           s2_store_line_data;
     input  wire                        s2_victim_wb_pend;
     input  wire                        s2_victim_valid;
@@ -123,14 +115,12 @@ module l1d_bank_s2 #(
     input  wire                        s2_tag_blocked;
     input  wire [HIT_WAY_SYNDROME_WIDTH-1:0] s2_data_syndrome;
     input  wire [GRANULES-1:0]             s2_data_granule_correctable;
-    input  wire                        s2_data_scrub_needed;
-    input  wire                        s2_data_uncorrectable;
+    input  wire [WAYS-1:0]             s2_data_way_correctable;
+    input  wire [WAYS-1:0]             s2_data_way_uncorrectable;
     input  wire [SCRUB_CHECK_WIDTH-1:0]    s2_stored_check;
-    input  wire [WAYS-1:0]             s2_tag_scrub_way_onehot;
-    input  wire [TAG_WIDTH-1:0]        s2_tag_scrub_tag;
-    input  wire [TAG_HAMMING_WIDTH-1:0] s2_tag_scrub_syndrome;
-    input  wire [TAG_HAMMING_WIDTH:0]  s2_tag_scrub_check;
-    input  wire                        s2_tag_uncorrectable_any;
+    input  wire [ALL_TAG_SYNDROME_WIDTH-1:0]          s2_tag_syndrome;
+    input  wire [WAYS-1:0]             s2_tag_correctable;
+    input  wire [WAYS-1:0]             s2_tag_uncorrectable;
     input  wire                        s2_seat_trained;
     input  wire [PC_WIDTH-1:0]             s2_seat_pc;
     input  wire [LINE_WIDTH-1:0]           s2_install_line_data;
@@ -275,27 +265,45 @@ module l1d_bank_s2 #(
     wire [HIT_WAY_SYNDROME_WIDTH-1:0] hit_syndromes = s2_data_syndrome;
     wire [GRANULES-1:0]          hit_fixable      = s2_data_granule_correctable;
     wire [SCRUB_CHECK_WIDTH-1:0] hit_stored_check = s2_stored_check;
+    reg  [WAYS-1:0]    tag_scrub_way_onehot;
+    reg                tag_scrub_seen;
     reg  [WAY_WIDTH-1:0]   tag_scrub_way;
+    reg  [TAG_WIDTH-1:0]   tag_scrub_raw_tag;
+    reg  [TAG_HAMMING_WIDTH-1:0] tag_scrub_syndrome;
     wire               tag_correctable_any;
+    wire               tag_uncorrectable_any;
     integer tag_way_idx;
-    always @* begin : tag_scrub_way_encode_proc
+    always @* begin
+        tag_scrub_seen = 1'b0;
         tag_scrub_way  = {WAY_WIDTH{1'b0}};
-        for (tag_way_idx = 0; tag_way_idx < WAYS; tag_way_idx = tag_way_idx + 1)
-            tag_scrub_way = tag_scrub_way | ({WAY_WIDTH{s2_tag_scrub_way_onehot[tag_way_idx]}} & tag_way_idx[WAY_WIDTH-1:0]);
+        tag_scrub_raw_tag  = {TAG_WIDTH{1'b0}};
+        tag_scrub_syndrome = {TAG_HAMMING_WIDTH{1'b0}};
+        for (tag_way_idx = 0; tag_way_idx < WAYS; tag_way_idx = tag_way_idx + 1) begin
+            tag_scrub_way_onehot[tag_way_idx] = s2_tag_correctable[tag_way_idx] & ~tag_scrub_seen;
+            tag_scrub_seen       = tag_scrub_seen | s2_tag_correctable[tag_way_idx];
+            tag_scrub_way        = tag_scrub_way  | ({WAY_WIDTH{tag_scrub_way_onehot[tag_way_idx]}} & tag_way_idx[WAY_WIDTH-1:0]);
+            tag_scrub_raw_tag        = tag_scrub_raw_tag  | ({TAG_WIDTH{tag_scrub_way_onehot[tag_way_idx]}} & s2_tags[tag_way_idx*TAG_WIDTH +: TAG_WIDTH]);
+            tag_scrub_syndrome       = tag_scrub_syndrome | ({TAG_HAMMING_WIDTH{tag_scrub_way_onehot[tag_way_idx]}} & s2_tag_syndrome[tag_way_idx*TAG_HAMMING_WIDTH +: TAG_HAMMING_WIDTH]);
+        end
     end
-    assign tag_correctable_any = |s2_tag_scrub_way_onehot;
+    assign tag_correctable_any = |s2_tag_correctable;
+    assign tag_uncorrectable_any    = |s2_tag_uncorrectable;
     wire ecc_data_scrub;
     wire ecc_data_uncorrectable;
     wire ecc_tag_blocked;
     wire ecc_tag_scrub_wr;
     wire ecc_tag_uncorrectable;
     wire            live_cacheable_hit;
-    assign live_cacheable_hit     = s2_live && s2_hit;
-    assign ecc_data_uncorrectable = live_cacheable_hit && s2_data_uncorrectable;
-    assign ecc_data_scrub         = live_cacheable_hit && s2_data_scrub_needed;
+    wire [WAYS-1:0] way_data_scrub_flag;
+    wire [WAYS-1:0] way_data_uncorrectable_flag;
+    assign live_cacheable_hit = s2_live && s2_hit;
+    assign way_data_scrub_flag  = {WAYS{live_cacheable_hit}} & s2_data_way_correctable & ~s2_data_way_uncorrectable;
+    assign way_data_uncorrectable_flag   = {WAYS{live_cacheable_hit}} & s2_data_way_uncorrectable;
+    assign ecc_data_uncorrectable    = |(s2_way_onehot_copy[WAY_COPY_CONTROL*WAYS +: WAYS] & way_data_uncorrectable_flag);
+    assign ecc_data_scrub   = |(s2_way_onehot_copy[WAY_COPY_CONTROL*WAYS +: WAYS] & way_data_scrub_flag);
     assign ecc_tag_blocked    = s2_live_copy[GRANULES + 1] && s2_tag_blocked;
     assign ecc_tag_scrub_wr = ecc_tag_blocked && tag_correctable_any;
-    assign ecc_tag_uncorrectable     = ecc_tag_blocked && !tag_correctable_any && s2_tag_uncorrectable_any;
+    assign ecc_tag_uncorrectable     = ecc_tag_blocked && !tag_correctable_any && tag_uncorrectable_any;
     wire [TAG_WIDTH-1:0]  scrub_fixed_tag;
     generate
         if (HAS_ECC != 0) begin : g_ecc_fix
@@ -317,18 +325,35 @@ module l1d_bank_s2 #(
                        hit_stored_check[fix_granule_idx*DATA_ECC_WIDTH +: DATA_ECC_WIDTH] ^
                        ({DATA_ECC_WIDTH{~granule_flips_data}} & granule_check_delta);
             end
-            wire [TAG_WIDTH-1:0]        picked_fixed_tag;
-            wire [TAG_HAMMING_WIDTH:0]  picked_fixed_tag_check;
+            genvar fix_way_idx;
+            wire [WAYS*TAG_WIDTH-1:0]           way_fixed_tag;
+            wire [WAYS*(TAG_HAMMING_WIDTH+1)-1:0] way_fixed_tag_check;
+            for (fix_way_idx = 0; fix_way_idx < WAYS; fix_way_idx = fix_way_idx + 1) begin : g_tag_fix_way
+                l1d_ecc_fix #(.DATA_WIDTH(TAG_WIDTH), .HAMMING_WIDTH(TAG_HAMMING_WIDTH)) u_tag_ecc_fix (
+                    .data       (s2_tags[fix_way_idx*TAG_WIDTH +: TAG_WIDTH]),
+                    .syndrome   (s2_tag_syndrome[fix_way_idx*TAG_HAMMING_WIDTH +: TAG_HAMMING_WIDTH]),
+                    .fix_enable (s2_tag_correctable[fix_way_idx]),
+                    .fixed_data (way_fixed_tag[fix_way_idx*TAG_WIDTH +: TAG_WIDTH])
+                );
+                l1d_ecc_enc #(.DATA_WIDTH(TAG_WIDTH), .HAMMING_WIDTH(TAG_HAMMING_WIDTH)) u_fixed_tag_ecc_enc (
+                    .data       (way_fixed_tag[fix_way_idx*TAG_WIDTH +: TAG_WIDTH]),
+                    .check_bits (way_fixed_tag_check[fix_way_idx*(TAG_HAMMING_WIDTH+1) +: TAG_HAMMING_WIDTH+1])
+                );
+            end
+            reg [TAG_WIDTH-1:0]         picked_fixed_tag;
+            reg [TAG_HAMMING_WIDTH:0]   picked_fixed_tag_check;
             wire [TAG_HAMMING_WIDTH:0]  line_tag_check;
-            wire                        tag_flips_data;
-            l1d_ecc_fix #(.DATA_WIDTH(TAG_WIDTH), .HAMMING_WIDTH(TAG_HAMMING_WIDTH)) u_tag_ecc_fix (
-                .data       (s2_tag_scrub_tag),
-                .syndrome   (s2_tag_scrub_syndrome),
-                .fix_enable (tag_correctable_any),
-                .fixed_data (picked_fixed_tag)
-            );
-            assign tag_flips_data         = TAG_POSITION_MASK[s2_tag_scrub_syndrome];
-            assign picked_fixed_tag_check = s2_tag_scrub_check ^ ({(TAG_HAMMING_WIDTH+1){~tag_flips_data}} & {~^s2_tag_scrub_syndrome, s2_tag_scrub_syndrome});
+            integer pick_way_idx;
+            always @* begin : fixed_tag_pick_proc
+                picked_fixed_tag       = {TAG_WIDTH{1'b0}};
+                picked_fixed_tag_check = {(TAG_HAMMING_WIDTH+1){1'b0}};
+                for (pick_way_idx = 0; pick_way_idx < WAYS; pick_way_idx = pick_way_idx + 1) begin
+                    picked_fixed_tag       = picked_fixed_tag | ({TAG_WIDTH{tag_scrub_way_onehot[pick_way_idx]}} &
+                                             way_fixed_tag[pick_way_idx*TAG_WIDTH +: TAG_WIDTH]);
+                    picked_fixed_tag_check = picked_fixed_tag_check | ({(TAG_HAMMING_WIDTH+1){tag_scrub_way_onehot[pick_way_idx]}} &
+                                             way_fixed_tag_check[pick_way_idx*(TAG_HAMMING_WIDTH+1) +: TAG_HAMMING_WIDTH+1]);
+                end
+            end
             l1d_ecc_enc #(.DATA_WIDTH(TAG_WIDTH), .HAMMING_WIDTH(TAG_HAMMING_WIDTH)) u_line_tag_ecc_enc (
                 .data       (s2_line_addr[LINE_ADDR_TAG_LSB +: TAG_WIDTH]),
                 .check_bits (line_tag_check)
@@ -337,7 +362,7 @@ module l1d_bank_s2 #(
             assign s2_write_tag_check = ecc_tag_scrub_wr ? picked_fixed_tag_check : line_tag_check;
         end else begin : g_no_ecc_fix
             assign s2_scrub_line = s2_used_way_line;
-            assign scrub_fixed_tag  = s2_tag_scrub_tag;
+            assign scrub_fixed_tag  = tag_scrub_raw_tag;
             assign s2_write_tag_check = {(TAG_HAMMING_WIDTH+1){1'b0}};
             assign s2_scrub_check = {SCRUB_CHECK_WIDTH{1'b0}};
         end
@@ -448,11 +473,13 @@ module l1d_bank_s2 #(
     assign s2_line_wr      = store_hit_wr || ecc_data_scrub;
     assign s2_tag_scrub_wr = ecc_tag_scrub_wr;
     assign s2_write_way  = ecc_tag_scrub_wr ? tag_scrub_way : s2_way;
-    assign s2_write_way_onehot = ecc_tag_scrub_wr ? s2_tag_scrub_way_onehot : s2_way_onehot_copy[WAY_COPY_CONTROL*WAYS +: WAYS];
+    assign s2_write_way_onehot = ecc_tag_scrub_wr ? tag_scrub_way_onehot : s2_way_onehot_copy[WAY_COPY_CONTROL*WAYS +: WAYS];
     genvar write_granule_idx;
     generate
         for (write_granule_idx = 0; write_granule_idx < GRANULES; write_granule_idx = write_granule_idx + 1) begin : g_write_granule
-            assign s2_scrub_granule_mask[write_granule_idx] = s2_live_copy[write_granule_idx] && s2_hit && s2_data_scrub_needed;
+            assign s2_scrub_granule_mask[write_granule_idx]   =
+                   s2_live_copy[write_granule_idx] && s2_hit &&
+                   (|(s2_way_onehot_copy[write_granule_idx*WAYS +: WAYS] & s2_data_way_correctable & ~s2_data_way_uncorrectable));
         end
     endgenerate
     integer store_byte_idx;

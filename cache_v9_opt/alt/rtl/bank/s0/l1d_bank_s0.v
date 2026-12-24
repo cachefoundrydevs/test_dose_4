@@ -19,7 +19,6 @@ module l1d_bank_s0 #(
     prefetch_request_valid, prefetch_request_line_addr, prefetch_request_unique, prefetch_request_ready,
     maintenance_busy,
     refill_handover_busy,
-    s1_valid, s1_kind, s1_req,
     s2_valid, s2_kind, s2_req, s2_hit, s2_snp_id, s2_line_addr, s2_seat, s2_kill, s2_answered,
     s2_action_valid, s2_action_code, s2_action_wait_id, snp_action_valid, snp_action_code, snp_action_wait_id,
     s2_train_sent, s2_seat_trained, s2_seat_pc,
@@ -90,9 +89,6 @@ module l1d_bank_s0 #(
     output wire                        prefetch_request_ready;
     input  wire                        maintenance_busy;
     input  wire                        refill_handover_busy;
-    input  wire                        s1_valid;
-    input  wire [1:0]                  s1_kind;
-    input  wire [REQ_WIDTH-1:0]            s1_req;
     input  wire                        s2_valid;
     input  wire [1:0]                  s2_kind;
     input  wire [REQ_WIDTH-1:0]            s2_req;
@@ -156,24 +152,16 @@ module l1d_bank_s0 #(
     input  wire [VECTOR_SLOT_IDX_WIDTH-1:0]       vector_write_slot;
     output wire                        vector_write_valid;
     reg                r_cpu_q;
-    wire               s1_lsu;
     wire               s2_lsu;
     wire               s2_cpu;
     wire [PORT_IDX_WIDTH-1:0]  r_port;
-    wire [PORT_IDX_WIDTH-1:0]  s1_port;
     wire [PORT_IDX_WIDTH-1:0]  s2_port;
     wire               r_is_write;
-    wire               s1_is_write;
-    wire               s1_pf;
-    assign s1_lsu  = s1_valid && (s1_kind == KIND_LSU);
     assign s2_lsu  = s2_valid && (s2_kind == KIND_LSU);
     assign s2_cpu  = s2_lsu && !s2_req[REQ_PF_BIT];
-    assign s1_pf   = s1_req[REQ_PF_BIT];
     assign r_port  = r_req[REQ_PORT_LSB +: PORT_IDX_WIDTH];
-    assign s1_port = s1_req[REQ_PORT_LSB +: PORT_IDX_WIDTH];
     assign s2_port = s2_req[REQ_PORT_LSB +: PORT_IDX_WIDTH];
     assign r_is_write    = r_req[REQ_IS_WRITE_BIT];
-    assign s1_is_write   = s1_req[REQ_IS_WRITE_BIT];
     wire [LSU_PORTS-1:0] arrival_request;
     wire [LSU_PORTS-1:0] lowest_req_onehot;
     wire                 any_pins_arrival;
@@ -334,6 +322,7 @@ module l1d_bank_s0 #(
     reg                  book_is_amo_q;
     reg  [LSU_PORTS-1:0] r_is_port;
     reg  [LSU_PORTS-1:0] s1_is_port;
+    reg                  s1_store_q;
     reg  [LSU_PORTS-1:0] issue_is_port;
     reg  [LSU_PORTS-1:0] credit_next;
     reg  [LSU_PORTS-1:0] credit_book_if_none;
@@ -358,7 +347,6 @@ module l1d_bank_s0 #(
     always @* begin : credit_next_proc
         for (credit_port_idx = 0; credit_port_idx < LSU_PORTS; credit_port_idx = credit_port_idx + 1) begin
             r_is_port[credit_port_idx]     = r_cpu_q && (r_port == credit_port_idx[PORT_IDX_WIDTH-1:0]);
-            s1_is_port[credit_port_idx]    = s1_lsu && !s1_pf && (s1_port == credit_port_idx[PORT_IDX_WIDTH-1:0]);
             issue_is_port[credit_port_idx] = (book_entry_issue && (book_port_q == credit_port_idx[PORT_IDX_WIDTH-1:0])) || (fresh_issue && fresh_port_onehot[credit_port_idx]);
             own_push_bound[credit_port_idx] = (s2_cpu && !s2_kill && (s2_port == credit_port_idx[PORT_IDX_WIDTH-1:0])) || miss_push_possible;
             free_now_wide           = {1'b0, free_now_flat[credit_port_idx*RSP_FREE_CNT_WIDTH +: RSP_FREE_CNT_WIDTH]};
@@ -397,13 +385,11 @@ module l1d_bank_s0 #(
     wire                   snp_offer_gnt;
     wire                   snp_rsp_credit;
     wire                   r_amo_read;
-    wire                   s1_amo_read;
-    wire                   s2_amo_read;
+    reg                    s1_amo_read;
+    reg                    s2_amo_read;
     wire                   amo_read_busy;
     assign snp_rsp_credit  = (snoop_response_fifo_free != {SNP_RSP_FREE_CNT_WIDTH{1'b0}});
     assign r_amo_read  = r_cpu_q && r_req[REQ_AMO_BIT]  && r_req[REQ_READ_MODIFY_WRITE_BIT]  && !r_req[REQ_IS_WRITE_BIT];
-    assign s1_amo_read = s1_lsu  && s1_req[REQ_AMO_BIT] && s1_req[REQ_READ_MODIFY_WRITE_BIT] && !s1_req[REQ_IS_WRITE_BIT];
-    assign s2_amo_read = s2_lsu  && s2_req[REQ_AMO_BIT] && s2_req[REQ_READ_MODIFY_WRITE_BIT] && !s2_req[REQ_IS_WRITE_BIT];
     assign amo_read_busy   = r_amo_read || s1_amo_read || s2_amo_read;
     wire amo_hold_snoops;
     assign amo_hold_snoops = amo_read_busy || refill_handover_busy;
@@ -458,13 +444,13 @@ module l1d_bank_s0 #(
     wire book_now_prefetch_no_arrival;
     wire amo_issued_now;
     wire store_in_flight_next;
+    reg  s1_holds_amo;
+    reg  s2_holds_amo;
     wire s2_amo_served;
     assign amo_issued_now       = (book_entry_issue && book_is_amo_q) || (fresh_issue && fresh_is_amo);
-    assign s2_amo_served        = s2_cpu && s2_hit && !s2_kill && s2_req[REQ_AMO_BIT] && s2_req[REQ_READ_MODIFY_WRITE_BIT];
-    wire s2_holds_amo;
-    assign s2_holds_amo         = s2_cpu && s2_req[REQ_AMO_BIT] && s2_req[REQ_READ_MODIFY_WRITE_BIT];
+    assign s2_amo_served        = s2_holds_amo && s2_hit && !s2_kill;
     assign store_in_flight_next = (book_entry_issue && book_is_write_q) || (fresh_issue && fresh_is_write) ||
-                                  (r_cpu_q && r_is_write) || (s1_lsu && !s1_pf && s1_is_write) || s2_amo_served;
+                                  (r_cpu_q && r_is_write) || s1_store_q || s2_amo_served;
     l1d_book_select #(.REFILL_SKIP_CYCLES(REFILL_SKIP_CYCLES + 1), .REFILL_SNP_LOSS_MAX(REFILL_SNP_LOSS_MAX), .BOOK_KIND_WIDTH(BOOK_KIND_WIDTH)) u_book (
         .clk                  (clk),
         .rst                  (rst),
@@ -618,6 +604,22 @@ module l1d_bank_s0 #(
         for (seat_entry_idx = 0; seat_entry_idx < SEATS; seat_entry_idx = seat_entry_idx + 1) begin
             if (book_entry_onehot_q[seat_entry_idx]) booked_seat = booked_seat | seat_entry_idx[SEAT_IDX_WIDTH-1:0];
             if (fresh_entry_onehot[seat_entry_idx])  fresh_seat  = fresh_seat  | seat_entry_idx[SEAT_IDX_WIDTH-1:0];
+        end
+    end
+    always @(posedge clk) begin : s1_decode_proc
+        s1_is_port <= r_is_port;
+        s1_store_q <= r_cpu_q && r_is_write;
+        s1_amo_read <= r_amo_read;
+        s1_holds_amo <= r_cpu_q && r_req[REQ_AMO_BIT] && r_req[REQ_READ_MODIFY_WRITE_BIT];
+        s2_holds_amo <= s1_holds_amo;
+        s2_amo_read  <= s1_amo_read;
+        if (rst) begin
+            s1_is_port <= {LSU_PORTS{1'b0}};
+            s1_store_q <= 1'b0;
+            s1_amo_read <= 1'b0;
+            s1_holds_amo <= 1'b0;
+            s2_holds_amo <= 1'b0;
+            s2_amo_read  <= 1'b0;
         end
     end
     always @(posedge clk) begin : stage_r_load_proc

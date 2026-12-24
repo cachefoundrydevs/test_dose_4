@@ -124,19 +124,18 @@ module l1d_victim_cache #(`L1D_PARAMS) (
         for (lookup_slot_idx = 0; lookup_slot_idx < SLOTS; lookup_slot_idx = lookup_slot_idx + 1)
             if (lookup_pick_onehot[lookup_slot_idx]) lookup_first_idx = lookup_first_idx | lookup_slot_idx[VC_ID_WIDTH-1:0];
     end
+    reg  [1:0]        lookup_state_q;
     assign lookup_hit  = lookup_hit_q;
     assign lookup_slot = lookup_first_idx;
-    reg  [2:0]        lookup_state_pick;
     reg               lookup_dirty_pick, lookup_shared_pick;
     always @* begin
-        lookup_state_pick = 3'd0;  lookup_dirty_pick = 1'b0;  lookup_shared_pick = 1'b0;
+        lookup_dirty_pick = 1'b0;  lookup_shared_pick = 1'b0;
         for (lookup_slot_idx = 0; lookup_slot_idx < SLOTS; lookup_slot_idx = lookup_slot_idx + 1) begin
-            lookup_state_pick   = lookup_state_pick   | ({3{lookup_pick_onehot[lookup_slot_idx]}}      & {1'b0, slot_state[lookup_slot_idx]});
             lookup_dirty_pick  = lookup_dirty_pick  | (lookup_pick_onehot[lookup_slot_idx] & slot_dirty[lookup_slot_idx]);
             lookup_shared_pick  = lookup_shared_pick  | (lookup_pick_onehot[lookup_slot_idx] & slot_shared[lookup_slot_idx]);
         end
     end
-    assign lookup_slot_state = lookup_state_pick;
+    assign lookup_slot_state = {1'b0, lookup_state_q};
     assign lookup_dirty      = lookup_dirty_pick;
     assign lookup_shared     = lookup_shared_pick;
     function [SLOTS-1:0] find_lowest_onehot;
@@ -310,6 +309,13 @@ module l1d_victim_cache #(`L1D_PARAMS) (
             lookup_pick_next[pick_next_idx] = lookup_match_next[pick_next_idx] & ~|(lookup_match_next & ((1 << pick_next_idx) - 1));
         lookup_pick_next[0] = lookup_match_next[0] | ~|lookup_match_next;
     end
+    reg  [1:0]       lookup_state_next;
+    integer          state_pick_idx;
+    always @* begin : lookup_state_next_proc
+        lookup_state_next = 2'b00;
+        for (state_pick_idx = 0; state_pick_idx < SLOTS; state_pick_idx = state_pick_idx + 1)
+            lookup_state_next = lookup_state_next | ({2{lookup_pick_next[state_pick_idx]}} & slot_state_next[state_pick_idx][1:0]);
+    end
     genvar copy_idx;
     generate
         for (copy_idx = 0; copy_idx < LOOKUP_COPIES; copy_idx = copy_idx + 1) begin : g_lookup_copy
@@ -341,6 +347,7 @@ module l1d_victim_cache #(`L1D_PARAMS) (
     integer flop_slot_idx;
     always @(posedge clk) begin
         if (rst) begin
+            lookup_state_q     <= VC_SLOT_FREE[1:0];
             lookup_hit_q       <= 1'b0;
             lookup_pick_onehot <= {{(SLOTS-1){1'b0}}, 1'b1};
             slot_in_use_q     <= {SLOTS{1'b0}};
@@ -365,6 +372,7 @@ module l1d_victim_cache #(`L1D_PARAMS) (
             clean_evict_pick_q <= oldest_clean_onehot;
             lookup_hit_q       <= |lookup_match_next;
             lookup_pick_onehot <= lookup_pick_next;
+            lookup_state_q     <= lookup_state_next;
             for (flop_slot_idx = 0; flop_slot_idx < SLOTS; flop_slot_idx = flop_slot_idx + 1) begin
                 slot_state[flop_slot_idx]  <= slot_state_next[flop_slot_idx][1:0];
                 slot_in_use_q[flop_slot_idx] <= slot_in_use_next[flop_slot_idx];

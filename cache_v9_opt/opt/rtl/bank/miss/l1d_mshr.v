@@ -8,7 +8,7 @@ module l1d_mshr #(`L1D_PARAMS) (
     allocate_unique_read, allocate_seat, allocate_is_write, allocate_no_response, allocate_is_prefetch, allocate_access_size, allocate_master_id, allocate_rob_index, allocate_port, allocate_byte_offset, allocate_store_rot, can_allocate, allocate_entry_id, prefetch_can_allocate,
     l2_read_request_valid, l2_read_request_ready, l2_read_request_line_addr, l2_read_request_entry_id, l2_read_request_unique,
     l2_fill_valid, l2_fill_entry_id, l2_fill_line_data, l2_fill_error, l2_fill_shared, l2_fill_dirty,
-    response_valid, response_packet, response_seat, response_taken,
+    response_valid, response_packet, response_seat, response_port_onehot, response_taken,
     refill_token_valid, refill_token_entry_id, refill_token_line_addr, refill_token_granted,
     s1_install_entry_id, s1_install_state, s1_install_is_swap, s1_install_vc_slot, s1_install_is_prefetch,
     s2_install_entry_id, s2_install_entry_onehot, s2_install_line_data,
@@ -60,6 +60,7 @@ module l1d_mshr #(`L1D_PARAMS) (
     output wire                        response_valid;
     output wire [RSP_WIDTH-1:0]           response_packet;
     output wire [SEAT_IDX_WIDTH-1:0]           response_seat;
+    output reg  [LSU_PORTS-1:0]        response_port_onehot;
     input  wire                        response_taken;
     output wire                        refill_token_valid;
     output wire [MSHR_ID_WIDTH-1:0]        refill_token_entry_id;
@@ -112,24 +113,18 @@ module l1d_mshr #(`L1D_PARAMS) (
             busy_below = busy_below & entry_busy[free_entry_idx];
         end
     end
-    wire [ENTRIES-1:0]         read_addr_gnt_onehot, rsp_gnt_onehot, token_gnt_onehot;
-    wire [MSHR_ID_WIDTH-1:0] read_addr_gnt_idx, rsp_gnt_idx, token_gnt_idx;
+    wire [ENTRIES-1:0]         read_addr_gnt_onehot, token_gnt_onehot;
+    wire [MSHR_ID_WIDTH-1:0] read_addr_gnt_idx, token_gnt_idx;
     l1d_arb_rr #(.REQUESTERS(ENTRIES), .IDX_WIDTH(MSHR_ID_WIDTH)) u_read_addr_arbiter (
         .clk(clk), .rst(rst), .request_bits(entry_read_addr_req), .grant_taken(l2_read_request_ready), .grant_onehot(read_addr_gnt_onehot), .grant_index(read_addr_gnt_idx), .any_request(l2_read_request_valid)
-    );
-    l1d_arb_rr #(.REQUESTERS(ENTRIES), .IDX_WIDTH(MSHR_ID_WIDTH)) u_rsp_arbiter (
-        .clk(clk), .rst(rst), .request_bits(entry_rsp_req), .grant_taken(response_taken), .grant_onehot(rsp_gnt_onehot), .grant_index(rsp_gnt_idx), .any_request(response_valid)
     );
     l1d_arb_rr #(.REQUESTERS(ENTRIES), .IDX_WIDTH(MSHR_ID_WIDTH)) u_token_arbiter (
         .clk(clk), .rst(rst), .request_bits(entry_token_req), .grant_taken(refill_token_granted), .grant_onehot(token_gnt_onehot), .grant_index(token_gnt_idx), .any_request(refill_token_valid)
     );
-    wire [ENTRIES-1:0] entry_read_addr_req_control, entry_rsp_req_control, entry_token_req_control;
-    wire [ENTRIES-1:0] read_addr_control_gnt_onehot, rsp_control_gnt_onehot, token_control_gnt_onehot;
+    wire [ENTRIES-1:0] entry_read_addr_req_control, entry_token_req_control;
+    wire [ENTRIES-1:0] read_addr_control_gnt_onehot, token_control_gnt_onehot;
     l1d_arb_rr #(.REQUESTERS(ENTRIES), .IDX_WIDTH(MSHR_ID_WIDTH)) u_read_addr_arbiter_control (
         .clk(clk), .rst(rst), .request_bits(entry_read_addr_req_control), .grant_taken(l2_read_request_ready), .grant_onehot(read_addr_control_gnt_onehot), .grant_index(), .any_request()
-    );
-    l1d_arb_rr #(.REQUESTERS(ENTRIES), .IDX_WIDTH(MSHR_ID_WIDTH)) u_rsp_arbiter_control (
-        .clk(clk), .rst(rst), .request_bits(entry_rsp_req_control), .grant_taken(response_taken), .grant_onehot(rsp_control_gnt_onehot), .grant_index(), .any_request()
     );
     l1d_arb_rr #(.REQUESTERS(ENTRIES), .IDX_WIDTH(MSHR_ID_WIDTH)) u_token_arbiter_control (
         .clk(clk), .rst(rst), .request_bits(entry_token_req_control), .grant_taken(refill_token_granted), .grant_onehot(token_control_gnt_onehot), .grant_index(), .any_request()
@@ -159,31 +154,66 @@ module l1d_mshr #(`L1D_PARAMS) (
     assign read_addr_masked_req = entry_read_addr_req & read_addr_round_mask;
     assign read_addr_masked_sel = {read_addr_masked_gnt[ENTRIES-1:1], ~|read_addr_masked_gnt[ENTRIES-1:1]};
     assign read_addr_unmasked_sel = {read_addr_unmasked_gnt[ENTRIES-1:1], ~|read_addr_unmasked_gnt[ENTRIES-1:1]};
-    reg [ENTRIES-1:0] rsp_round_mask;
-    wire [ENTRIES-1:0] rsp_round_mask_next, rsp_masked_req, rsp_masked_gnt, rsp_unmasked_gnt;
-    wire [ENTRIES-1:0] rsp_masked_sel, rsp_unmasked_sel;
-    wire rsp_use_masked = |rsp_masked_req;
-    genvar rsp_entry_idx;
-    generate
-        for (rsp_entry_idx = 0; rsp_entry_idx < ENTRIES; rsp_entry_idx = rsp_entry_idx + 1) begin : g_rsp_round
-            if (rsp_entry_idx == 0) begin : g_first_entry
-                assign rsp_round_mask_next[rsp_entry_idx] = 1'b0;
-                assign rsp_masked_gnt[rsp_entry_idx] = rsp_masked_req[rsp_entry_idx];
-                assign rsp_unmasked_gnt[rsp_entry_idx] = entry_rsp_req[rsp_entry_idx];
-            end else begin : g_later_entry
-                assign rsp_round_mask_next[rsp_entry_idx] = |rsp_gnt_onehot[rsp_entry_idx-1:0];
-                assign rsp_masked_gnt[rsp_entry_idx] = rsp_masked_req[rsp_entry_idx] & ~|rsp_masked_req[rsp_entry_idx-1:0];
-                assign rsp_unmasked_gnt[rsp_entry_idx] = entry_rsp_req[rsp_entry_idx] & ~|entry_rsp_req[rsp_entry_idx-1:0];
-            end
+    wire [ENTRIES-1:0] entry_rsp_enter;
+    reg  [ENTRIES-1:0] rsp_sel_q;
+    reg                rsp_valid_q;
+    reg  [ENTRIES-1:0] rsp_after_last_q;
+    reg  [ENTRIES-1:0] rsp_after_shown;
+    reg  [ENTRIES-1:0] rsp_req_if_taken;
+    reg  [ENTRIES-1:0] rsp_req_if_kept;
+    reg  [ENTRIES-1:0] rsp_sel_if_taken;
+    reg  [ENTRIES-1:0] rsp_sel_if_kept;
+    reg                rsp_above_taken;
+    reg                rsp_above_kept;
+    reg                rsp_any_taken;
+    reg                rsp_any_kept;
+    integer            rsp_entry_idx;
+    always @* begin : response_grant_next_proc
+        rsp_req_if_taken = (entry_rsp_req & ~rsp_sel_q) | entry_rsp_enter;
+        rsp_req_if_kept  = entry_rsp_req | entry_rsp_enter;
+        rsp_after_shown[0] = 1'b0;
+        for (rsp_entry_idx = 1; rsp_entry_idx < ENTRIES; rsp_entry_idx = rsp_entry_idx + 1)
+            rsp_after_shown[rsp_entry_idx] = rsp_after_shown[rsp_entry_idx-1] | rsp_sel_q[rsp_entry_idx-1];
+        rsp_above_taken = 1'b0;
+        rsp_above_kept  = 1'b0;
+        rsp_any_taken   = 1'b0;
+        rsp_any_kept    = 1'b0;
+        for (rsp_entry_idx = 0; rsp_entry_idx < ENTRIES; rsp_entry_idx = rsp_entry_idx + 1) begin
+            rsp_sel_if_taken[rsp_entry_idx] = (|(rsp_req_if_taken & rsp_after_shown))
+                ? (rsp_req_if_taken[rsp_entry_idx] && rsp_after_shown[rsp_entry_idx] && !rsp_above_taken)
+                : (rsp_req_if_taken[rsp_entry_idx] && !rsp_any_taken);
+            rsp_sel_if_kept[rsp_entry_idx] = (|(rsp_req_if_kept & rsp_after_last_q))
+                ? (rsp_req_if_kept[rsp_entry_idx] && rsp_after_last_q[rsp_entry_idx] && !rsp_above_kept)
+                : (rsp_req_if_kept[rsp_entry_idx] && !rsp_any_kept);
+            rsp_above_taken = rsp_above_taken || (rsp_req_if_taken[rsp_entry_idx] && rsp_after_shown[rsp_entry_idx]);
+            rsp_above_kept  = rsp_above_kept  || (rsp_req_if_kept[rsp_entry_idx] && rsp_after_last_q[rsp_entry_idx]);
+            rsp_any_taken   = rsp_any_taken || rsp_req_if_taken[rsp_entry_idx];
+            rsp_any_kept    = rsp_any_kept  || rsp_req_if_kept[rsp_entry_idx];
         end
-    endgenerate
-    always @(posedge clk) begin
-        if (rst) rsp_round_mask <= {ENTRIES{1'b0}};
-        else if (response_taken && response_valid) rsp_round_mask <= rsp_round_mask_next;
+        rsp_sel_if_taken[0] = ~|rsp_sel_if_taken[ENTRIES-1:1];
+        rsp_sel_if_kept[0]  = ~|rsp_sel_if_kept[ENTRIES-1:1];
     end
-    assign rsp_masked_req = entry_rsp_req & rsp_round_mask;
-    assign rsp_masked_sel = {rsp_masked_gnt[ENTRIES-1:1], ~|rsp_masked_gnt[ENTRIES-1:1]};
-    assign rsp_unmasked_sel = {rsp_unmasked_gnt[ENTRIES-1:1], ~|rsp_unmasked_gnt[ENTRIES-1:1]};
+    always @(posedge clk) begin : response_grant_proc
+        if (rst) begin
+            rsp_sel_q        <= {{(ENTRIES-1){1'b0}}, 1'b1};
+            rsp_valid_q      <= 1'b0;
+            rsp_after_last_q <= {ENTRIES{1'b0}};
+        end else begin
+            rsp_sel_q   <= response_taken ? rsp_sel_if_taken : rsp_sel_if_kept;
+            rsp_valid_q <= response_taken ? rsp_any_taken    : rsp_any_kept;
+            if (response_taken) rsp_after_last_q <= rsp_after_shown;
+        end
+    end
+    assign response_valid = rsp_valid_q;
+    integer rsp_port_entry_idx;
+    integer rsp_port_idx;
+    always @* begin : response_port_proc
+        response_port_onehot = {LSU_PORTS{1'b0}};
+        for (rsp_port_entry_idx = 0; rsp_port_entry_idx < ENTRIES; rsp_port_entry_idx = rsp_port_entry_idx + 1)
+            for (rsp_port_idx = 0; rsp_port_idx < LSU_PORTS; rsp_port_idx = rsp_port_idx + 1)
+                response_port_onehot[rsp_port_idx] = response_port_onehot[rsp_port_idx] | (rsp_sel_q[rsp_port_entry_idx] &&
+                    (entry_rsp_packet[rsp_port_entry_idx*RSP_WIDTH + RSP_PORT_LSB +: PORT_IDX_WIDTH] == rsp_port_idx[PORT_IDX_WIDTH-1:0]));
+    end
     reg [ENTRIES-1:0] token_round_mask;
     wire [ENTRIES-1:0] token_round_mask_next, token_masked_req, token_masked_gnt, token_unmasked_gnt;
     wire [ENTRIES-1:0] token_masked_sel, token_unmasked_sel;
@@ -211,28 +241,24 @@ module l1d_mshr #(`L1D_PARAMS) (
     assign token_unmasked_sel = {token_unmasked_gnt[ENTRIES-1:1], ~|token_unmasked_gnt[ENTRIES-1:1]};
     wire [LINE_ADDR_WIDTH-1:0] read_line_addr, token_line_addr;
     wire read_addr_unique;
-    wire [RSP_WIDTH-1:0] rsp_packet_pick;
-    wire [SEAT_IDX_WIDTH-1:0] rsp_seat_pick;
+    reg  [RSP_WIDTH-1:0] rsp_packet_pick;
+    reg  [SEAT_IDX_WIDTH-1:0] rsp_seat_pick;
     reg [LINE_ADDR_WIDTH-1:0] read_addr_line_masked, read_addr_line_unmasked, token_line_masked, token_line_unmasked;
     reg read_addr_unique_masked, read_addr_unique_unmasked;
-    reg [RSP_WIDTH-1:0] rsp_packet_masked, rsp_packet_unmasked;
-    reg [SEAT_IDX_WIDTH-1:0] rsp_seat_masked, rsp_seat_unmasked;
     integer pick_entry_idx;
     always @* begin
         read_addr_line_masked = {LINE_ADDR_WIDTH{1'b0}}; read_addr_line_unmasked = {LINE_ADDR_WIDTH{1'b0}};
         token_line_masked = {LINE_ADDR_WIDTH{1'b0}}; token_line_unmasked = {LINE_ADDR_WIDTH{1'b0}};
-        rsp_packet_masked = {RSP_WIDTH{1'b0}}; rsp_packet_unmasked = {RSP_WIDTH{1'b0}};
-        rsp_seat_masked = {SEAT_IDX_WIDTH{1'b0}}; rsp_seat_unmasked = {SEAT_IDX_WIDTH{1'b0}};
+        rsp_packet_pick = {RSP_WIDTH{1'b0}};
+        rsp_seat_pick = {SEAT_IDX_WIDTH{1'b0}};
         read_addr_unique_masked = 1'b0; read_addr_unique_unmasked = 1'b0;
         for (pick_entry_idx = 0; pick_entry_idx < ENTRIES; pick_entry_idx = pick_entry_idx + 1) begin
             read_addr_line_masked = read_addr_line_masked | ({LINE_ADDR_WIDTH{read_addr_masked_sel[pick_entry_idx]}} & entry_line_addr[pick_entry_idx*LINE_ADDR_WIDTH +: LINE_ADDR_WIDTH]);
             read_addr_line_unmasked = read_addr_line_unmasked | ({LINE_ADDR_WIDTH{read_addr_unmasked_sel[pick_entry_idx]}} & entry_line_addr[pick_entry_idx*LINE_ADDR_WIDTH +: LINE_ADDR_WIDTH]);
             token_line_masked = token_line_masked | ({LINE_ADDR_WIDTH{token_masked_sel[pick_entry_idx]}} & entry_line_addr[pick_entry_idx*LINE_ADDR_WIDTH +: LINE_ADDR_WIDTH]);
             token_line_unmasked = token_line_unmasked | ({LINE_ADDR_WIDTH{token_unmasked_sel[pick_entry_idx]}} & entry_line_addr[pick_entry_idx*LINE_ADDR_WIDTH +: LINE_ADDR_WIDTH]);
-            rsp_packet_masked = rsp_packet_masked | ({RSP_WIDTH{rsp_masked_sel[pick_entry_idx]}} & entry_rsp_packet[pick_entry_idx*RSP_WIDTH +: RSP_WIDTH]);
-            rsp_packet_unmasked = rsp_packet_unmasked | ({RSP_WIDTH{rsp_unmasked_sel[pick_entry_idx]}} & entry_rsp_packet[pick_entry_idx*RSP_WIDTH +: RSP_WIDTH]);
-            rsp_seat_masked = rsp_seat_masked | ({SEAT_IDX_WIDTH{rsp_masked_sel[pick_entry_idx]}} & entry_rsp_seat[pick_entry_idx*SEAT_IDX_WIDTH +: SEAT_IDX_WIDTH]);
-            rsp_seat_unmasked = rsp_seat_unmasked | ({SEAT_IDX_WIDTH{rsp_unmasked_sel[pick_entry_idx]}} & entry_rsp_seat[pick_entry_idx*SEAT_IDX_WIDTH +: SEAT_IDX_WIDTH]);
+            rsp_packet_pick = rsp_packet_pick | ({RSP_WIDTH{rsp_sel_q[pick_entry_idx]}} & entry_rsp_packet[pick_entry_idx*RSP_WIDTH +: RSP_WIDTH]);
+            rsp_seat_pick = rsp_seat_pick | ({SEAT_IDX_WIDTH{rsp_sel_q[pick_entry_idx]}} & entry_rsp_seat[pick_entry_idx*SEAT_IDX_WIDTH +: SEAT_IDX_WIDTH]);
             read_addr_unique_masked = read_addr_unique_masked | (read_addr_masked_sel[pick_entry_idx] & entry_unique_read[pick_entry_idx]);
             read_addr_unique_unmasked = read_addr_unique_unmasked | (read_addr_unmasked_sel[pick_entry_idx] & entry_unique_read[pick_entry_idx]);
         end
@@ -240,8 +266,6 @@ module l1d_mshr #(`L1D_PARAMS) (
     assign read_line_addr = read_addr_use_masked ? read_addr_line_masked : read_addr_line_unmasked;
     assign read_addr_unique = read_addr_use_masked ? read_addr_unique_masked : read_addr_unique_unmasked;
     assign token_line_addr = token_use_masked ? token_line_masked : token_line_unmasked;
-    assign rsp_packet_pick = rsp_use_masked ? rsp_packet_masked : rsp_packet_unmasked;
-    assign rsp_seat_pick = rsp_use_masked ? rsp_seat_masked : rsp_seat_unmasked;
     assign l2_read_request_line_addr   = read_line_addr;
     assign l2_read_request_entry_id    = read_addr_gnt_idx;
     assign l2_read_request_unique = read_addr_unique;
@@ -416,7 +440,7 @@ module l1d_mshr #(`L1D_PARAMS) (
                 .l2_fill_error     (l2_fill_error),
                 .l2_fill_shared    (l2_fill_shared),
                 .l2_fill_dirty     (l2_fill_dirty),
-                .response_taken          (response_taken && rsp_control_gnt_onehot[entry_idx]),
+                .response_taken          (response_taken && rsp_sel_q[entry_idx]),
                 .refill_token_granted    (refill_token_granted && token_control_gnt_onehot[entry_idx]),
                 .refill_token_held_by_s1 (s1_token_held_valid && (s1_token_held_entry_id == entry_idx)),
                 .install_done_by_s2      (s2_install_done_valid && (s2_install_done_entry_id == entry_idx)),
@@ -429,7 +453,7 @@ module l1d_mshr #(`L1D_PARAMS) (
                 .response_seat           (entry_rsp_seat[entry_idx*SEAT_IDX_WIDTH +: SEAT_IDX_WIDTH]),
                 .refill_token_request    (entry_token_req[entry_idx]),
                 .l2_read_request_offer_control (entry_read_addr_req_control[entry_idx]),
-                .response_request_control      (entry_rsp_req_control[entry_idx]),
+                .response_enter          (entry_rsp_enter[entry_idx]),
                 .refill_token_request_control  (entry_token_req_control[entry_idx]),
                 .line_buffer_data        (entry_line_data[entry_idx*LINE_WIDTH +: LINE_WIDTH]),
                 .install_state           (entry_install_state[2*entry_idx +: 2]),

@@ -9,7 +9,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
     arrival_allocated_0, arrival_allocated_1, arrival_allocated_2, arrival_allocated_3, drain_allocated,
     tracker_free_cnt, vector_slot_available,
     lsu_request_line_data,
-    lsu_response_valid, lsu_response_packet, lsu_response_line_data,
+    lsu_response_valid, lsu_response_port_onehot, lsu_response_packet, lsu_response_line_data,
     lsu_response_fifo_free_0, lsu_response_fifo_free_1, lsu_response_fifo_free_2, lsu_response_fifo_free_3,
     lsu_response_fifo_free_next_0, lsu_response_fifo_free_next_1, lsu_response_fifo_free_next_2, lsu_response_fifo_free_next_3,
     snoop_request_valid, snoop_request_line_addr, snoop_request_invalidate, snoop_request_ready,
@@ -62,6 +62,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
     output wire                     vector_slot_available;
     input  wire [LINE_WIDTH-1:0]        lsu_request_line_data;
     output wire                     lsu_response_valid;
+    output wire [LSU_PORTS-1:0]     lsu_response_port_onehot;
     output wire [RSP_WIDTH-1:0]        lsu_response_packet;
     output wire [LINE_WIDTH-1:0]        lsu_response_line_data;
     input  wire [RSP_FREE_CNT_WIDTH-1:0]        lsu_response_fifo_free_0;
@@ -148,6 +149,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
     wire                    tracker_empty;
     wire                    miss_rsp_push_ok;
     wire [LSU_PORTS-1:0]    own_response_push_port;
+    assign lsu_response_port_onehot = own_response_push_port;
     wire                    s2_seat_trained;
     wire [PC_WIDTH-1:0]         s2_seat_pc;
     wire                    s1_valid;
@@ -274,6 +276,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
     wire [LINE_ADDR_WIDTH-1:0]  mshr_rd_line_addr;
     wire [MSHR_ID_WIDTH-1:0]    mshr_rd_entry_id;
     wire                    mshr_rsp_valid;
+    wire [LSU_PORTS-1:0]    mshr_rsp_port_onehot;
     wire [RSP_WIDTH-1:0]       mshr_rsp_packet;
     wire [SEAT_IDX_WIDTH-1:0]       mshr_rsp_seat;
     wire                    refill_token_valid;
@@ -399,7 +402,6 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .prefetch_request_ready        (prefetch_request_ready),
         .maintenance_busy              (maintenance_running),
         .refill_handover_busy          (refill_handover_busy),
-        .s1_valid (s1_valid), .s1_kind (s1_kind), .s1_req (s1_req),
         .s2_valid (s2_valid), .s2_kind (s2_kind), .s2_req (s2_req), .s2_hit (s2_hit),
         .s2_snp_id (s2_snp_id), .s2_line_addr (s2_line_addr), .s2_seat (s2_seat), .s2_kill (s2_kill), .s2_answered (s2_rsp_valid),
         .s2_action_valid (s2_action_valid), .s2_action_code (s2_action_code), .s2_action_wait_id (s2_action_wait_id),
@@ -523,7 +525,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .clk (clk), .rst (rst),
         .s3_old_line (s3_old_line), .s3_amo_byte_en (s3_amo_byte_en), .s3_amo_rotate_onehot (s3_amo_rotate_onehot), .s3_amo_new_word (s3_amo_new_word), .s3_merged_line (s3_merged_line),
         .s2_rsp_valid (s2_rsp_valid), .s2_rsp_packet (s2_rsp_packet), .s2_seat (s2_seat),
-        .mshr_rsp_valid (mshr_rsp_valid), .mshr_rsp_packet (mshr_rsp_packet), .mshr_rsp_seat (mshr_rsp_seat), .mshr_rsp_taken (mshr_rsp_taken),
+        .mshr_rsp_valid (mshr_rsp_valid), .mshr_rsp_packet (mshr_rsp_packet), .mshr_rsp_seat (mshr_rsp_seat), .mshr_rsp_port_onehot (mshr_rsp_port_onehot), .mshr_rsp_taken (mshr_rsp_taken),
         .miss_rsp_push_ok (miss_rsp_push_ok), .lsu_response_fifo_free_0 (lsu_response_fifo_free_0), .lsu_response_fifo_free_1 (lsu_response_fifo_free_1),
         .lsu_response_fifo_free_2 (lsu_response_fifo_free_2), .lsu_response_fifo_free_3 (lsu_response_fifo_free_3),
         .lsu_response_valid (lsu_response_valid), .lsu_response_packet (lsu_response_packet), .own_response_push_port (own_response_push_port),
@@ -613,6 +615,7 @@ module l1d_bank #(`L1D_PARAMS, parameter BANK_ID = 0) (
         .response_valid           (mshr_rsp_valid),
         .response_packet          (mshr_rsp_packet),
         .response_seat            (mshr_rsp_seat),
+        .response_port_onehot     (mshr_rsp_port_onehot),
         .response_taken           (mshr_rsp_taken),
         .refill_token_valid       (refill_token_valid),
         .refill_token_entry_id    (refill_token_mshr_id),

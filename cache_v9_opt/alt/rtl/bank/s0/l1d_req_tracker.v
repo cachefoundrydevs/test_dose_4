@@ -156,7 +156,7 @@ module l1d_req_tracker #(
     always @* begin
         for (rank_source_idx = 0; rank_source_idx < SOURCES; rank_source_idx = rank_source_idx + 1) begin
             source_rank[rank_source_idx] = {RANK_WIDTH{1'b0}};
-            for (rank_lower_idx = 0; rank_lower_idx < rank_source_idx; rank_lower_idx = rank_lower_idx + 1)
+            for (rank_lower_idx = 0; (rank_source_idx < LSU_PORTS) && (rank_lower_idx < rank_source_idx); rank_lower_idx = rank_lower_idx + 1)
                 source_rank[rank_source_idx] = eligible[rank_lower_idx] ?
                                  {source_rank[rank_source_idx][1] | source_rank[rank_source_idx][2],
                                   source_rank[rank_source_idx][0], ~source_rank[rank_source_idx][2]} :
@@ -287,6 +287,18 @@ module l1d_req_tracker #(
     reg  [REQ_WIDTH-1:0] load_packet [0:ENTRIES-1];
     reg  [PC_WIDTH-1:0]  load_pc [0:ENTRIES-1];
     reg  [ENTRIES-1:0]    load_line_store;
+    wire [LSU_PORTS*REQ_WIDTH-1:0] load_source_packet;
+    wire [LSU_PORTS*PC_WIDTH-1:0]  load_source_pc;
+    reg  [LSU_PORTS-1:0] load_sel [0:ENTRIES-1];
+    integer load_sel_entry_idx;
+    assign load_source_packet = {arrival_packet_3, arrival_packet_2, arrival_packet_1, drain_packet | (arrival_packet_0 & {REQ_WIDTH{!drain_request}})};
+    assign load_source_pc     = {arrival_pc_3, arrival_pc_2, arrival_pc_1, drain_pc | (arrival_pc_0 & {PC_WIDTH{!drain_request}})};
+    always @* begin : load_sel_proc
+        for (load_sel_entry_idx = 0; load_sel_entry_idx < ENTRIES; load_sel_entry_idx = load_sel_entry_idx + 1) begin
+            load_sel[load_sel_entry_idx]    = data_sel[load_sel_entry_idx][LSU_PORTS-1:0];
+            load_sel[load_sel_entry_idx][0] = data_sel[load_sel_entry_idx][0] | data_sel[load_sel_entry_idx][LSU_PORTS];
+        end
+    end
     integer load_entry_idx;
     integer load_source_idx;
     always @* begin
@@ -294,11 +306,12 @@ module l1d_req_tracker #(
             load_packet[load_entry_idx]     = {REQ_WIDTH{1'b0}};
             load_pc[load_entry_idx]         = {PC_WIDTH{1'b0}};
             load_line_store[load_entry_idx] = 1'b0;
-            for (load_source_idx = 0; load_source_idx < SOURCES; load_source_idx = load_source_idx + 1) begin
-                load_packet[load_entry_idx] = load_packet[load_entry_idx] | ({REQ_WIDTH{data_sel[load_entry_idx][load_source_idx]}} & source_packet[load_source_idx*REQ_WIDTH +: REQ_WIDTH]);
-                load_pc[load_entry_idx]     = load_pc[load_entry_idx]     | ({PC_WIDTH{data_sel[load_entry_idx][load_source_idx]}}  & source_pc[load_source_idx*PC_WIDTH +: PC_WIDTH]);
+            for (load_source_idx = 0; load_source_idx < LSU_PORTS; load_source_idx = load_source_idx + 1) begin
+                load_packet[load_entry_idx] = load_packet[load_entry_idx] | ({REQ_WIDTH{load_sel[load_entry_idx][load_source_idx]}} & load_source_packet[load_source_idx*REQ_WIDTH +: REQ_WIDTH]);
+                load_pc[load_entry_idx]     = load_pc[load_entry_idx]     | ({PC_WIDTH{load_sel[load_entry_idx][load_source_idx]}}  & load_source_pc[load_source_idx*PC_WIDTH +: PC_WIDTH]);
                 load_line_store[load_entry_idx] = load_line_store[load_entry_idx] | (data_sel[load_entry_idx][load_source_idx] & source_line_store[load_source_idx]);
             end
+            load_line_store[load_entry_idx] = load_line_store[load_entry_idx] | (data_sel[load_entry_idx][LSU_PORTS] & source_line_store[LSU_PORTS]);
             if (load_line_store[load_entry_idx])
                 load_packet[load_entry_idx] = (load_packet[load_entry_idx] & ~VECTOR_SLOT_MASK) |
                                         ({{(REQ_WIDTH-VECTOR_SLOT_IDX_WIDTH){1'b0}}, vector_write_slot} << REQ_DATA_LSB);
@@ -340,7 +353,7 @@ module l1d_req_tracker #(
                                              (set_q[dependency_entry_idx] == source_set[dependency_source_idx*INDEX_WIDTH +: INDEX_WIDTH]);
             new_dependency[dependency_source_idx]   = older_dependency[dependency_source_idx] & ~freed_now;
             lower_pair[dependency_source_idx] = {SOURCES{1'b0}};
-            for (dependency_lower_idx = 0; dependency_lower_idx < dependency_source_idx; dependency_lower_idx = dependency_lower_idx + 1) begin
+            for (dependency_lower_idx = 0; (dependency_source_idx < LSU_PORTS) && (dependency_lower_idx < dependency_source_idx); dependency_lower_idx = dependency_lower_idx + 1) begin
                 same_set_pair = source_allocate[dependency_lower_idx] &&
                                 (source_set[dependency_lower_idx*INDEX_WIDTH +: INDEX_WIDTH] == source_set[dependency_source_idx*INDEX_WIDTH +: INDEX_WIDTH]) &&
                                 (source_write[dependency_lower_idx] || source_write[dependency_source_idx]);
@@ -414,8 +427,10 @@ module l1d_req_tracker #(
                                    !((source_rank[arrival_source_idx] == {RANK_WIDTH{1'b0}}) && (arrival_source_idx < LSU_PORTS));
         end
         for (arrival_source_idx = 0; arrival_source_idx < SOURCES; arrival_source_idx = arrival_source_idx + 1) begin
-            pick_no_fresh[arrival_source_idx] = candidate_no_fresh[arrival_source_idx] && !(|(candidate_no_fresh & ~({SOURCES{1'b1}} << arrival_source_idx)));
-            pick_fresh[arrival_source_idx]   = candidate_fresh[arrival_source_idx]   && !(|(candidate_fresh   & ~({SOURCES{1'b1}} << arrival_source_idx)));
+            pick_no_fresh[arrival_source_idx] = candidate_no_fresh[arrival_source_idx] &&
+                                                ((arrival_source_idx == LSU_PORTS) || !(|(candidate_no_fresh & ~({SOURCES{1'b1}} << arrival_source_idx))));
+            pick_fresh[arrival_source_idx]   = candidate_fresh[arrival_source_idx]   &&
+                                                (arrival_source_idx != LSU_PORTS) && !(|(candidate_fresh & ~({SOURCES{1'b1}} << arrival_source_idx)));
             arrival_candidate[arrival_source_idx] = fresh_issue ? candidate_fresh[arrival_source_idx] : candidate_no_fresh[arrival_source_idx];
             arrival_pick[arrival_source_idx] = fresh_issue ? pick_fresh[arrival_source_idx] : pick_no_fresh[arrival_source_idx];
             arrival_seen         = arrival_seen || arrival_candidate[arrival_source_idx];

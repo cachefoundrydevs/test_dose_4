@@ -283,6 +283,7 @@ module l1d_top #(
     );
     assign cpu_request_stop_3 = (HAS_VPU != 0) ? port_stop_3 : 1'b1;
     wire [BANKS-1:0]               bank_rsp_valid;
+    wire [BANKS*LSU_PORTS-1:0]     bank_rsp_port_onehot;
     wire [BANKS*RSP_WIDTH-1:0]        bank_rsp_packet;
     wire [BANKS*LINE_WIDTH-1:0]        bank_rsp_line_data;
     wire [BANKS*RSP_FREE_CNT_WIDTH-1:0]        rsp_free_by_bank_0;
@@ -392,6 +393,7 @@ module l1d_top #(
                 .vector_slot_available           (bank_vector_slot_available[bank_idx]),
                 .lsu_request_line_data        (bank_arrival_line_data[bank_idx*LINE_WIDTH +: LINE_WIDTH]),
                 .lsu_response_valid           (bank_rsp_valid[bank_idx]),
+                .lsu_response_port_onehot     (bank_rsp_port_onehot[bank_idx*LSU_PORTS +: LSU_PORTS]),
                 .lsu_response_packet          (bank_rsp_packet[bank_idx*RSP_WIDTH +: RSP_WIDTH]),
                 .lsu_response_line_data       (bank_rsp_line_data[bank_idx*LINE_WIDTH +: LINE_WIDTH]),
                 .lsu_response_fifo_free_0     (rsp_free_by_bank_0[bank_idx*RSP_FREE_CNT_WIDTH +: RSP_FREE_CNT_WIDTH]),
@@ -568,11 +570,10 @@ module l1d_top #(
     genvar route_bank_idx;
     generate
         for (route_bank_idx = 0; route_bank_idx < BANKS; route_bank_idx = route_bank_idx + 1) begin : g_rsp_route
-            wire [PORT_IDX_WIDTH-1:0] answer_port = bank_rsp_packet[route_bank_idx*RSP_WIDTH + RSP_PORT_LSB +: PORT_IDX_WIDTH];
-            assign rsp_for_port_0[route_bank_idx] = bank_rsp_valid[route_bank_idx] && (answer_port == 2'd0);
-            assign rsp_for_port_1[route_bank_idx] = bank_rsp_valid[route_bank_idx] && (answer_port == 2'd1);
-            assign rsp_for_port_2[route_bank_idx] = bank_rsp_valid[route_bank_idx] && (answer_port == 2'd2);
-            assign rsp_for_port_3[route_bank_idx] = bank_rsp_valid[route_bank_idx] && (answer_port == 2'd3);
+            assign rsp_for_port_0[route_bank_idx] = bank_rsp_port_onehot[route_bank_idx*LSU_PORTS + 0];
+            assign rsp_for_port_1[route_bank_idx] = bank_rsp_port_onehot[route_bank_idx*LSU_PORTS + 1];
+            assign rsp_for_port_2[route_bank_idx] = bank_rsp_port_onehot[route_bank_idx*LSU_PORTS + 2];
+            assign rsp_for_port_3[route_bank_idx] = bank_rsp_port_onehot[route_bank_idx*LSU_PORTS + 3];
             assign vpu_bank_rsp_packet[route_bank_idx*VPU_ANSWER_WIDTH +: VPU_ANSWER_WIDTH] =
                 {bank_rsp_line_data[route_bank_idx*LINE_WIDTH +: LINE_WIDTH], (bank_rsp_packet[route_bank_idx*RSP_WIDTH +: RSP_WIDTH] & ~RSP_DATA_MASK)};
         end
