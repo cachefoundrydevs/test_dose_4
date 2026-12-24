@@ -94,7 +94,7 @@ jobs:
             echo "tests listed: $(cat list_*.txt | wc -l)"
             echo "cache_v9_opt results: $(wc -l < summary_new.txt)  passed: $(grep -c '^PASS' summary_new.txt)  failed: $(grep -c '^FAIL' summary_new.txt)"
             echo "failed on cache_v9_opt, then on cache_v9 (base):"
-            grep '^FAIL' summary_new.txt | awk '{print $2}' | while read -r n; do
+            { grep '^FAIL' summary_new.txt || true; } | awk '{print $2}' | while read -r n; do
               c="DIFFERENT, look at it"
               if [ -s old/$n/run_tail.log ] && [ -s new/$n/run_tail.log ] && cmp -s <(sed 's#/tmp/old/#/tmp/new/#g' old/$n/run_tail.log) new/$n/run_tail.log; then c="same log end"; fi
               echo "  $n | base: $(cat old/$n/result.txt 2>/dev/null || echo 'no result') | $c"
