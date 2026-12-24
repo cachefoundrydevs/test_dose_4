@@ -1,0 +1,48 @@
+first error line number: 31 of 165
+-------- 40 lines before, the line, 15 after --------
+=== A: three ports, three sets of bank 1, one cycle ===
+  latencies: P0 4, P1 5, P2 (store) 6
+  ok: A: three requests to one bank in one cycle answer at 4, 5, 6 (port order)
+  ok: A: all three got a tracker entry in the arrival cycle (no skid push)
+=== B: three ports, ONE set of bank 1 (P0 load line X, P1 load line Y, P2 store line Z) ===
+  latencies: P0 4, P1 5, P2 (store) 10
+  ok: B: the store answers after both older loads of its set (deps at allocation)
+  ok: B: both loads hit and answer at 4 and 5 (port order)
+=== C: misses flood bank 2 from three ports until the tracker is full ===
+  skid pushes 11, cycles with bank 2's tracker full 98
+  ok: C: coverage: bank 2's tracker reached 8 entries
+  ok: C: coverage: requests spilled into the port skids and drained in order
+=== D: P2 store, then P0 and P1 load the same bytes one cycle later ===
+  store 4 cycles, loads 9 and 8 cycles (data checked by the reference model: deadbeef01234567)
+  ok: D: both loads return the stored value
+=== E: random traffic to two hot banks (300 requests) ===
+SLOW 11795000: port 2 idx 3 kind 1 @0000000000010220 took 461 cycles (sent at cycle 718)
+SLOW 11975000: port 2 idx 2 kind 1 @0000000000010300 took 481 cycles (sent at cycle 716)
+SLOW 12525000: port 0 idx 7 kind 0 @00000000000142f0 took 526 cycles (sent at cycle 726)
+SLOW 12925000: port 1 idx 3 kind 0 @0000000000000330 took 572 cycles (sent at cycle 720)
+SLOW 13025000: port 0 idx 2 kind 0 @0000000000000310 took 584 cycles (sent at cycle 718)
+SLOW 13035000: port 1 idx 4 kind 0 @0000000000000330 took 581 cycles (sent at cycle 722)
+SLOW 14945000: port 0 idx 4 kind 0 @00000000000100d0 took 774 cycles (sent at cycle 720)
+SLOW 15055000: port 2 idx 4 kind 1 @00000000000100c0 took 783 cycles (sent at cycle 722)
+SLOW 15105000: port 0 idx 5 kind 0 @00000000000100c0 took 787 cycles (sent at cycle 723)
+SLOW 15165000: port 2 idx 6 kind 1 @00000000000040c8 took 406 cycles (sent at cycle 1110)
+SLOW 15415000: port 1 idx 1 kind 0 @00000000000140f0 took 480 cycles (sent at cycle 1061)
+  ok: E: coverage: a tracker allocated 2 or more arrivals in one cycle
+memory matches the reference after  after the flush
+=== CB7_COUNT: forced next free count of bank 2, every count 0..15, n 0..4, S2 free 0/1 ===
+[33961000] ERROR CB7_COUNT forced: count 0 n 1 frees 0 -> next 0, expected 15
+[33961000] ERROR CB7_COUNT forced: count 0 n 1 frees 1 -> next 1, expected 0
+[33961000] ERROR CB7_COUNT forced: count 0 n 2 frees 0 -> next 0, expected 14
+[33961000] ERROR CB7_COUNT forced: count 0 n 2 frees 1 -> next 1, expected 15
+[33961000] ERROR CB7_COUNT forced: count 0 n 3 frees 0 -> next 0, expected 13
+[33961000] ERROR CB7_COUNT forced: count 0 n 3 frees 1 -> next 1, expected 14
+[33961000] ERROR CB7_COUNT forced: count 0 n 4 frees 0 -> next 0, expected 12
+[33961000] ERROR CB7_COUNT forced: count 0 n 4 frees 1 -> next 1, expected 13
+[33961000] ERROR CB7_COUNT forced: count 1 n 1 frees 0 -> next 1, expected 0
+[33961000] ERROR CB7_COUNT forced: count 1 n 1 frees 1 -> next 2, expected 1
+[33961000] ERROR CB7_COUNT forced: count 1 n 2 frees 0 -> next 1, expected 15
+[33961000] ERROR CB7_COUNT forced: count 1 n 2 frees 1 -> next 2, expected 0
+[33961000] ERROR CB7_COUNT forced: count 1 n 3 frees 0 -> next 1, expected 14
+[33961000] ERROR CB7_COUNT forced: count 1 n 3 frees 1 -> next 2, expected 15
+[33961000] ERROR CB7_COUNT forced: count 1 n 4 frees 0 -> next 1, expected 13
+[33961000] ERROR CB7_COUNT forced: count 1 n 4 frees 1 -> next 2, expected 14

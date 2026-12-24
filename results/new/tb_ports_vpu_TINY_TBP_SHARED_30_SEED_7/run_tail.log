@@ -1,0 +1,37 @@
+  ok: D1 vector load hit answered in 4 cycles
+ERROR: D2 vector store hit acknowledged in 4 cycles
+ERROR: D3 scalar loads see the vector store data
+ERROR: D4 a vector load sees eight scalar stores from the store port
+  ok: D5 vector store miss fetched its line (CC-15)
+  ok: D6 vector store on an S line took the upgrade path (CC-14)
+  D7 vector loads answered from the victim cache so far: 1
+  D8 cycles a vector store waited at the bank door for a data place: 2
+ERROR: D8 vector stores beyond the data places all completed
+SLOW 11455000: port 1 idx 6 kind 0 @000000000000084c took 413 cycles (sent at cycle 732)
+SLOW 11595000: VPU idx 2 store @0000000000000840 took 401 cycles
+SLOW 11985000: port 2 idx 1 kind 1 @000000000000057a took 484 cycles (sent at cycle 714)
+SLOW 12355000: port 2 idx 7 kind 1 @00000000000014d8 took 515 cycles (sent at cycle 720)
+SLOW 12735000: port 0 idx 7 kind 0 @0000000000001158 took 494 cycles (sent at cycle 779)
+SLOW 13595000: port 0 idx 0 kind 0 @0000000000001078 took 617 cycles (sent at cycle 742)
+SLOW 16045000: VPU idx 1 store @0000000000000c40 took 425 cycles
+SLOW 16585000: port 1 idx 5 kind 0 @000000000000046e took 478 cycles (sent at cycle 1180)
+SLOW 17195000: port 2 idx 1 kind 4 @0000000000000844 took 519 cycles (sent at cycle 1200)
+SLOW 17245000: port 0 idx 1 kind 0 @0000000000000c48 took 513 cycles (sent at cycle 1211)
+SLOW 18895000: VPU idx 4 store @0000000000000c40 took 545 cycles
+SLOW 18945000: port 1 idx 0 kind 0 @0000000000000c48 took 546 cycles (sent at cycle 1348)
+SLOW 18995000: port 2 idx 0 kind 1 @000000000000084c took 549 cycles (sent at cycle 1350)
+SLOW 19045000: port 0 idx 0 kind 0 @0000000000000c4c took 419 cycles (sent at cycle 1485)
+SLOW 19255000: port 2 idx 4 kind 4 @0000000000000940 took 414 cycles (sent at cycle 1511)
+SLOW 19855000: VPU idx 0 store @0000000000001040 took 494 cycles
+SLOW 20875000: port 1 idx 1 kind 0 @0000000000000440 took 579 cycles (sent at cycle 1508)
+SLOW 23105000: port 2 idx 3 kind 1 @00000000000018da took 413 cycles (sent at cycle 1897)
+SLOW 23295000: port 2 idx 2 kind 1 @0000000000001416 took 434 cycles (sent at cycle 1895)
+SLOW 23485000: port 2 idx 1 kind 1 @0000000000000c45 took 623 cycles (sent at cycle 1725)
+memory matches the reference after flush
+memory matches the reference after final flush
+coverage: vector store upgrades (CC-14) 20, vector store misses (CC-15) 214, vector loads from the victim cache 29, bank door waits 52
+stats: 3090 requests (LD 1593, ST 705, LR 0, SC 0, AMO 81), 3090 answered; max latency per port: P0 879 P1 1132 P2 877 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 190 53 49 29 35 199 891 933
+VPU: 395 vector loads, 316 vector stores, 711 answered; latency max 900, mean 249, 48 answers in exactly 4 cycles
+TEST FAILED: tb_ports_vpu (4 errors)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 388550000 (1ps)
