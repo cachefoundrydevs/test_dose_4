@@ -12,6 +12,11 @@ on:
         description: 'run only the test lines that match this regular expression; results branch gets the suffix -only'
         type: string
         default: ''
+      tree:
+        description: 'tree under test: opt, or alt (results branch gets the suffix -alt)'
+        type: choice
+        options: [opt, alt]
+        default: opt
 permissions:
   contents: write
 jobs:
@@ -33,6 +38,7 @@ jobs:
         shell: bash
         env:
           ONLY: ${{ inputs.only }}
+          TREE: ${{ inputs.tree || 'opt' }}
         run: |
           set -u
           export V8=$PWD/cache_v8 DEBUG_RERUN=0 TIMEOUT=15000 JOBS=4
@@ -41,7 +47,7 @@ jobs:
           for v in new old; do
             mkdir -p /tmp/$v && cp -r $S/cache_for_vivado $S/wrapper $S/L2_port_arbiter /tmp/$v/
           done
-          cp -r cache_v9_opt/opt/rtl /tmp/new/rtl; cp -r cache_v9_opt/base/rtl /tmp/old/rtl
+          cp -r "cache_v9_opt/$TREE/rtl" /tmp/new/rtl; cp -r cache_v9_opt/base/rtl /tmp/old/rtl
           for v in new old; do cp cache_v9/tb/tests/*.v /tmp/$v/cache_for_vivado/tb/tests/; done
           cp cache_v9_opt/tb/tests/*.v /tmp/new/cache_for_vivado/tb/tests/   # tests whose module ports differ in cache_v9_opt
           L=$S/cache_for_vivado/sim
@@ -103,7 +109,7 @@ jobs:
           cat verdict.txt >> "$GITHUB_STEP_SUMMARY"
           cd $GITHUB_WORKSPACE
           git config user.name tester && git config user.email tester@users.noreply.github.com
-          B=results-cache-v9-opt-full-$(tr -cd 'A-Za-z0-9_.-' < cache_v9_opt/trial.txt)${{ inputs.only && '-only' }}
+          B=results-cache-v9-opt-full-$(tr -cd 'A-Za-z0-9_.-' < cache_v9_opt/trial.txt)${{ inputs.tree == 'alt' && '-alt' || '' }}${{ inputs.only && '-only' || '' }}
           git checkout --orphan "$B" && git rm -rf . > /dev/null 2>&1 || true
           mkdir -p results && cp -r /tmp/res/. results/
           git add -f results && git commit -q -m "cache_v9_opt_full run ${{ github.run_id }} [skip ci]"
