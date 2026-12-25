@@ -648,6 +648,12 @@ module l1d_bank_s0 #(
             r_fresh_issue  <= 1'b0;
         end
     end
+`ifndef SYNTHESIS
+    wire                 amo_issued_now;
+    wire [LSU_PORTS-1:0] credit_book_next;
+    assign amo_issued_now   = amo_issued_no_fresh || (fresh_issue && fresh_is_amo);
+    assign credit_book_next = (issue_is_port & credit_book_if_issue) | (~issue_is_port & credit_book_if_none);
+`endif
 endmodule
 `default_nettype wire
 `endif
