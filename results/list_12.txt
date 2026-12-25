@@ -1,0 +1,12 @@
+tb_l1d_snoop
+tb_ports_order -d NOPS=1500
+tb_s0_replay -d TINY
+tb_l1d_coh -d L1D_SINGLE_PORT_TOP -d TINY -d MODEB -d "SEED=3"
+tb_spec_basic -d TC=4
+tb_spec_basic -d TC=20
+tb_spec_assoc -d TC=36
+tb_spec_atomic -d TC=52
+tb_spec_coh -d TC=71
+tb_spec_vpu -d TC=87
+tb_ports -d TINY -d "NOPS=800"
+tb_s0_depchain
