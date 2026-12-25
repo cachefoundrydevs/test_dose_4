@@ -1,0 +1,12 @@
+=== TC96: prefetch helps: a 48-line walk mostly hits (cycle 25) ===
+  gap 12: 41 of 48 loads within LAT-1 (documents: 44 at gap 12)
+  ok: TC96: at least half of the walk was prefetched
+progress: TC96 cycle 5000, 87 sent, 87 answered, idle
+  gap 2: 24 of 48 loads within LAT-1 (documents: 44 at gap 12)
+CASE TC96 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 96 requests (LD 96, ST 0, LR 0, SC 0, AMO 0), 96 answered; max latency per port: P0 106 P1 0 P2 0 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 65 0 0 1 12 15 3 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_spec_vpu (96 requests, seed 1)
+/tmp/t/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 51440000 (1ps)
