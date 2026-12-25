@@ -1,0 +1,11 @@
+tb_l1d_coh -d MODEB
+tb_ports_amo -d NOPS=600 -d NLR=70
+tb_s0_replay -d TINY -d SEED=9 -d NCYC=3000
+tb_tracker -d "SEED=7" -d "NOPS=6000"
+tb_spec_basic -d TC=6
+tb_spec_assoc -d TC=22
+tb_spec_assoc -d TC=38
+tb_spec_atomic -d TC=54
+tb_spec_coh -d TC=73
+tb_spec_vpu -d TC=89
+tb_l1d_soc -d "NOPS=300"

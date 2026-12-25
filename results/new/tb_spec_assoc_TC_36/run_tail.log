@@ -1,0 +1,26 @@
+=== TC36: a held port does not stop its own bank (cycle 25) ===
+  during the hold: P1 4 answers, P2 0 answers
+ERROR: TC36: P1 and P2 of the same bank kept being answered
+SLOW 7445000: port 0 idx 0 kind 0 @0000000000076c80 took 407 cycles (sent at cycle 337)
+SLOW 7455000: port 0 idx 1 kind 0 @0000000000076c88 took 407 cycles (sent at cycle 338)
+SLOW 7465000: port 0 idx 2 kind 0 @0000000000076c90 took 407 cycles (sent at cycle 339)
+SLOW 7475000: port 0 idx 3 kind 0 @0000000000076c98 took 407 cycles (sent at cycle 340)
+SLOW 7485000: port 0 idx 4 kind 0 @0000000000076ca0 took 407 cycles (sent at cycle 341)
+SLOW 7495000: port 0 idx 5 kind 0 @0000000000076ca8 took 407 cycles (sent at cycle 342)
+SLOW 7515000: port 0 idx 6 kind 0 @0000000000076cb0 took 408 cycles (sent at cycle 343)
+SLOW 7525000: port 0 idx 7 kind 0 @0000000000076cb8 took 408 cycles (sent at cycle 344)
+SLOW 7535000: port 1 idx 0 kind 0 @0000000000076d80 took 409 cycles (sent at cycle 344)
+SLOW 7545000: port 2 idx 0 kind 1 @0000000000076e80 took 410 cycles (sent at cycle 344)
+SLOW 7565000: port 1 idx 2 kind 0 @0000000000076d98 took 401 cycles (sent at cycle 355)
+SLOW 7595000: port 2 idx 1 kind 1 @0000000000076e88 took 414 cycles (sent at cycle 345)
+SLOW 7645000: port 2 idx 2 kind 1 @0000000000076e90 took 418 cycles (sent at cycle 346)
+SLOW 7695000: port 2 idx 3 kind 1 @0000000000076e98 took 422 cycles (sent at cycle 347)
+SLOW 7745000: port 2 idx 4 kind 1 @0000000000076e98 took 423 cycles (sent at cycle 351)
+SLOW 7795000: port 2 idx 5 kind 1 @0000000000076e80 took 419 cycles (sent at cycle 360)
+CASE TC36 FAIL (1 errors)
+spec cases: 1 run, 0 passed, 1 failed
+  failed: TC36
+stats: 23 requests (LD 17, ST 6, LR 0, SC 0, AMO 0), 23 answered; max latency per port: P0 408 P1 409 P2 423 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 2 0 1 1 0 3 0 16
+TEST FAILED: tb_spec_assoc (1 errors)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 7800000 (1ps)
