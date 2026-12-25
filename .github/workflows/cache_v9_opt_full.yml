@@ -51,7 +51,7 @@ jobs:
           for v in new old; do cp cache_v9/tb/tests/*.v /tmp/$v/cache_for_vivado/tb/tests/; done
           cp cache_v9_opt/tb/tests/*.v /tmp/new/cache_for_vivado/tb/tests/   # tests whose module ports differ in cache_v9_opt
           L=$S/cache_for_vivado/sim
-          cat $L/tests_all.txt $L/tests_spec.txt $L/tests_quick.txt $L/tests_long.txt cache_v9/sim/tests_f1.txt cache_v9/sim/tests_unaligned.txt | tr -d '\r' | grep -v '^[[:space:]]*\(#\|$\)' \
+          cat $L/tests_all.txt $L/tests_spec.txt $L/tests_quick.txt $L/tests_long.txt cache_v9/sim/tests_f1.txt cache_v9/sim/tests_unaligned.txt cache_v9_opt/sim/tests_s0.txt | tr -d '\r' | grep -v '^[[:space:]]*\(#\|$\)' \
             | sed 's/[[:space:]]\+/ /g; s/ $//' | awk '!seen[$0]++' | { if [ -n "$ONLY" ]; then grep -E -- "$ONLY" || true; else cat; fi; } | awk 'NR % 16 == ${{ matrix.shard }}' > /tmp/list.txt
           wc -l /tmp/list.txt
           [ -s /tmp/list.txt ] || exit 0
