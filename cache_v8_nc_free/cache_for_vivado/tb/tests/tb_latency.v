@@ -26,7 +26,7 @@ module tb_latency;
 `ifdef PKT_LINE_EXTRA
     localparam PKT_LINE_EXTRA = `PKT_LINE_EXTRA;
 `else
-    localparam PKT_LINE_EXTRA = 2 + BEATS + 3;
+    localparam PKT_LINE_EXTRA = 2 + BEATS;  // was 2 + BEATS + 3 (cache_v7 number); measured 27-cycle miss on the NC-free cache, 2026-12-21, same as tb_ecc / tb_prefetch
 `endif
 `ifdef PKT_NC_EXTRA
     localparam PKT_NC_EXTRA   = `PKT_NC_EXTRA;

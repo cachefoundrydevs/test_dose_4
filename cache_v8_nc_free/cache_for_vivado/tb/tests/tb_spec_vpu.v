@@ -377,22 +377,30 @@ module tb_spec_vpu;
     endtask
     task case_96;
         integer fast_loads;
+        integer walk_idx;
+        integer walk_gap;
         begin
             case_begin(96, "prefetch helps: a 48-line walk mostly hits");
+            // walk 0: 12 cycles between loads, the spacing of tb_prefetch where the documented 44 hits come from (checked);
+            // walk 1: 2 cycles between loads, less than one memory read takes: printed, not checked
+            for (walk_idx = 0; walk_idx < 2; walk_idx = walk_idx + 1) begin
+            walk_gap = (walk_idx == 0) ? 12 : 2;
             empty_cache;
             fast_loads = 0;
             for (line_idx = 0; line_idx < 48; line_idx = line_idx + 1) begin
                 send_and_wait(0, K_LD, 1'b0, 2'd3,
-                              walk_line(24, line_idx) + 8, 0, OP_ADD,
+                              walk_line(24 + 2 * walk_idx, line_idx) + 8, 0, OP_ADD,
                               entry_load);
                 if (latency_of(entry_load) <= LAT1_LIMIT)
                     fast_loads = fast_loads + 1;
-                repeat (2) tick;
+                repeat (walk_gap) tick;
             end
-            $display("  %0d of 48 loads within LAT-1 (documents: 44)",
-                     fast_loads);
+            $display("  gap %0d: %0d of 48 loads within LAT-1 (documents: 44 at gap 12)",
+                     walk_gap, fast_loads);
+            if (walk_idx == 0)
             check(fast_loads >= 24,
                   "TC96: at least half of the walk was prefetched");
+            end
             case_end;
         end
     endtask

@@ -525,6 +525,8 @@ module tb_spec_coh;
                                {32'h7878_0000 | gap_idx, 32'hABCD_0000},
                                OP_ADD, entry_store);
                 line_after = ref_line(line_a);
+                // the store is on the port for one cycle only: snoop_and_wait does not clear req_valid
+                tick;
                 repeat (gap_idx) tick;
                 snoop_and_wait(line_a, 1'b0, 1'b0);
                 check(!snoop_dirty || snoop_data == line_before ||

@@ -79,7 +79,7 @@ module tb_tracker;
         end
     endgenerate
     reg     [COUNT_W-1:0]   saved_count;
-    reg     [ALLOC_MAX:0]   saved_onehot;
+    reg     [ALLOC_MAX-1:0] saved_rank;
     reg                     saved_frees;
     reg     [COUNT_W-1:0]   expected_count;
     integer force_count;
@@ -88,16 +88,17 @@ module tb_tracker;
     integer forced_cases;
     task force_all_counts;
         begin
+            // free_count_next is made from rank_allocate (bit k = more than k entries allocated), not from allocate_cnt_onehot
             forced_cases = 0;
             @(negedge clk); #0.5;
             saved_count  = dut.u_dcache.g_bank[2].u_bank.u_bank_s0.u_tracker.free_count_q;
-            saved_onehot = dut.u_dcache.g_bank[2].u_bank.u_bank_s0.u_tracker.allocate_cnt_onehot;
+            saved_rank   = dut.u_dcache.g_bank[2].u_bank.u_bank_s0.u_tracker.rank_allocate;
             saved_frees  = dut.u_dcache.g_bank[2].u_bank.u_bank_s0.u_tracker.s2_frees;
             for (force_count = 0; force_count < (1 << COUNT_W); force_count = force_count + 1)
                 for (force_n = 0; force_n <= ALLOC_MAX; force_n = force_n + 1)
                     for (force_frees = 0; force_frees < 2; force_frees = force_frees + 1) begin
                         force dut.u_dcache.g_bank[2].u_bank.u_bank_s0.u_tracker.free_count_q   = force_count;
-                        force dut.u_dcache.g_bank[2].u_bank.u_bank_s0.u_tracker.allocate_cnt_onehot = 1 << force_n;
+                        force dut.u_dcache.g_bank[2].u_bank.u_bank_s0.u_tracker.rank_allocate = (1 << force_n) - 1;
                         force dut.u_dcache.g_bank[2].u_bank.u_bank_s0.u_tracker.s2_frees       = force_frees;
                         #0.01;
                         expected_count = force_count + force_frees - force_n;
@@ -110,11 +111,11 @@ module tb_tracker;
                         end
                     end
             force dut.u_dcache.g_bank[2].u_bank.u_bank_s0.u_tracker.free_count_q   = saved_count;
-            force dut.u_dcache.g_bank[2].u_bank.u_bank_s0.u_tracker.allocate_cnt_onehot = saved_onehot;
+            force dut.u_dcache.g_bank[2].u_bank.u_bank_s0.u_tracker.rank_allocate = saved_rank;
             force dut.u_dcache.g_bank[2].u_bank.u_bank_s0.u_tracker.s2_frees       = saved_frees;
             #0.01;
             release dut.u_dcache.g_bank[2].u_bank.u_bank_s0.u_tracker.free_count_q;
-            release dut.u_dcache.g_bank[2].u_bank.u_bank_s0.u_tracker.allocate_cnt_onehot;
+            release dut.u_dcache.g_bank[2].u_bank.u_bank_s0.u_tracker.rank_allocate;
             release dut.u_dcache.g_bank[2].u_bank.u_bank_s0.u_tracker.s2_frees;
         end
     endtask

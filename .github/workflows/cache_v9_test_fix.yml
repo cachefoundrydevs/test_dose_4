@@ -1,0 +1,80 @@
+name: cache_v9_test_fix
+# The 10 tests that fail on cache_v9 with corrected benches, on cache_v9/rtl (v9) and on cache_v9_wait_fix/stuck/rtl (stuck, has the
+# TC36 change); plus, on v9, the other tests of the two edited benches that are not split by TC. No RTL file is changed.
+# Results: branch results-cache-v9-test-fix.
+on:
+  push:
+    branches: [claude/fix-v9-tests]
+permissions:
+  contents: write
+jobs:
+  sim:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        rtl: [v9, stuck]
+        test:
+          - 'tb_latency'
+          - 'tb_latency -d L1D_SINGLE_PORT_TOP'
+          - 'tb_l1d_soc'
+          - 'tb_l1d_soc -d L1D_DEBUG -d NOPS=200'
+          - 'tb_l1d_soc -d NOPS=300'
+          - 'tb_ports_vpu -d TINY -d TBP_SHARED=30 -d SEED=7'
+          - 'tb_tracker -d CB7_COUNT -d NOPS=300'
+          - 'tb_spec_assoc -d TC=36'
+          - 'tb_spec_coh -d TC=78'
+          - 'tb_spec_vpu -d TC=96'
+        include:
+          - {rtl: v9, test: 'tb_ports_vpu'}
+          - {rtl: v9, test: 'tb_ports_vpu -d TINY -d SEED=3 -d NOPS=4000'}
+          - {rtl: v9, test: 'tb_ports_vpu -d TINY -d SEED=3 -d NOPS=1000'}
+          - {rtl: v9, test: 'tb_ports_vpu -d TINY -d SNOOP -d SEED=5 -d NOPS=2500'}
+          - {rtl: v9, test: 'tb_tracker'}
+          - {rtl: v9, test: 'tb_tracker -d SEED=7 -d NOPS=6000'}
+    steps:
+      - run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq iverilog gawk > /dev/null
+      - id: run
+        shell: bash
+        run: |
+          set -u
+          n=${{ matrix.rtl }}_$(echo "${{ matrix.test }}" | sed 's/ -d / /g' | tr -c 'A-Za-z0-9\n' '_')
+          echo "name=$n" >> $GITHUB_OUTPUT
+          export V8=$PWD/cache_v8 DEBUG_RERUN=0 TIMEOUT=15000 JOBS=1
+          unset NCF
+          S=cache_v8_nc_free; mkdir -p /tmp/t /tmp/out/$n
+          cp -r $S/cache_for_vivado $S/wrapper $S/L2_port_arbiter /tmp/t/
+          case ${{ matrix.rtl }} in v9) R=cache_v9/rtl;; stuck) R=cache_v9_wait_fix/stuck/rtl;; esac
+          cp -r $R /tmp/t/rtl; cp cache_v9/tb/tests/*.v /tmp/t/cache_for_vivado/tb/tests/
+          echo '${{ matrix.test }}' > /tmp/list.txt
+          bash /tmp/t/cache_for_vivado/scripts/run_icarus_sim.sh file /tmp/list.txt --out /tmp/sim || true
+          d=$(ls -d /tmp/sim/*/ | head -1)
+          { echo -n "${{ matrix.rtl }} "; cat $d/result.txt 2>/dev/null || echo "FAIL ${{ matrix.test }} (no result)"; } | tee /tmp/out/$n/result.txt
+          tail -n 80 $d/run.log > /tmp/out/$n/run_tail.log || true
+          head -n 40 $d/compile.log > /tmp/out/$n/compile_head.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ steps.run.outputs.name }}
+          path: /tmp/out
+  publish:
+    needs: sim
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: /tmp/art}
+      - shell: bash
+        run: |
+          mkdir -p /tmp/res && for a in /tmp/art/*/; do cp -r $a/. /tmp/res/; done
+          { echo "run=${{ github.run_id }} commit=${{ github.sha }}"; cat /tmp/res/*/result.txt; } > /tmp/res/summary.txt; cat /tmp/res/summary.txt
+          git config user.name tester && git config user.email tester@users.noreply.github.com
+          git checkout --orphan results-cache-v9-test-fix && git rm -rf . > /dev/null 2>&1 || true
+          mkdir -p results && cp -r /tmp/res/. results/
+          git add -f results && git commit -q -m "cache_v9_test_fix run ${{ github.run_id }} [skip ci]"
+          git push -f origin results-cache-v9-test-fix

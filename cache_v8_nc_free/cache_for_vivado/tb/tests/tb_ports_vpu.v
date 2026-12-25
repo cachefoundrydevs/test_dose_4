@@ -144,6 +144,8 @@ module tb_ports_vpu;
         rot = 0;
         init_tb;
         op_limit = N_OPS + 1000;
+        // D1 to D8 time hits: no random S lines here (TBP_SHARED), an S line needs an upgrade first; D6 asks for its S line itself
+        mem_sh_mode = 2'd1;
         line_a = line_addr(1, 0, 0);
         tick; vpu_now(1'b0, line_a, 0, ent); tick; wait_vpu(ent);
         repeat (20) tick;
@@ -170,7 +172,7 @@ module tb_ports_vpu;
         line_d = line_addr(4, 1, 3);
         mem_sh_mode = 2'd2;
         scalar_now(0, K_LD, line_d + 16, 0, ent2); tick; wait_entry(ent2);
-        mem_sh_mode = 2'd0;
+        mem_sh_mode = 2'd1;
         k = n_vst_upg;
         vpu_now(1'b1, line_d, rand_line(0), ent); tick; wait_vpu(ent);
         vpu_now(1'b0, line_d, 0, ent); tick;
@@ -185,6 +187,7 @@ module tb_ports_vpu;
         wait_drained(0);
         $display("  D8 cycles a vector store waited at the bank door for a data place: %0d", n_door_wait - k);
         check(errors == 0, "D8 vector stores beyond the data places all completed");
+        mem_sh_mode = 2'd0;
 `ifdef SNOOP
         snp_en = 1'b1;
 `endif

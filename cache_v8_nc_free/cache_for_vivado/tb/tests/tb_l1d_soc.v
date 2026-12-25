@@ -415,10 +415,11 @@ module tb_l1d_soc;
             errors = errors + 1;
             $display("ERROR: mem_err is set");
         end
-        if (n_ar1 == 0 || n_aw1 == 0 || n_ar == n_ar1 || n_aw == n_aw1) begin
+        // coverage: line AR / AW only; the NC-free cache sends no one-beat (non-cacheable) traffic (nc is forced to 0 above), 2026-12-21
+        if (n_ar == n_ar1 || n_aw == n_aw1) begin
             errors = errors + 1;
-            $display("ERROR: coverage: one-beat AR %0d / AW %0d, line AR %0d / AW %0d (each must be > 0)",
-                     n_ar1, n_aw1, n_ar - n_ar1, n_aw - n_aw1);
+            $display("ERROR: coverage: line AR %0d / AW %0d (each must be > 0); one-beat AR %0d / AW %0d",
+                     n_ar - n_ar1, n_aw - n_aw1, n_ar1, n_aw1);
         end
         $display("issued %0d, answered %0d; AR %0d (one-beat %0d), AW %0d (one-beat %0d), W beats %0d; stop cycles %0d",
                  issued, answered, n_ar, n_ar1, n_aw, n_aw1, n_w, n_stop);
