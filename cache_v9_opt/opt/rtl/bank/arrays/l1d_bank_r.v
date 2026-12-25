@@ -85,16 +85,13 @@ module l1d_bank_r #(
     assign data_wr_way_onehot = s3_amo_valid ? s3_way_onehot : s2_write_way_onehot;
     assign data_wr_set  = s3_amo_valid ? s3_amo_set : s2_write_set;
     wire [GRANULES-1:0] scrub_granule_sel;
-    wire [GRANULES-1:0] store_or_refill_granule_sel;
     assign scrub_granule_sel             = {GRANULES{~s3_amo_valid}} &  s2_scrub_granule_mask;
-    assign store_or_refill_granule_sel = {GRANULES{~s3_amo_valid}} & ~s2_scrub_granule_mask;
     genvar write_granule_idx;
     generate
         for (write_granule_idx = 0; write_granule_idx < GRANULES; write_granule_idx = write_granule_idx + 1) begin : g_write_line
-            assign data_wr_line[write_granule_idx*GRANULE_DATA_WIDTH +: GRANULE_DATA_WIDTH] =
-                   ({GRANULE_DATA_WIDTH{s3_amo_valid}}                                     & s3_merged_line[write_granule_idx*GRANULE_DATA_WIDTH +: GRANULE_DATA_WIDTH])  |
-                   ({GRANULE_DATA_WIDTH{scrub_granule_sel[write_granule_idx]}}             & s2_scrub_line[write_granule_idx*GRANULE_DATA_WIDTH +: GRANULE_DATA_WIDTH]) |
-                   ({GRANULE_DATA_WIDTH{store_or_refill_granule_sel[write_granule_idx]}} & s2_store_or_refill_line[write_granule_idx*GRANULE_DATA_WIDTH +: GRANULE_DATA_WIDTH]);
+            assign data_wr_line[write_granule_idx*GRANULE_DATA_WIDTH +: GRANULE_DATA_WIDTH] = scrub_granule_sel[write_granule_idx] ?
+                   s2_scrub_line[write_granule_idx*GRANULE_DATA_WIDTH +: GRANULE_DATA_WIDTH] :
+                   s2_store_or_refill_line[write_granule_idx*GRANULE_DATA_WIDTH +: GRANULE_DATA_WIDTH];
         end
     endgenerate
     wire                   tag_wr;
@@ -115,17 +112,9 @@ module l1d_bank_r #(
         if (HAS_ECC != 0) begin : g_ecc_enc
             genvar encode_granule_idx;
             for (encode_granule_idx = 0; encode_granule_idx < GRANULES; encode_granule_idx = encode_granule_idx + 1) begin : g_encode_granule
-                wire [DATA_ECC_WIDTH-1:0] store_or_refill_granule_check;
-                wire [DATA_ECC_WIDTH-1:0] amo_granule_check;
-                assign store_or_refill_granule_check = s2_store_or_refill_check[encode_granule_idx*DATA_ECC_WIDTH +: DATA_ECC_WIDTH];
-                l1d_ecc_enc #(.DATA_WIDTH(GRANULE_DATA_WIDTH), .HAMMING_WIDTH(DATA_HAMMING_WIDTH)) u_amo_ecc_enc (
-                    .data  (s3_merged_line[encode_granule_idx*GRANULE_DATA_WIDTH +: GRANULE_DATA_WIDTH]),
-                    .check_bits (amo_granule_check)
-                );
-                assign data_wr_check[encode_granule_idx*DATA_ECC_WIDTH +: DATA_ECC_WIDTH] =
-                       ({DATA_ECC_WIDTH{s3_amo_valid}}                                       & amo_granule_check) |
-                       ({DATA_ECC_WIDTH{scrub_granule_sel[encode_granule_idx]}}             & s2_scrub_check[encode_granule_idx*DATA_ECC_WIDTH +: DATA_ECC_WIDTH]) |
-                       ({DATA_ECC_WIDTH{store_or_refill_granule_sel[encode_granule_idx]}} & store_or_refill_granule_check);
+                assign data_wr_check[encode_granule_idx*DATA_ECC_WIDTH +: DATA_ECC_WIDTH] = scrub_granule_sel[encode_granule_idx] ?
+                       s2_scrub_check[encode_granule_idx*DATA_ECC_WIDTH +: DATA_ECC_WIDTH] :
+                       s2_store_or_refill_check[encode_granule_idx*DATA_ECC_WIDTH +: DATA_ECC_WIDTH];
             end
             assign tag_wr_check = s2_write_tag_check[TAG_ECC_WIDTH-1:0];
             assign data_wr_word = {data_wr_check, data_wr_line};

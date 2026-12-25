@@ -8,7 +8,7 @@ module l1d_vec_store_buf #(
 ) (
     clk, rst,
     write_valid, write_line_data, slot_available, write_slot,
-    read_slot, read_line_data,
+    slot_line_flat,
     release_valid, release_slot
 );
     `include "l1d_encodings.vh"
@@ -19,8 +19,7 @@ module l1d_vec_store_buf #(
     input  wire [LINE_WIDTH-1:0]      write_line_data;
     output wire                   slot_available;
     output reg  [VECTOR_SLOT_IDX_WIDTH-1:0]  write_slot;
-    input  wire [VECTOR_SLOT_IDX_WIDTH-1:0]  read_slot;
-    output reg  [LINE_WIDTH-1:0]      read_line_data;
+    output wire [VECTOR_STORE_SLOTS*LINE_WIDTH-1:0] slot_line_flat;
     input  wire                   release_valid;
     input  wire [VECTOR_SLOT_IDX_WIDTH-1:0]  release_slot;
     reg [VECTOR_STORE_SLOTS-1:0] slot_used;
@@ -51,12 +50,12 @@ module l1d_vec_store_buf #(
     always @(posedge clk) begin
         if (write_valid) slot_line[write_slot] <= write_line_data;
     end
-    integer read_scan_idx;
-    always @* begin
-        read_line_data = {LINE_WIDTH{1'b0}};
-        for (read_scan_idx = 0; read_scan_idx < VECTOR_STORE_SLOTS; read_scan_idx = read_scan_idx + 1)
-            read_line_data = read_line_data | ({LINE_WIDTH{read_slot == read_scan_idx[VECTOR_SLOT_IDX_WIDTH-1:0]}} & slot_line[read_scan_idx]);
-    end
+    genvar flat_slot_idx;
+    generate
+        for (flat_slot_idx = 0; flat_slot_idx < VECTOR_STORE_SLOTS; flat_slot_idx = flat_slot_idx + 1) begin : g_slot_flat
+            assign slot_line_flat[flat_slot_idx*LINE_WIDTH +: LINE_WIDTH] = slot_line[flat_slot_idx];
+        end
+    endgenerate
 endmodule
 `default_nettype wire
 `endif
