@@ -299,9 +299,10 @@ module l1d_victim_cache #(`L1D_PARAMS) (
                            (!slot_dropped && (slot_stays || (swap_start_valid && swap_slot_onehot[use_slot_idx])));
         end
     end
-    localparam LOOKUP_COPIES = 4;
+    localparam LOOKUP_COPIES = 8;
     localparam LOOKUP_PART_WIDTH  = LINE_WIDTH / LOOKUP_COPIES;
     wire [SLOTS-1:0] lookup_match_next = lookup_line_match_next & slot_in_use_next;
+    wire             lookup_any_next   = |lookup_match_next;
     reg  [SLOTS-1:0] lookup_pick_next;
     integer          pick_next_idx;
     always @* begin : lookup_pick_next_proc
@@ -322,6 +323,8 @@ module l1d_victim_cache #(`L1D_PARAMS) (
             wire [LOOKUP_PART_WIDTH-1:0] tree_value [0:2*SLOTS-2];
             reg  [SLOTS-2:0] tree_select_q;
             wire [SLOTS-2:0] tree_select_next;
+            wire             idle_select;
+            assign idle_select = ((copy_idx % 2) != 0) ^ (((copy_idx / 4) % 2 != 0) && lookup_any_next);
             genvar leaf_idx, level_idx, node_idx;
             for (leaf_idx = 0; leaf_idx < SLOTS; leaf_idx = leaf_idx + 1) begin : g_leaf
                 assign tree_value[leaf_idx] = slot_line_data[leaf_idx][copy_idx*LOOKUP_PART_WIDTH +: LOOKUP_PART_WIDTH];
@@ -331,7 +334,7 @@ module l1d_victim_cache #(`L1D_PARAMS) (
                     wire lower_match_next = |lookup_match_next[(node_idx << level_idx) +: (1 << (level_idx - 1))];
                     wire upper_match_next = |lookup_match_next[(node_idx << level_idx) + (1 << (level_idx - 1)) +: (1 << (level_idx - 1))];
                     assign tree_select_next[SLOTS - (SLOTS >> (level_idx - 1)) + node_idx] =
-                           (lower_match_next || (((copy_idx % 2) != 0) && !upper_match_next)) ^ (((copy_idx / 2) % 2) != 0);
+                           (lower_match_next || (idle_select && !upper_match_next)) ^ (((copy_idx / 2) % 2) != 0);
                     wire select_lower = tree_select_q[SLOTS - (SLOTS >> (level_idx - 1)) + node_idx] ^ (((copy_idx / 2) % 2) != 0);
                     assign tree_value[2*SLOTS - ((2*SLOTS) >> level_idx) + node_idx] = select_lower ? tree_value[2*SLOTS - ((2*SLOTS) >> (level_idx - 1)) + 2*node_idx]
                                                                : tree_value[2*SLOTS - ((2*SLOTS) >> (level_idx - 1)) + 2*node_idx + 1];
@@ -370,7 +373,7 @@ module l1d_victim_cache #(`L1D_PARAMS) (
             slot_wb_in_flight <= slot_wb_in_flight_next;
             slot_inserted_q   <= slot_inserted_now;
             clean_evict_pick_q <= oldest_clean_onehot;
-            lookup_hit_q       <= |lookup_match_next;
+            lookup_hit_q       <= lookup_any_next;
             lookup_pick_onehot <= lookup_pick_next;
             lookup_state_q     <= lookup_state_next;
             for (flop_slot_idx = 0; flop_slot_idx < SLOTS; flop_slot_idx = flop_slot_idx + 1) begin

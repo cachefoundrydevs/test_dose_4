@@ -10,6 +10,10 @@ on:
         description: 'only the l1d_top runs with other net names; results branch gets the suffix -seeds'
         type: boolean
         default: false
+      alt_only:
+        description: 'only l1d_top of the third tree, four net name sets; the text is the suffix of the results branch'
+        type: string
+        default: ''
 permissions:
   contents: write
 jobs:
@@ -29,6 +33,7 @@ jobs:
           IN_MODULES: l1d_mshr_entry l1d_mshr l1d_snoop_buf l1d_snoop_ctrl l1d_l2_port l1d_bank l1d_top
           IN_TOP_PARAMS: ""
           SEEDS_ONLY: ${{ inputs.seeds_only }}
+          ALT_ONLY: ${{ inputs.alt_only }}
         run: |
           set -euo pipefail
           p="$IN_PERIOD"; m="$IN_MODULES"; t="$(tr -d '[:space:]' < cache_v9_opt/trial.txt)"; if [ "$SEEDS_ONLY" = true ]; then t="$t-seeds"; m=""; fi; tp="$IN_TOP_PARAMS"
@@ -40,8 +45,9 @@ jobs:
           done
           # a third tree, cache_v9_opt/alt, when it is there: the bank, and the whole cache with the same names as the other trees
           alt='[]'; if [ -d cache_v9_opt/alt/rtl ]; then alt='[{"variant":"alt","module":"l1d_top","seed":"1"},{"variant":"alt","module":"l1d_top","seed":"2"},{"variant":"alt","module":"l1d_top","seed":"3"}]'; [ "$SEEDS_ONLY" = true ] || alt=$(jq -c '. + [{variant:"alt",module:"l1d_bank",seed:""},{variant:"alt",module:"l1d_top",seed:""}]' <<< "$alt"); fi
+          if [ -n "$ALT_ONLY" ]; then t="${t%-seeds}-$ALT_ONLY"; [[ "$t" =~ ^[A-Za-z0-9_.-]+$ ]] || { echo "bad suffix"; exit 1; }; fi
           echo "period=$p" >> "$GITHUB_OUTPUT"; echo "trial=$t" >> "$GITHUB_OUTPUT"; echo "top_params=$tp" >> "$GITHUB_OUTPUT"
-          echo "matrix=$(printf '%s\n' $m | jq -R 'select(. != "")' | jq -sc --argjson alt "$alt" '{include: ([.[] as $m | ("base","opt") | {variant: ., module: $m, seed: ""}] + [("base","opt") as $v | ("1","2","3") | {variant: $v, module: "l1d_top", seed: .}] + $alt)}')" >> "$GITHUB_OUTPUT"
+          echo "matrix=$(printf '%s\n' $m | jq -R 'select(. != "")' | jq -sc --arg only "$ALT_ONLY" --argjson alt "$alt" '{include: ([.[] as $m | ("base","opt") | {variant: ., module: $m, seed: ""}] + [("base","opt") as $v | ("1","2","3") | {variant: $v, module: "l1d_top", seed: .}] + $alt) | if $only == "" then . else map(select(.variant == "alt" and .module == "l1d_top")) end}')" >> "$GITHUB_OUTPUT"
   timing:
     needs: plan
     runs-on: ubuntu-24.04

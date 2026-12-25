@@ -10,7 +10,7 @@ module l1d_bank_s2 #(
     s2_valid, s2_kind, s2_seat, s2_req, s2_page_offset_inverted, s2_mshr_id, s2_line_addr, s2_snp_inv,
     s2_hit, s2_sc_fail, s2_snp_hit, s2_snp_hands_data, s2_way, s2_way_onehot_copy, s2_token_held, s2_refill_is_swap, s2_kill,
     s2_kind_onehot_copy, s2_live_copy, s2_new_byte_sel, s2_keep_byte_sel,
-    s2_load_word, s2_used_way_line, s2_tags, s2_store_line_data,
+    s2_load_word, s2_used_way_line, s2_tags, s2_store_word_rot, s2_vector_sel, vector_line_flat,
     s2_victim_wb_pend, s2_victim_valid, s2_victim_dirty, s2_victim_shared, s2_victim_line_addr,
     s2_tag_hit, s2_pf_hit, s2_tag_blocked,
     s2_data_syndrome, s2_data_granule_correctable, s2_data_way_correctable, s2_data_way_uncorrectable, s2_stored_check,
@@ -21,7 +21,7 @@ module l1d_bank_s2 #(
     vc_hit, vc_hit_slot, vc_hit_slot_state, vc_hit_line_data, vc_hit_dirty,
     vc_hit_writeback_in_flight,
     s2_refill_install, s2_maintenance_valid, s2_line_wr, s2_tag_scrub_wr, s2_write_way, s2_write_way_onehot,
-    s2_store_or_refill_line, s2_store_or_refill_check, s2_scrub_line, s2_scrub_check, s2_scrub_granule_mask, s2_write_tag, s2_write_tag_check,
+    s2_store_or_refill_line, s2_scrub_line, s2_scrub_check, s2_scrub_granule_mask, s2_write_tag, s2_write_tag_check,
     s2_needs_unique, s2_is_amo, s2_allocate_is_write, s2_allocate_no_response, s2_allocate_is_pf,
     s2_line_answer, vector_release_valid, vector_release_slot,
     s2_action_valid, s2_action_code, s2_action_wait_id,
@@ -104,7 +104,9 @@ module l1d_bank_s2 #(
     input  wire [WRITE_DATA_WIDTH-1:0]     s2_load_word;
     input  wire [LINE_WIDTH-1:0]           s2_used_way_line;
     input  wire [WAYS*TAG_WIDTH-1:0]       s2_tags;
-    input  wire [LINE_WIDTH-1:0]           s2_store_line_data;
+    input  wire [WRITE_DATA_WIDTH-1:0]     s2_store_word_rot;
+    input  wire [VECTOR_STORE_SLOTS-1:0]   s2_vector_sel;
+    input  wire [VECTOR_STORE_SLOTS*LINE_WIDTH-1:0] vector_line_flat;
     input  wire                        s2_victim_wb_pend;
     input  wire                        s2_victim_valid;
     input  wire                        s2_victim_dirty;
@@ -143,7 +145,6 @@ module l1d_bank_s2 #(
     output wire [WAY_WIDTH-1:0]            s2_write_way;
     output wire [WAYS-1:0]             s2_write_way_onehot;
     output reg  [LINE_WIDTH-1:0]           s2_store_or_refill_line;
-    output wire [SCRUB_CHECK_WIDTH-1:0]    s2_store_or_refill_check;
     output wire [LINE_WIDTH-1:0]           s2_scrub_line;
     output wire [SCRUB_CHECK_WIDTH-1:0]    s2_scrub_check;
     output wire [GRANULES-1:0]         s2_scrub_granule_mask;
@@ -369,10 +370,24 @@ module l1d_bank_s2 #(
     endgenerate
     wire [WRITE_DATA_WIDTH-1:0] vc_load_data;
     wire [WRITE_DATA_WIDTH-1:0] hit_load_data = s2_load_word;
-    l1d_resp_gen #(.BLOCK_BYTES(LINE_BYTES), .WRITE_DATA_WIDTH(WRITE_DATA_WIDTH),
-                   .ACCESS_SIZE_WIDTH(ACCESS_SIZE_WIDTH), .OFFSET_WIDTH(OFFSET_WIDTH)) u_vc_load_rsp_gen (
-        .source_block (vc_hit_line_data), .byte_offset (s2_byte_offset), .access_size (s2_access_size), .load_data (vc_load_data)
-    );
+    localparam LOAD_LANES     = WRITE_DATA_WIDTH / 8;
+    localparam LOAD_LOW_WIDTH = $clog2(LOAD_LANES);
+    reg  [WRITE_DATA_WIDTH-1:0] vc_load_lanes;
+    reg  [WRITE_DATA_WIDTH-1:0] vc_load_rotated;
+    integer vc_word_idx, vc_lane_idx, vc_byte_idx, vc_start_idx;
+    always @* begin : vc_load_proc
+        vc_load_lanes   = {WRITE_DATA_WIDTH{1'b0}};
+        vc_load_rotated = {WRITE_DATA_WIDTH{1'b0}};
+        for (vc_word_idx = 0; vc_word_idx < LINE_BYTES/LOAD_LANES; vc_word_idx = vc_word_idx + 1)
+            for (vc_lane_idx = 0; vc_lane_idx < LOAD_LANES; vc_lane_idx = vc_lane_idx + 1)
+                vc_load_lanes[vc_lane_idx*8 +: 8] = vc_load_lanes[vc_lane_idx*8 +: 8] |
+                    ({8{s2_new_byte_sel[vc_word_idx*LOAD_LANES + vc_lane_idx]}} & vc_hit_line_data[(vc_word_idx*LOAD_LANES + vc_lane_idx)*8 +: 8]);
+        for (vc_byte_idx = 0; vc_byte_idx < LOAD_LANES; vc_byte_idx = vc_byte_idx + 1)
+            for (vc_start_idx = 0; vc_start_idx < LOAD_LANES; vc_start_idx = vc_start_idx + 1)
+                vc_load_rotated[vc_byte_idx*8 +: 8] = vc_load_rotated[vc_byte_idx*8 +: 8] |
+                    ({8{s2_byte_offset[LOAD_LOW_WIDTH-1:0] == vc_start_idx[LOAD_LOW_WIDTH-1:0]}} & vc_load_lanes[((vc_byte_idx + vc_start_idx) % LOAD_LANES)*8 +: 8]);
+    end
+    assign vc_load_data = vc_load_rotated;
     reg  rsp_from_vc;
     reg  rsp_sc_fail;
     reg  [1:0] pf_result;
@@ -483,35 +498,27 @@ module l1d_bank_s2 #(
         end
     endgenerate
     integer store_byte_idx;
+    integer vector_slot_idx;
     always @* begin : store_or_refill_line_proc
         for (store_byte_idx = 0; store_byte_idx < LINE_BYTES; store_byte_idx = store_byte_idx + 1) begin
             s2_store_or_refill_line[store_byte_idx*8 +: 8] =
-                ({8{s2_new_byte_sel[store_byte_idx]}}                         & s2_store_line_data[store_byte_idx*8 +: 8]) |
+                ({8{s2_new_byte_sel[store_byte_idx]}}                         & s2_store_word_rot[(store_byte_idx % WRITE_DATA_BYTES)*8 +: 8]) |
                 ({8{~s2_live_copy[store_byte_idx / WRITE_DATA_BYTES]}}            & s2_install_line_data[store_byte_idx*8 +: 8]);
             s2_store_or_refill_line[store_byte_idx*8 +: 8] = s2_store_or_refill_line[store_byte_idx*8 +: 8] |
                 ({8{s2_keep_byte_sel[store_byte_idx]}} & s2_used_way_line[store_byte_idx*8 +: 8]);
+            for (vector_slot_idx = 0; vector_slot_idx < VECTOR_STORE_SLOTS; vector_slot_idx = vector_slot_idx + 1)
+                s2_store_or_refill_line[store_byte_idx*8 +: 8] = s2_store_or_refill_line[store_byte_idx*8 +: 8] |
+                    ({8{s2_vector_sel[vector_slot_idx]}} & vector_line_flat[vector_slot_idx*LINE_WIDTH + store_byte_idx*8 +: 8]);
         end
     end
-    generate
-        if (HAS_ECC != 0) begin : g_store_or_refill_ecc
-            genvar check_granule_idx;
-            for (check_granule_idx = 0; check_granule_idx < GRANULES; check_granule_idx = check_granule_idx + 1) begin : g_check_granule
-                l1d_ecc_enc #(.DATA_WIDTH(GRANULE_DATA_WIDTH), .HAMMING_WIDTH(DATA_HAMMING_WIDTH)) u_store_or_refill_ecc_enc (
-                    .data       (s2_store_or_refill_line[check_granule_idx*GRANULE_DATA_WIDTH +: GRANULE_DATA_WIDTH]),
-                    .check_bits (s2_store_or_refill_check[check_granule_idx*(DATA_HAMMING_WIDTH+1) +: DATA_HAMMING_WIDTH+1])
-                );
-            end
-        end else begin : g_no_store_or_refill_ecc
-            assign s2_store_or_refill_check = {SCRUB_CHECK_WIDTH{1'b0}};
-        end
-    endgenerate
     assign s2_write_tag  = ecc_tag_scrub_wr ? scrub_fixed_tag : s2_line_addr[LINE_ADDR_TAG_LSB +: TAG_WIDTH];
     wire [WRITE_DATA_WIDTH-1:0] s2_rsp_data;
-    assign s2_rsp_data = rsp_sc_fail ? SC_FAIL_DATA_WORD :
+    wire answer_from_vc = !s2_hit;
+    assign s2_rsp_data = s2_sc_fail ? SC_FAIL_DATA_WORD :
                       (s2_store && !s2_is_amo) ? {WRITE_DATA_WIDTH{1'b0}} :
-                      (rsp_from_vc ? vc_load_data : hit_load_data);
+                      (answer_from_vc ? vc_load_data : hit_load_data);
     assign s2_rsp_packet = {s2_port, (s2_req[REQ_IS_WRITE_BIT] && !s2_is_amo), s2_access_size, s2_master_id, s2_rob_idx, s2_rsp_data};
-    assign s2_line_answer    = rsp_from_vc ? vc_hit_line_data : s2_used_way_line;
+    assign s2_line_answer    = answer_from_vc ? vc_hit_line_data : s2_used_way_line;
     assign vector_release_valid = s2_cpu && s2_rsp_valid && s2_whole_line_access && s2_store;
     assign vector_release_slot  = s2_req[REQ_DATA_LSB +: VECTOR_SLOT_IDX_WIDTH];
     wire s2_cpu_done;

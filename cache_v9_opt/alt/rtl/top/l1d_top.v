@@ -243,6 +243,25 @@ module l1d_top #(
     wire [BANKS*TRACKER_FREE_CNT_WIDTH-1:0] bank_tracker_free_count;
     wire [BANKS-1:0]           bank_vector_slot_available;
     wire                    port_stop_3;
+    localparam PC_KEEP_BITS = 5;
+    localparam PC_FOLD_BITS = 12;
+    function [PC_WIDTH-1:0] short_pc;
+        input [PC_WIDTH-1:0] full_pc;
+        integer pc_bit_idx;
+        begin
+            short_pc = {PC_WIDTH{1'b0}};
+            for (pc_bit_idx = 0; pc_bit_idx < PC_WIDTH; pc_bit_idx = pc_bit_idx + 1)
+                if (pc_bit_idx < PC_KEEP_BITS) short_pc[pc_bit_idx] = full_pc[pc_bit_idx];
+                else short_pc[PC_KEEP_BITS + ((pc_bit_idx - PC_KEEP_BITS) % PC_FOLD_BITS)] =
+                         short_pc[PC_KEEP_BITS + ((pc_bit_idx - PC_KEEP_BITS) % PC_FOLD_BITS)] ^ full_pc[pc_bit_idx];
+        end
+    endfunction
+    wire [PC_WIDTH-1:0]         short_pc_0;
+    wire [PC_WIDTH-1:0]         short_pc_1;
+    wire [PC_WIDTH-1:0]         short_pc_2;
+    assign short_pc_0 = short_pc(cpu_request_pc_0);
+    assign short_pc_1 = short_pc(cpu_request_pc_1);
+    assign short_pc_2 = short_pc(cpu_request_pc_2);
     wire [PC_WIDTH-1:0]         vpu_pc_zero;
     assign vpu_pc_zero = {PC_WIDTH{1'b0}};
     l1d_port_front #(`L1D_PARAMS_PASS, .PORT_QUEUE_DEPTH(PORT_QUEUE_DEPTH), .HAS_LINE_PORT(HAS_VPU)) u_port_front (
@@ -256,9 +275,9 @@ module l1d_top #(
         .port_request_packet_1    (req_packet_1),
         .port_request_packet_2    (req_packet_2),
         .port_request_packet_3    (req_packet_3),
-        .port_request_pc_0        (cpu_request_pc_0),
-        .port_request_pc_1        (cpu_request_pc_1),
-        .port_request_pc_2        (cpu_request_pc_2),
+        .port_request_pc_0        (short_pc_0),
+        .port_request_pc_1        (short_pc_1),
+        .port_request_pc_2        (short_pc_2),
         .port_request_pc_3        (vpu_pc_zero),
         .port_stop_0              (cpu_request_stop_0),
         .port_stop_1              (cpu_request_stop_1),
@@ -377,9 +396,9 @@ module l1d_top #(
                 .arrival_packet_1             (req_packet_1),
                 .arrival_packet_2             (req_packet_2),
                 .arrival_packet_3             (req_packet_3),
-                .arrival_pc_0                 (cpu_request_pc_0),
-                .arrival_pc_1                 (cpu_request_pc_1),
-                .arrival_pc_2                 (cpu_request_pc_2),
+                .arrival_pc_0                 (short_pc_0),
+                .arrival_pc_1                 (short_pc_1),
+                .arrival_pc_2                 (short_pc_2),
                 .arrival_pc_3                 (vpu_pc_zero),
                 .drain_request                (bank_drain_request[bank_idx]),
                 .drain_packet                 (bank_drain_packet[bank_idx*REQ_WIDTH +: REQ_WIDTH]),

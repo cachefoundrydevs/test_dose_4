@@ -13,10 +13,9 @@ module l1d_bank_s1 #(
     install_state, install_is_swap, install_vc_slot, install_is_pf, vc_has_free_slot, vc_free_slot_onehot,
     sc_reservation_matches, reservation_line_addr,
     refill_held, reservation_clear_valid, reservation_clear_line, clear_line_is_s2_line, clear_line_is_reservation,
-    vector_read_slot, vector_read_line_data,
     s2_valid, s2_kind, s2_seat, s2_req, s2_page_offset_inverted, s2_mshr_id, s2_line_addr, s2_snp_inv, s2_snp_id,
     s2_hit, s2_sc_fail, s2_snp_hit, s2_snp_hands_data, s2_way, s2_token_held, s2_refill_is_swap, s2_kill,
-    s2_load_word, s2_used_way_line, s2_store_line_data,
+    s2_load_word, s2_used_way_line, s2_store_word_rot, s2_vector_sel,
     s2_victim_wb_pend, s2_victim_keep, s2_victim_valid, s2_victim_dirty, s2_victim_shared, s2_victim_line_addr, s2_victim_slot_onehot,
     s2_tag_hit, s2_pf_hit,
     s2_data_syndrome, s2_data_granule_correctable, s2_data_way_correctable, s2_data_way_uncorrectable, s2_stored_check,
@@ -68,8 +67,6 @@ module l1d_bank_s1 #(
     output wire [LINE_ADDR_WIDTH-1:0]      reservation_clear_line;
     output wire                        clear_line_is_s2_line;
     output wire                        clear_line_is_reservation;
-    output wire [VECTOR_SLOT_IDX_WIDTH-1:0]       vector_read_slot;
-    input  wire [LINE_WIDTH-1:0]           vector_read_line_data;
     output reg                         s2_valid;
     output reg  [1:0]                  s2_kind;
     output reg  [SEAT_IDX_WIDTH-1:0]           s2_seat;
@@ -89,7 +86,8 @@ module l1d_bank_s1 #(
     output reg                         s2_kill;
     output reg  [WRITE_DATA_WIDTH-1:0]     s2_load_word;
     output reg  [LINE_WIDTH-1:0]           s2_used_way_line;
-    output reg  [LINE_WIDTH-1:0]           s2_store_line_data;
+    output reg  [WRITE_DATA_WIDTH-1:0]     s2_store_word_rot;
+    output reg  [VECTOR_STORE_SLOTS-1:0]   s2_vector_sel;
     output reg                         s2_victim_wb_pend;
     output reg                         s2_victim_keep;
     output reg                         s2_victim_valid;
@@ -154,7 +152,6 @@ module l1d_bank_s1 #(
     assign s1_snp     = s1_valid && (s1_kind == KIND_SNOOP);
     assign s1_whole_line = s1_req[REQ_WHOLE_LINE_BIT];
     assign s2_lsu     = s2_valid && (s2_kind == KIND_LSU);
-    assign vector_read_slot = s1_req[REQ_DATA_LSB +: VECTOR_SLOT_IDX_WIDTH];
     wire [2*WAYS-1:0] set_way_states;
     wire [WAYS-2:0]   set_plru_bits;
     wire [WAYS-1:0]   set_pf_bits;
@@ -528,23 +525,22 @@ module l1d_bank_s1 #(
     endgenerate
     localparam STORE_WORDS_PER_LINE = LINE_WIDTH / WRITE_DATA_WIDTH;
     localparam STORE_LOW_WIDTH      = $clog2(WRITE_DATA_WIDTH / 8);
-    wire [LINE_WIDTH-1:0]         store_line_data;
     wire [2*WRITE_DATA_WIDTH-1:0] store_word_shifted;
     wire [WRITE_DATA_WIDTH-1:0]   store_word_rotated;
     assign store_word_shifted = {{WRITE_DATA_WIDTH{1'b0}}, s1_write_data} << {s1_byte_offset[STORE_LOW_WIDTH-1:0], 3'b000};
     assign store_word_rotated = store_word_shifted[WRITE_DATA_WIDTH-1:0] | store_word_shifted[2*WRITE_DATA_WIDTH-1:WRITE_DATA_WIDTH];
-    assign store_line_data  = s1_whole_line ? vector_read_line_data : {STORE_WORDS_PER_LINE{store_word_rotated}};
-    wire [WAYS*WRITE_DATA_WIDTH-1:0] s1_load_words;
-    genvar word_way_idx;
-    generate
-        for (word_way_idx = 0; word_way_idx < WAYS; word_way_idx = word_way_idx + 1) begin : g_load_word
-            l1d_resp_gen #(.BLOCK_BYTES(LINE_BYTES), .WRITE_DATA_WIDTH(WRITE_DATA_WIDTH),
-                           .ACCESS_SIZE_WIDTH(ACCESS_SIZE_WIDTH), .OFFSET_WIDTH(OFFSET_WIDTH)) u_load_word (
-                .source_block (s1_lines[word_way_idx*LINE_WIDTH +: LINE_WIDTH]), .byte_offset (s1_byte_offset), .access_size (s1_access_size),
-                .load_data    (s1_load_words[word_way_idx*WRITE_DATA_WIDTH +: WRITE_DATA_WIDTH])
-            );
-        end
-    endgenerate
+    wire [VECTOR_SLOT_IDX_WIDTH-1:0] s1_vector_slot = s1_req[REQ_DATA_LSB +: VECTOR_SLOT_IDX_WIDTH];
+    localparam LOAD_LANES = WRITE_DATA_WIDTH / 8;
+    reg  [WAYS*WRITE_DATA_WIDTH-1:0] s1_load_lanes;
+    integer lane_way_idx, lane_word_idx, lane_idx;
+    always @* begin : load_lanes_proc
+        s1_load_lanes = {(WAYS*WRITE_DATA_WIDTH){1'b0}};
+        for (lane_way_idx = 0; lane_way_idx < WAYS; lane_way_idx = lane_way_idx + 1)
+            for (lane_word_idx = 0; lane_word_idx < STORE_WORDS_PER_LINE; lane_word_idx = lane_word_idx + 1)
+                for (lane_idx = 0; lane_idx < LOAD_LANES; lane_idx = lane_idx + 1)
+                    s1_load_lanes[lane_way_idx*WRITE_DATA_WIDTH + lane_idx*8 +: 8] = s1_load_lanes[lane_way_idx*WRITE_DATA_WIDTH + lane_idx*8 +: 8] |
+                        ({8{s1_store_byte_en[lane_word_idx*LOAD_LANES + lane_idx]}} & s1_lines[lane_way_idx*LINE_WIDTH + (lane_word_idx*LOAD_LANES + lane_idx)*8 +: 8]);
+    end
     wire s1_evict;
     assign s1_evict        = (RESERVATION_CLEAR_ON_EVICT != 0) && s1_refill && !refill_held && victim_valid;
     assign reservation_clear_valid = s1_snp || s1_evict;
@@ -580,25 +576,34 @@ module l1d_bank_s1 #(
     endgenerate
     wire                     s1_store_live;
     assign s1_store_live = s1_lsu && !s1_pf && !s1_kill;
+    reg  [WRITE_DATA_WIDTH-1:0]   used_load_lanes;
     reg  [WRITE_DATA_WIDTH-1:0]   used_load_word;
+    integer load_byte_idx, load_start_idx;
     reg  [LINE_WIDTH-1:0]         used_line;
     reg  [LINE_ECC_WIDTH-1:0]     used_stored_check;
     reg  [WAY_SYNDROME_WIDTH-1:0] used_syndrome;
     reg  [GRANULES-1:0]           used_granule_correctable;
     integer used_way_idx;
     always @* begin : used_way_pick_proc
-        used_load_word           = {WRITE_DATA_WIDTH{1'b0}};
+        used_load_lanes          = {WRITE_DATA_WIDTH{1'b0}};
         used_line                = {LINE_WIDTH{1'b0}};
         used_stored_check        = {LINE_ECC_WIDTH{1'b0}};
         used_syndrome            = {WAY_SYNDROME_WIDTH{1'b0}};
         used_granule_correctable = {GRANULES{1'b0}};
         for (used_way_idx = 0; used_way_idx < WAYS; used_way_idx = used_way_idx + 1) begin
-            used_load_word           = used_load_word           | ({WRITE_DATA_WIDTH{s1_way_onehot[used_way_idx]}}   & s1_load_words[used_way_idx*WRITE_DATA_WIDTH +: WRITE_DATA_WIDTH]);
+            used_load_lanes          = used_load_lanes          | ({WRITE_DATA_WIDTH{s1_way_onehot[used_way_idx]}}   & s1_load_lanes[used_way_idx*WRITE_DATA_WIDTH +: WRITE_DATA_WIDTH]);
             used_line                = used_line                | ({LINE_WIDTH{s1_way_onehot[used_way_idx]}}         & s1_lines[used_way_idx*LINE_WIDTH +: LINE_WIDTH]);
             used_stored_check        = used_stored_check        | ({LINE_ECC_WIDTH{s1_way_onehot[used_way_idx]}}     & s1_stored_check[used_way_idx*LINE_ECC_WIDTH +: LINE_ECC_WIDTH]);
             used_syndrome            = used_syndrome            | ({WAY_SYNDROME_WIDTH{s1_way_onehot[used_way_idx]}} & data_syndrome[used_way_idx*WAY_SYNDROME_WIDTH +: WAY_SYNDROME_WIDTH]);
             used_granule_correctable = used_granule_correctable | ({GRANULES{s1_way_onehot[used_way_idx]}}           & data_granule_correctable[used_way_idx*GRANULES +: GRANULES]);
         end
+    end
+    always @* begin : load_rotate_proc
+        used_load_word = {WRITE_DATA_WIDTH{1'b0}};
+        for (load_byte_idx = 0; load_byte_idx < LOAD_LANES; load_byte_idx = load_byte_idx + 1)
+            for (load_start_idx = 0; load_start_idx < LOAD_LANES; load_start_idx = load_start_idx + 1)
+                used_load_word[load_byte_idx*8 +: 8] = used_load_word[load_byte_idx*8 +: 8] |
+                    ({8{s1_byte_offset[STORE_LOW_WIDTH-1:0] == load_start_idx[STORE_LOW_WIDTH-1:0]}} & used_load_lanes[((load_byte_idx + load_start_idx) % LOAD_LANES)*8 +: 8]);
     end
     always @(posedge clk) begin : onehot_copy_proc
         s2_way_onehot_copy     <= {S2_WAY_COPIES{s1_way_onehot}};
@@ -640,7 +645,8 @@ module l1d_bank_s1 #(
         s2_kill        <= s1_kill;
         s2_load_word        <= used_load_word;
         s2_used_way_line    <= used_line;
-        s2_store_line_data      <= store_line_data;
+        s2_store_word_rot <= store_word_rotated & {WRITE_DATA_WIDTH{!s1_whole_line}};
+        s2_vector_sel     <= {{(VECTOR_STORE_SLOTS-1){1'b0}}, s1_store_live && s1_whole_line} << s1_vector_slot;
         s2_victim_wb_pend      <= s1_maintenance_valid;
         s2_victim_keep         <= s1_maintenance_valid && (s1_maintenance_is_flush == MAINTENANCE_CLEAN);
         s2_tag_hit     <= s1_lsu && tag_hit;
