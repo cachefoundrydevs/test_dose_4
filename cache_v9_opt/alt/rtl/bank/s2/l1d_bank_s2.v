@@ -9,8 +9,8 @@ module l1d_bank_s2 #(
     clk, rst,
     s2_valid, s2_kind, s2_seat, s2_req, s2_page_offset_inverted, s2_mshr_id, s2_line_addr, s2_snp_inv,
     s2_hit, s2_sc_fail, s2_snp_hit, s2_snp_hands_data, s2_way, s2_way_onehot_copy, s2_token_held, s2_refill_is_swap, s2_kill,
-    s2_kind_onehot_copy, s2_live_copy, s2_new_byte_sel, s2_keep_byte_sel,
-    s2_load_word, s2_used_way_line, s2_tags, s2_store_word_rot, s2_vector_sel, vector_line_flat,
+    s2_kind_onehot_copy, s2_live_copy, s2_new_byte_sel, s2_keep_byte_sel, s2_keep_way_sel,
+    s2_load_words, s2_lines, s2_tags, s2_store_word_rot, s2_vector_sel, vector_line_flat,
     s2_victim_wb_pend, s2_victim_valid, s2_victim_dirty, s2_victim_shared, s2_victim_line_addr,
     s2_tag_hit, s2_pf_hit, s2_tag_blocked,
     s2_data_syndrome, s2_data_granule_correctable, s2_data_way_correctable, s2_data_way_uncorrectable, s2_stored_check,
@@ -24,6 +24,7 @@ module l1d_bank_s2 #(
     s2_store_or_refill_line, s2_scrub_line, s2_scrub_check, s2_scrub_granule_mask, s2_write_tag, s2_write_tag_check,
     s2_needs_unique, s2_is_amo, s2_allocate_is_write, s2_allocate_no_response, s2_allocate_is_pf,
     s2_line_answer, vector_release_valid, vector_release_slot,
+    s2_used_way_line,
     s2_action_valid, s2_action_code, s2_action_wait_id,
     s2_rsp_valid, s2_rsp_packet,
     mshr_allocate, mshr_allocate_swap, vc_swap_start,
@@ -40,13 +41,19 @@ module l1d_bank_s2 #(
     `include "l1d_encodings.vh"
     `include "l1d_fields.vh"
     localparam [WRITE_DATA_WIDTH-1:0] SC_FAIL_DATA_WORD = {{(WRITE_DATA_WIDTH-1){1'b0}}, SC_RESULT_FAIL};
+    localparam ALL_WAYS_SYNDROME_WIDTH  = WAYS * GRANULES * DATA_HAMMING_WIDTH;
     localparam HIT_WAY_SYNDROME_WIDTH = GRANULES * DATA_HAMMING_WIDTH;
     localparam TRAIN_PAGE_OFFSET_WIDTH = $clog2(`L1D_PF_PAGE_BYTES);
     localparam TRAIN_TRIPLE_WIDTH = TRAIN_PAGE_OFFSET_WIDTH + 2;
+    localparam ALL_WAYS_FIXABLE_WIDTH   = WAYS * GRANULES;
     localparam ALL_TAG_SYNDROME_WIDTH = WAYS * TAG_HAMMING_WIDTH;
-    localparam S2_WAY_COPIES = GRANULES + 1;
-    localparam WAY_COPY_CONTROL     = GRANULES;
+    localparam S2_WAY_COPIES = GRANULES + 4;
+    localparam WAY_COPY_LOAD_WORD     = GRANULES;
+    localparam WAY_COPY_ECC      = GRANULES + 1;
+    localparam WAY_COPY_CONTROL     = GRANULES + 2;
+    localparam WAY_COPY_AMO      = GRANULES + 3;
     localparam S2_LIVE_COPIES = GRANULES + 2;
+    localparam STORED_CHECK_WIDTH = WAYS * GRANULES * (DATA_HAMMING_WIDTH + 1);
     localparam SCRUB_CHECK_WIDTH  = GRANULES * (DATA_HAMMING_WIDTH + 1);
     function integer find_data_bit_position;
         input integer data_bit_idx;
@@ -96,13 +103,14 @@ module l1d_bank_s2 #(
     input  wire [S2_WAY_COPIES*WAYS-1:0] s2_way_onehot_copy;
     input  wire [LINE_BYTES-1:0]       s2_new_byte_sel;
     input  wire [LINE_BYTES-1:0]       s2_keep_byte_sel;
+    input  wire [GRANULES*WAYS-1:0]    s2_keep_way_sel;
     input  wire                        s2_token_held;
     input  wire                        s2_refill_is_swap;
     input  wire                        s2_kill;
     input  wire [KIND_SNOOP:KIND_LSU]        s2_kind_onehot_copy;
     input  wire [S2_LIVE_COPIES-1:0]   s2_live_copy;
-    input  wire [WRITE_DATA_WIDTH-1:0]     s2_load_word;
-    input  wire [LINE_WIDTH-1:0]           s2_used_way_line;
+    input  wire [WAYS*WRITE_DATA_WIDTH-1:0] s2_load_words;
+    input  wire [WAYS*LINE_WIDTH-1:0]      s2_lines;
     input  wire [WAYS*TAG_WIDTH-1:0]       s2_tags;
     input  wire [WRITE_DATA_WIDTH-1:0]     s2_store_word_rot;
     input  wire [VECTOR_STORE_SLOTS-1:0]   s2_vector_sel;
@@ -115,11 +123,11 @@ module l1d_bank_s2 #(
     input  wire                        s2_tag_hit;
     input  wire                        s2_pf_hit;
     input  wire                        s2_tag_blocked;
-    input  wire [HIT_WAY_SYNDROME_WIDTH-1:0] s2_data_syndrome;
-    input  wire [GRANULES-1:0]             s2_data_granule_correctable;
+    input  wire [ALL_WAYS_SYNDROME_WIDTH-1:0]           s2_data_syndrome;
+    input  wire [ALL_WAYS_FIXABLE_WIDTH-1:0]            s2_data_granule_correctable;
     input  wire [WAYS-1:0]             s2_data_way_correctable;
     input  wire [WAYS-1:0]             s2_data_way_uncorrectable;
-    input  wire [SCRUB_CHECK_WIDTH-1:0]    s2_stored_check;
+    input  wire [STORED_CHECK_WIDTH-1:0]   s2_stored_check;
     input  wire [ALL_TAG_SYNDROME_WIDTH-1:0]          s2_tag_syndrome;
     input  wire [WAYS-1:0]             s2_tag_correctable;
     input  wire [WAYS-1:0]             s2_tag_uncorrectable;
@@ -158,6 +166,7 @@ module l1d_bank_s2 #(
     output wire [LINE_WIDTH-1:0]           s2_line_answer;
     output wire                        vector_release_valid;
     output wire [VECTOR_SLOT_IDX_WIDTH-1:0]       vector_release_slot;
+    output reg  [LINE_WIDTH-1:0]           s2_used_way_line;
     output reg                         s2_action_valid;
     output reg  [2:0]                  s2_action_code;
     output reg  [WAIT_ID_WIDTH-1:0]            s2_action_wait_id;
@@ -263,9 +272,46 @@ module l1d_bank_s2 #(
     assign s2_refill_install = s2_kind_onehot_copy[KIND_REFILL] && !s2_token_held;
     assign s2_maintenance_valid  = s2_kind_onehot_copy[KIND_MAINTENANCE];
     assign s2_snp    = s2_kind_onehot_copy[KIND_SNOOP];
-    wire [HIT_WAY_SYNDROME_WIDTH-1:0] hit_syndromes = s2_data_syndrome;
-    wire [GRANULES-1:0]          hit_fixable      = s2_data_granule_correctable;
-    wire [SCRUB_CHECK_WIDTH-1:0] hit_stored_check = s2_stored_check;
+    integer line_way_idx;
+    integer line_granule_idx;
+    always @* begin
+        s2_used_way_line = {LINE_WIDTH{1'b0}};
+        for (line_granule_idx = 0; line_granule_idx < GRANULES; line_granule_idx = line_granule_idx + 1) begin
+            for (line_way_idx = 0; line_way_idx < WAYS; line_way_idx = line_way_idx + 1) begin
+                s2_used_way_line[line_granule_idx*GRANULE_DATA_WIDTH +: GRANULE_DATA_WIDTH] = s2_used_way_line[line_granule_idx*GRANULE_DATA_WIDTH +: GRANULE_DATA_WIDTH] |
+                    ({GRANULE_DATA_WIDTH{s2_way_onehot_copy[line_granule_idx*WAYS + line_way_idx]}} &
+                     s2_lines[line_way_idx*LINE_WIDTH + line_granule_idx*GRANULE_DATA_WIDTH +: GRANULE_DATA_WIDTH]);
+            end
+        end
+    end
+    wire [WAYS-1:0] hit_way_onehot;
+    generate
+        genvar hit_way_idx;
+        for (hit_way_idx = 0; hit_way_idx < WAYS; hit_way_idx = hit_way_idx + 1) begin : g_hit_way_onehot
+            assign hit_way_onehot[hit_way_idx] = s2_way_onehot_copy[WAY_COPY_AMO*WAYS + hit_way_idx];
+        end
+    endgenerate
+    reg  [HIT_WAY_SYNDROME_WIDTH-1:0] hit_syndromes;
+    reg  [GRANULES-1:0] hit_fixable;
+    reg                hit_data_correctable;
+    reg                hit_data_uncorrectable;
+    reg  [SCRUB_CHECK_WIDTH-1:0] hit_stored_check;
+    integer ecc_way_idx;
+    always @* begin
+        hit_syndromes    = {HIT_WAY_SYNDROME_WIDTH{1'b0}};
+        hit_fixable     = {GRANULES{1'b0}};
+        hit_data_correctable = 1'b0;
+        hit_data_uncorrectable = 1'b0;
+        hit_stored_check = {SCRUB_CHECK_WIDTH{1'b0}};
+        for (ecc_way_idx = 0; ecc_way_idx < WAYS; ecc_way_idx = ecc_way_idx + 1) begin
+            hit_syndromes    = hit_syndromes    | ({HIT_WAY_SYNDROME_WIDTH{s2_way_onehot_copy[WAY_COPY_ECC*WAYS + ecc_way_idx]}}  & s2_data_syndrome[ecc_way_idx*HIT_WAY_SYNDROME_WIDTH +: HIT_WAY_SYNDROME_WIDTH]);
+            hit_stored_check = hit_stored_check | ({SCRUB_CHECK_WIDTH{s2_way_onehot_copy[WAY_COPY_ECC*WAYS + ecc_way_idx]}} &
+                                                   s2_stored_check[ecc_way_idx*SCRUB_CHECK_WIDTH +: SCRUB_CHECK_WIDTH]);
+            hit_fixable     = hit_fixable     | ({GRANULES{s2_way_onehot_copy[WAY_COPY_ECC*WAYS + ecc_way_idx]}} & s2_data_granule_correctable[ecc_way_idx*GRANULES +: GRANULES]);
+            hit_data_correctable = hit_data_correctable | (s2_way_onehot_copy[WAY_COPY_ECC*WAYS + ecc_way_idx] & s2_data_way_correctable[ecc_way_idx]);
+            hit_data_uncorrectable = hit_data_uncorrectable | (s2_way_onehot_copy[WAY_COPY_ECC*WAYS + ecc_way_idx] & s2_data_way_uncorrectable[ecc_way_idx]);
+        end
+    end
     reg  [WAYS-1:0]    tag_scrub_way_onehot;
     reg                tag_scrub_seen;
     reg  [WAY_WIDTH-1:0]   tag_scrub_way;
@@ -369,7 +415,14 @@ module l1d_bank_s2 #(
         end
     endgenerate
     wire [WRITE_DATA_WIDTH-1:0] vc_load_data;
-    wire [WRITE_DATA_WIDTH-1:0] hit_load_data = s2_load_word;
+    reg  [WRITE_DATA_WIDTH-1:0] hit_load_data;
+    integer load_way_idx;
+    always @* begin
+        hit_load_data = {WRITE_DATA_WIDTH{1'b0}};
+        for (load_way_idx = 0; load_way_idx < WAYS; load_way_idx = load_way_idx + 1)
+            hit_load_data = hit_load_data | ({WRITE_DATA_WIDTH{s2_way_onehot_copy[WAY_COPY_LOAD_WORD*WAYS + load_way_idx]}} &
+                                   s2_load_words[load_way_idx*WRITE_DATA_WIDTH +: WRITE_DATA_WIDTH]);
+    end
     localparam LOAD_LANES     = WRITE_DATA_WIDTH / 8;
     localparam LOAD_LOW_WIDTH = $clog2(LOAD_LANES);
     reg  [WRITE_DATA_WIDTH-1:0] vc_load_lanes;
@@ -499,13 +552,16 @@ module l1d_bank_s2 #(
     endgenerate
     integer store_byte_idx;
     integer vector_slot_idx;
+    integer keep_way_idx;
     always @* begin : store_or_refill_line_proc
         for (store_byte_idx = 0; store_byte_idx < LINE_BYTES; store_byte_idx = store_byte_idx + 1) begin
             s2_store_or_refill_line[store_byte_idx*8 +: 8] =
                 ({8{s2_new_byte_sel[store_byte_idx]}}                         & s2_store_word_rot[(store_byte_idx % WRITE_DATA_BYTES)*8 +: 8]) |
                 ({8{~s2_live_copy[store_byte_idx / WRITE_DATA_BYTES]}}            & s2_install_line_data[store_byte_idx*8 +: 8]);
-            s2_store_or_refill_line[store_byte_idx*8 +: 8] = s2_store_or_refill_line[store_byte_idx*8 +: 8] |
-                ({8{s2_keep_byte_sel[store_byte_idx]}} & s2_used_way_line[store_byte_idx*8 +: 8]);
+            for (keep_way_idx = 0; keep_way_idx < WAYS; keep_way_idx = keep_way_idx + 1)
+                s2_store_or_refill_line[store_byte_idx*8 +: 8] = s2_store_or_refill_line[store_byte_idx*8 +: 8] |
+                    ({8{s2_keep_byte_sel[store_byte_idx] & s2_keep_way_sel[(store_byte_idx / WRITE_DATA_BYTES)*WAYS + keep_way_idx]}} &
+                     s2_lines[keep_way_idx*LINE_WIDTH + store_byte_idx*8 +: 8]);
             for (vector_slot_idx = 0; vector_slot_idx < VECTOR_STORE_SLOTS; vector_slot_idx = vector_slot_idx + 1)
                 s2_store_or_refill_line[store_byte_idx*8 +: 8] = s2_store_or_refill_line[store_byte_idx*8 +: 8] |
                     ({8{s2_vector_sel[vector_slot_idx]}} & vector_line_flat[vector_slot_idx*LINE_WIDTH + store_byte_idx*8 +: 8]);
@@ -558,71 +614,122 @@ module l1d_bank_s2 #(
     assign amo_add_xor_operand = {WRITE_DATA_WIDTH{amo_is_add_or_xor}}   & s2_store_data;
     assign amo_min_operand   = {WRITE_DATA_WIDTH{amo_is_min_any}} & s2_store_data;
     assign amo_max_operand   = {WRITE_DATA_WIDTH{amo_is_max_any}} & s2_store_data;
-    wire [WRITE_DATA_WIDTH-1:0] old_word = s2_load_word;
-    wire [WRITE_DATA_WIDTH-1:0] amo_new_hit_way;
-    wire [WRITE_DATA_WIDTH-1:0] amo_xor_hit_way;
-    wire [WRITE_DATA_WIDTH-1:0] amo_sum_if_carry_hit_way;
-    wire [WRITE_DATA_WIDTH-1:0] amo_carry_hit_way;
-    wire [WRITE_DATA_WIDTH-1:0] compare_generate;
-    wire [WRITE_DATA_WIDTH-1:0] compare_propagate;
-    wire compare_generate_top;
-    wire compare_propagate_top;
-    wire compare_generate_half;
-    wire compare_propagate_half;
-    wire compare_upper_generate;
-    wire compare_upper_propagate;
-    wire compare_lower_generate;
-    wire compare_early_generate;
-    wire compare_early_upper;
-    wire compare_early_lower;
-    wire old_less;
-    assign compare_generate         = ~old_word & s2_store_data;
-    assign compare_propagate        = ~old_word | s2_store_data;
-    assign compare_generate_top     = (amo_compare_signed & old_word[63] & ~s2_store_data[63]) | (~amo_compare_signed & compare_generate[63]);
-    assign compare_propagate_top    = (amo_compare_signed & (old_word[63] | ~s2_store_data[63])) | (~amo_compare_signed & compare_propagate[63]);
-    assign compare_generate_half    = (amo_compare_signed & old_word[31] & ~s2_store_data[31]) | (~amo_compare_signed & compare_generate[31]);
-    assign compare_propagate_half   = (amo_compare_signed & (old_word[31] | ~s2_store_data[31])) | (~amo_compare_signed & compare_propagate[31]);
-    assign compare_upper_generate   = ((((compare_generate[62] | compare_propagate[61] & (compare_generate[61] | compare_generate[60])) | &compare_propagate[61:59] & ((compare_generate[59] | compare_generate[58]) | &compare_propagate[58:57] & (compare_generate[57] | compare_generate[56]))) | &compare_propagate[61:55] & (((compare_generate[55] | compare_generate[54]) | &compare_propagate[54:53] & (compare_generate[53] | compare_generate[52])) | &compare_propagate[54:51] & ((compare_generate[51] | compare_generate[50]) | &compare_propagate[50:49] & (compare_generate[49] | compare_generate[48])))) | &compare_propagate[61:47] & ((((compare_generate[47] | compare_generate[46]) | &compare_propagate[46:45] & (compare_generate[45] | compare_generate[44])) | &compare_propagate[46:43] & ((compare_generate[43] | compare_generate[42]) | &compare_propagate[42:41] & (compare_generate[41] | compare_generate[40]))) | &compare_propagate[46:39] & (((compare_generate[39] | compare_generate[38]) | &compare_propagate[38:37] & (compare_generate[37] | compare_generate[36])) | &compare_propagate[38:35] & ((compare_generate[35] | compare_generate[34]) | &compare_propagate[34:33] & (compare_generate[33] | compare_generate[32])))));
-    assign compare_upper_propagate  = &compare_propagate[62:32];
-    assign compare_lower_generate   = ((((compare_generate[30] | compare_propagate[29] & (compare_generate[29] | compare_generate[28])) | &compare_propagate[29:27] & ((compare_generate[27] | compare_generate[26]) | &compare_propagate[26:25] & (compare_generate[25] | compare_generate[24]))) | &compare_propagate[29:23] & (((compare_generate[23] | compare_generate[22]) | &compare_propagate[22:21] & (compare_generate[21] | compare_generate[20])) | &compare_propagate[22:19] & ((compare_generate[19] | compare_generate[18]) | &compare_propagate[18:17] & (compare_generate[17] | compare_generate[16])))) | &compare_propagate[29:15] & ((((compare_generate[15] | compare_generate[14]) | &compare_propagate[14:13] & (compare_generate[13] | compare_generate[12])) | &compare_propagate[14:11] & ((compare_generate[11] | compare_generate[10]) | &compare_propagate[10:9] & (compare_generate[9] | compare_generate[8]))) | &compare_propagate[14:7] & (((compare_generate[7] | compare_generate[6]) | &compare_propagate[6:5] & (compare_generate[5] | compare_generate[4])) | &compare_propagate[6:3] & ((compare_generate[3] | compare_generate[2]) | &compare_propagate[2:1] & (compare_generate[1] | compare_generate[0])))));
-    assign compare_early_generate   = (amo_size_is64 & compare_generate_top) | (amo_size_is64 & compare_propagate_top & compare_upper_propagate & compare_generate[31]) |
-                             (~amo_size_is64 & compare_generate_half);
-    assign compare_early_upper = amo_size_is64 & compare_propagate_top & compare_propagate[62];
-    assign compare_early_lower = (amo_size_is64 & compare_propagate_top & (&compare_propagate[62:30])) | (~amo_size_is64 & compare_propagate_half & compare_propagate[30]);
-    assign old_less        = compare_early_generate | (compare_early_upper & compare_upper_generate) | (compare_early_lower & compare_lower_generate);
-    wire [WRITE_DATA_WIDTH-1:0] add_bit_generate;
-    wire [WRITE_DATA_WIDTH-1:0] add_bit_propagate;
-    wire [WRITE_DATA_WIDTH-1:0] add_span2_generate;
-    wire [WRITE_DATA_WIDTH-1:0] add_span2_propagate;
-    wire [WRITE_DATA_WIDTH-1:0] add_span4_generate;
-    wire [WRITE_DATA_WIDTH-1:0] add_span4_propagate;
-    wire [WRITE_DATA_WIDTH-1:0] add_span8_generate;
-    wire [WRITE_DATA_WIDTH-1:0] add_span8_propagate;
-    wire [WRITE_DATA_WIDTH-1:0] add_span16_generate;
-    wire [WRITE_DATA_WIDTH-1:0] add_span16_propagate;
-    wire [WRITE_DATA_WIDTH-1:0] add_span32_generate;
-    wire [WRITE_DATA_WIDTH-1:0] add_span32_propagate;
-    wire [WRITE_DATA_WIDTH-1:0] old_xor_operand;
-    assign add_bit_generate     = old_word & s2_store_data;
-    assign add_bit_propagate    = old_word | s2_store_data;
-    assign add_span2_generate   = add_bit_generate     | (add_bit_generate      << 1);
-    assign add_span2_propagate  = (add_bit_propagate   << 1) & (add_bit_propagate << 2);
-    assign add_span4_generate   = add_span2_generate   | (add_span2_propagate   & (add_span2_generate   << 2));
-    assign add_span4_propagate  = add_span2_propagate  & (add_span2_propagate   << 2);
-    assign add_span8_generate   = add_span4_generate   | (add_span4_propagate   & (add_span4_generate   << 4));
-    assign add_span8_propagate  = add_span4_propagate  & (add_span4_propagate   << 4);
-    assign add_span16_generate  = add_span8_generate   | (add_span8_propagate   & (add_span8_generate   << 8));
-    assign add_span16_propagate = add_span8_propagate  & (add_span8_propagate   << 8);
-    assign add_span32_generate  = add_span16_generate  | (add_span16_propagate  & (add_span16_generate  << 16));
-    assign add_span32_propagate = add_span16_propagate & (add_span16_propagate  << 16);
-    assign old_xor_operand = ({WRITE_DATA_WIDTH{amo_is_add_or_xor}} & old_word) ^ amo_add_xor_operand;
-    assign amo_new_hit_way = ({WRITE_DATA_WIDTH{ old_less}} & (({WRITE_DATA_WIDTH{amo_is_min_any}} & old_word) | amo_max_operand))
-                           | ({WRITE_DATA_WIDTH{~old_less}} & (({WRITE_DATA_WIDTH{amo_is_max_any}} & old_word) | amo_min_operand))
-                           | ({WRITE_DATA_WIDTH{amo_is_and}} & add_bit_generate)
-                           | ({WRITE_DATA_WIDTH{amo_is_or}}  & add_bit_propagate);
-    assign amo_xor_hit_way          = old_xor_operand;
-    assign amo_sum_if_carry_hit_way = old_xor_operand ^ (add_bit_propagate << 1);
-    assign amo_carry_hit_way        = (add_span32_generate << 1) | ((add_span32_propagate << 1) & (add_span32_generate << 33));
+    wire [WAYS*WRITE_DATA_WIDTH-1:0] amo_new_way;
+    wire [WAYS*WRITE_DATA_WIDTH-1:0] amo_xor_way;
+    wire [WAYS*WRITE_DATA_WIDTH-1:0] amo_sum_if_carry_way;
+    wire [WAYS*WRITE_DATA_WIDTH-1:0] amo_carry_way;
+    wire [WRITE_DATA_WIDTH-1:0]      amo_new_no_way;
+    wire                             hit_way_none;
+    generate
+        genvar amo_way_idx;
+        for (amo_way_idx = 0; amo_way_idx < WAYS; amo_way_idx = amo_way_idx + 1) begin : g_amo_way
+            wire [WRITE_DATA_WIDTH-1:0] old_word;
+            wire way_and;
+            wire way_or;
+            wire way_min;
+            wire way_max;
+            assign old_word  = s2_load_words[amo_way_idx*WRITE_DATA_WIDTH +: WRITE_DATA_WIDTH];
+            assign way_and   = hit_way_onehot[amo_way_idx] & amo_is_and;
+            assign way_or    = hit_way_onehot[amo_way_idx] & amo_is_or;
+            assign way_min   = hit_way_onehot[amo_way_idx] & amo_is_min_any;
+            assign way_max   = hit_way_onehot[amo_way_idx] & amo_is_max_any;
+            wire [WRITE_DATA_WIDTH-1:0] compare_generate;
+            wire [WRITE_DATA_WIDTH-1:0] compare_propagate;
+            wire compare_generate_top;
+            wire compare_propagate_top;
+            wire compare_generate_half;
+            wire compare_propagate_half;
+            wire compare_upper_generate;
+            wire compare_upper_propagate;
+            wire compare_lower_generate;
+            wire compare_early_generate;
+            wire compare_early_upper;
+            wire compare_early_lower;
+            wire old_less;
+            assign compare_generate         = ~old_word & s2_store_data;
+            assign compare_propagate        = ~old_word | s2_store_data;
+            assign compare_generate_top     = (amo_compare_signed & old_word[63] & ~s2_store_data[63]) | (~amo_compare_signed & compare_generate[63]);
+            assign compare_propagate_top    = (amo_compare_signed & (old_word[63] | ~s2_store_data[63])) | (~amo_compare_signed & compare_propagate[63]);
+            assign compare_generate_half    = (amo_compare_signed & old_word[31] & ~s2_store_data[31]) | (~amo_compare_signed & compare_generate[31]);
+            assign compare_propagate_half   = (amo_compare_signed & (old_word[31] | ~s2_store_data[31])) | (~amo_compare_signed & compare_propagate[31]);
+            assign compare_upper_generate   = ((((compare_generate[62] | compare_propagate[61] & (compare_generate[61] | compare_generate[60])) | &compare_propagate[61:59] & ((compare_generate[59] | compare_generate[58]) | &compare_propagate[58:57] & (compare_generate[57] | compare_generate[56]))) | &compare_propagate[61:55] & (((compare_generate[55] | compare_generate[54]) | &compare_propagate[54:53] & (compare_generate[53] | compare_generate[52])) | &compare_propagate[54:51] & ((compare_generate[51] | compare_generate[50]) | &compare_propagate[50:49] & (compare_generate[49] | compare_generate[48])))) | &compare_propagate[61:47] & ((((compare_generate[47] | compare_generate[46]) | &compare_propagate[46:45] & (compare_generate[45] | compare_generate[44])) | &compare_propagate[46:43] & ((compare_generate[43] | compare_generate[42]) | &compare_propagate[42:41] & (compare_generate[41] | compare_generate[40]))) | &compare_propagate[46:39] & (((compare_generate[39] | compare_generate[38]) | &compare_propagate[38:37] & (compare_generate[37] | compare_generate[36])) | &compare_propagate[38:35] & ((compare_generate[35] | compare_generate[34]) | &compare_propagate[34:33] & (compare_generate[33] | compare_generate[32])))));
+            assign compare_upper_propagate  = &compare_propagate[62:32];
+            assign compare_lower_generate   = ((((compare_generate[30] | compare_propagate[29] & (compare_generate[29] | compare_generate[28])) | &compare_propagate[29:27] & ((compare_generate[27] | compare_generate[26]) | &compare_propagate[26:25] & (compare_generate[25] | compare_generate[24]))) | &compare_propagate[29:23] & (((compare_generate[23] | compare_generate[22]) | &compare_propagate[22:21] & (compare_generate[21] | compare_generate[20])) | &compare_propagate[22:19] & ((compare_generate[19] | compare_generate[18]) | &compare_propagate[18:17] & (compare_generate[17] | compare_generate[16])))) | &compare_propagate[29:15] & ((((compare_generate[15] | compare_generate[14]) | &compare_propagate[14:13] & (compare_generate[13] | compare_generate[12])) | &compare_propagate[14:11] & ((compare_generate[11] | compare_generate[10]) | &compare_propagate[10:9] & (compare_generate[9] | compare_generate[8]))) | &compare_propagate[14:7] & (((compare_generate[7] | compare_generate[6]) | &compare_propagate[6:5] & (compare_generate[5] | compare_generate[4])) | &compare_propagate[6:3] & ((compare_generate[3] | compare_generate[2]) | &compare_propagate[2:1] & (compare_generate[1] | compare_generate[0])))));
+            assign compare_early_generate   = (amo_size_is64 & compare_generate_top) | (amo_size_is64 & compare_propagate_top & compare_upper_propagate & compare_generate[31]) |
+                                     (~amo_size_is64 & compare_generate_half);
+            assign compare_early_upper = amo_size_is64 & compare_propagate_top & compare_propagate[62];
+            assign compare_early_lower = (amo_size_is64 & compare_propagate_top & (&compare_propagate[62:30])) | (~amo_size_is64 & compare_propagate_half & compare_propagate[30]);
+            assign old_less        = compare_early_generate | (compare_early_upper & compare_upper_generate) | (compare_early_lower & compare_lower_generate);
+            wire [WRITE_DATA_WIDTH-1:0] add_bit_generate;
+            wire [WRITE_DATA_WIDTH-1:0] add_bit_propagate;
+            wire [WRITE_DATA_WIDTH-1:0] add_span2_generate;
+            wire [WRITE_DATA_WIDTH-1:0] add_span2_propagate;
+            wire [WRITE_DATA_WIDTH-1:0] add_span4_generate;
+            wire [WRITE_DATA_WIDTH-1:0] add_span4_propagate;
+            wire [WRITE_DATA_WIDTH-1:0] add_span8_generate;
+            wire [WRITE_DATA_WIDTH-1:0] add_span8_propagate;
+            wire [WRITE_DATA_WIDTH-1:0] add_span16_generate;
+            wire [WRITE_DATA_WIDTH-1:0] add_span16_propagate;
+            wire [WRITE_DATA_WIDTH-1:0] add_span32_generate;
+            wire [WRITE_DATA_WIDTH-1:0] add_span32_propagate;
+            wire [WRITE_DATA_WIDTH-1:0] old_xor_operand;
+            assign add_bit_generate     = old_word & s2_store_data;
+            assign add_bit_propagate    = old_word | s2_store_data;
+            assign add_span2_generate   = add_bit_generate     | (add_bit_generate      << 1);
+            assign add_span2_propagate  = (add_bit_propagate   << 1) & (add_bit_propagate << 2);
+            assign add_span4_generate   = add_span2_generate   | (add_span2_propagate   & (add_span2_generate   << 2));
+            assign add_span4_propagate  = add_span2_propagate  & (add_span2_propagate   << 2);
+            assign add_span8_generate   = add_span4_generate   | (add_span4_propagate   & (add_span4_generate   << 4));
+            assign add_span8_propagate  = add_span4_propagate  & (add_span4_propagate   << 4);
+            assign add_span16_generate  = add_span8_generate   | (add_span8_propagate   & (add_span8_generate   << 8));
+            assign add_span16_propagate = add_span8_propagate  & (add_span8_propagate   << 8);
+            assign add_span32_generate  = add_span16_generate  | (add_span16_propagate  & (add_span16_generate  << 16));
+            assign add_span32_propagate = add_span16_propagate & (add_span16_propagate  << 16);
+            assign old_xor_operand = ({WRITE_DATA_WIDTH{amo_is_add_or_xor}} & old_word) ^ amo_add_xor_operand;
+            assign amo_new_way[amo_way_idx*WRITE_DATA_WIDTH +: WRITE_DATA_WIDTH] =
+                       ({WRITE_DATA_WIDTH{ old_less}} & (({WRITE_DATA_WIDTH{way_min}} & old_word) | ({WRITE_DATA_WIDTH{hit_way_onehot[amo_way_idx]}} & amo_max_operand)))
+                     | ({WRITE_DATA_WIDTH{~old_less}} & (({WRITE_DATA_WIDTH{way_max}} & old_word) | ({WRITE_DATA_WIDTH{hit_way_onehot[amo_way_idx]}} & amo_min_operand)))
+                     | ({WRITE_DATA_WIDTH{way_and}} & add_bit_generate)
+                     | ({WRITE_DATA_WIDTH{way_or}}  & add_bit_propagate);
+            assign amo_xor_way[amo_way_idx*WRITE_DATA_WIDTH +: WRITE_DATA_WIDTH] =
+                       {WRITE_DATA_WIDTH{hit_way_onehot[amo_way_idx]}} & old_xor_operand;
+            assign amo_sum_if_carry_way[amo_way_idx*WRITE_DATA_WIDTH +: WRITE_DATA_WIDTH] =
+                       {WRITE_DATA_WIDTH{hit_way_onehot[amo_way_idx]}} & (old_xor_operand ^ (add_bit_propagate << 1));
+            assign amo_carry_way[amo_way_idx*WRITE_DATA_WIDTH +: WRITE_DATA_WIDTH] =
+                       ({WRITE_DATA_WIDTH{hit_way_onehot[amo_way_idx]}} & (add_span32_generate << 1))
+                     | ({WRITE_DATA_WIDTH{hit_way_onehot[amo_way_idx]}} & (add_span32_propagate << 1) & (add_span32_generate << 33));
+        end
+        if (WAYS < (1 << WAY_WIDTH)) begin : g_amo_no_way
+            l1d_amo_alu #(.DATA_WIDTH(WRITE_DATA_WIDTH), .ACCESS_SIZE_WIDTH(ACCESS_SIZE_WIDTH)) u_amo_no_way_alu (
+                .amo_operation      (s2_req[REQ_AMO_OPERATION_LSB +: AMO_OPERATION_WIDTH]),
+                .access_size (s2_access_size),
+                .old_value   ({WRITE_DATA_WIDTH{1'b0}}),
+                .operand     (s2_store_data),
+                .new_value   (amo_new_no_way)
+            );
+            assign hit_way_none = ~|hit_way_onehot;
+        end else begin : g_amo_all_ways
+            assign amo_new_no_way = {WRITE_DATA_WIDTH{1'b0}};
+            assign hit_way_none   = 1'b0;
+        end
+    endgenerate
+    reg  [WRITE_DATA_WIDTH-1:0] amo_new_hit_way;
+    reg  [WRITE_DATA_WIDTH-1:0] amo_xor_hit_way;
+    reg  [WRITE_DATA_WIDTH-1:0] amo_sum_if_carry_hit_way;
+    reg  [WRITE_DATA_WIDTH-1:0] amo_carry_hit_way;
+    integer amo_or_way_idx;
+    always @* begin
+        amo_new_hit_way          = {WRITE_DATA_WIDTH{hit_way_none}} & amo_new_no_way;
+        amo_xor_hit_way          = {WRITE_DATA_WIDTH{1'b0}};
+        amo_sum_if_carry_hit_way = {WRITE_DATA_WIDTH{1'b0}};
+        amo_carry_hit_way        = {WRITE_DATA_WIDTH{1'b0}};
+        for (amo_or_way_idx = 0; amo_or_way_idx < WAYS; amo_or_way_idx = amo_or_way_idx + 1) begin
+            amo_new_hit_way          = amo_new_hit_way          | amo_new_way[amo_or_way_idx*WRITE_DATA_WIDTH +: WRITE_DATA_WIDTH];
+            amo_xor_hit_way          = amo_xor_hit_way          | amo_xor_way[amo_or_way_idx*WRITE_DATA_WIDTH +: WRITE_DATA_WIDTH];
+            amo_sum_if_carry_hit_way = amo_sum_if_carry_hit_way | amo_sum_if_carry_way[amo_or_way_idx*WRITE_DATA_WIDTH +: WRITE_DATA_WIDTH];
+            amo_carry_hit_way        = amo_carry_hit_way        | amo_carry_way[amo_or_way_idx*WRITE_DATA_WIDTH +: WRITE_DATA_WIDTH];
+        end
+    end
     assign amo_new_word = ({WRITE_DATA_WIDTH{amo_is_xor}}        & amo_xor_hit_way)
                    | ({WRITE_DATA_WIDTH{amo_is_swap_or_other}} & s2_store_data)
                    | (~amo_carry_hit_way & ({WRITE_DATA_WIDTH{amo_is_add}} & amo_xor_hit_way))

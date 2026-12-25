@@ -15,14 +15,14 @@ module l1d_bank_s1 #(
     refill_held, reservation_clear_valid, reservation_clear_line, clear_line_is_s2_line, clear_line_is_reservation,
     s2_valid, s2_kind, s2_seat, s2_req, s2_page_offset_inverted, s2_mshr_id, s2_line_addr, s2_snp_inv, s2_snp_id,
     s2_hit, s2_sc_fail, s2_snp_hit, s2_snp_hands_data, s2_way, s2_token_held, s2_refill_is_swap, s2_kill,
-    s2_load_word, s2_used_way_line, s2_store_word_rot, s2_vector_sel,
+    s2_load_words, s2_lines, s2_store_word_rot, s2_vector_sel,
     s2_victim_wb_pend, s2_victim_keep, s2_victim_valid, s2_victim_dirty, s2_victim_shared, s2_victim_line_addr, s2_victim_slot_onehot,
     s2_tag_hit, s2_pf_hit,
     s2_data_syndrome, s2_data_granule_correctable, s2_data_way_correctable, s2_data_way_uncorrectable, s2_stored_check,
     s2_tag_syndrome, s2_tag_correctable_raw, s2_tag_correctable, s2_tag_uncorrectable, s2_tag_blocked,
     s2_tags, s2_way_onehot_copy, s2_mshr_id_onehot_copy,
     s2_kind_onehot_copy, s2_live_copy,
-    s2_new_byte_sel, s2_keep_byte_sel
+    s2_new_byte_sel, s2_keep_byte_sel, s2_keep_way_sel
 );
     `include "l1d_encodings.vh"
     `include "l1d_fields.vh"
@@ -31,8 +31,7 @@ module l1d_bank_s1 #(
     localparam DATA_SYNDROME_WIDTH   = WAYS * GRANULES * DATA_HAMMING_WIDTH;
     localparam TAG_SYNDROME_WIDTH  = WAYS * TAG_HAMMING_WIDTH;
     localparam GRANULE_FLAGS_WIDTH    = WAYS * GRANULES;
-    localparam WAY_SYNDROME_WIDTH    = GRANULES * DATA_HAMMING_WIDTH;
-    localparam S2_WAY_COPIES = GRANULES + 1;
+    localparam S2_WAY_COPIES = GRANULES + 4;
     localparam S2_LIVE_COPIES = GRANULES + 2;
     localparam STORED_CHECK_WIDTH = WAYS * GRANULES * (DATA_HAMMING_WIDTH + 1);
     input  wire                        clk;
@@ -84,8 +83,8 @@ module l1d_bank_s1 #(
     output reg                         s2_token_held;
     output reg                         s2_refill_is_swap;
     output reg                         s2_kill;
-    output reg  [WRITE_DATA_WIDTH-1:0]     s2_load_word;
-    output reg  [LINE_WIDTH-1:0]           s2_used_way_line;
+    output reg  [WAYS*WRITE_DATA_WIDTH-1:0] s2_load_words;
+    output reg  [WAYS*LINE_WIDTH-1:0]      s2_lines;
     output reg  [WRITE_DATA_WIDTH-1:0]     s2_store_word_rot;
     output reg  [VECTOR_STORE_SLOTS-1:0]   s2_vector_sel;
     output reg                         s2_victim_wb_pend;
@@ -97,11 +96,11 @@ module l1d_bank_s1 #(
     output reg  [VC_SLOTS-1:0]             s2_victim_slot_onehot;
     output reg                         s2_tag_hit;
     output reg                         s2_pf_hit;
-    output reg  [WAY_SYNDROME_WIDTH-1:0]   s2_data_syndrome;
-    output reg  [GRANULES-1:0]             s2_data_granule_correctable;
+    output reg  [DATA_SYNDROME_WIDTH-1:0]           s2_data_syndrome;
+    output reg  [GRANULE_FLAGS_WIDTH-1:0]            s2_data_granule_correctable;
     output reg  [WAYS-1:0]             s2_data_way_correctable;
     output reg  [WAYS-1:0]             s2_data_way_uncorrectable;
-    output reg  [LINE_ECC_WIDTH-1:0]       s2_stored_check;
+    output reg  [STORED_CHECK_WIDTH-1:0]   s2_stored_check;
     output reg  [TAG_SYNDROME_WIDTH-1:0]          s2_tag_syndrome;
     output reg  [WAYS-1:0]             s2_tag_correctable_raw;
     output reg  [WAYS-1:0]             s2_tag_correctable;
@@ -114,6 +113,7 @@ module l1d_bank_s1 #(
     output reg [S2_LIVE_COPIES-1:0] s2_live_copy;
     output reg [LINE_BYTES-1:0]     s2_new_byte_sel;
     output reg [LINE_BYTES-1:0]     s2_keep_byte_sel;
+    output reg [GRANULES*WAYS-1:0]  s2_keep_way_sel;
     wire [WAYS*TAG_WIDTH-1:0]    s1_tags;
     wire [WAYS*LINE_WIDTH-1:0]   s1_lines;
     genvar split_way_idx;
@@ -541,6 +541,17 @@ module l1d_bank_s1 #(
                     s1_load_lanes[lane_way_idx*WRITE_DATA_WIDTH + lane_idx*8 +: 8] = s1_load_lanes[lane_way_idx*WRITE_DATA_WIDTH + lane_idx*8 +: 8] |
                         ({8{s1_store_byte_en[lane_word_idx*LOAD_LANES + lane_idx]}} & s1_lines[lane_way_idx*LINE_WIDTH + (lane_word_idx*LOAD_LANES + lane_idx)*8 +: 8]);
     end
+    reg  [WAYS*WRITE_DATA_WIDTH-1:0] s1_load_words;
+    integer rotate_way_idx, load_byte_idx, load_start_idx;
+    always @* begin : load_rotate_proc
+        s1_load_words = {(WAYS*WRITE_DATA_WIDTH){1'b0}};
+        for (rotate_way_idx = 0; rotate_way_idx < WAYS; rotate_way_idx = rotate_way_idx + 1)
+            for (load_byte_idx = 0; load_byte_idx < LOAD_LANES; load_byte_idx = load_byte_idx + 1)
+                for (load_start_idx = 0; load_start_idx < LOAD_LANES; load_start_idx = load_start_idx + 1)
+                    s1_load_words[rotate_way_idx*WRITE_DATA_WIDTH + load_byte_idx*8 +: 8] = s1_load_words[rotate_way_idx*WRITE_DATA_WIDTH + load_byte_idx*8 +: 8] |
+                        ({8{s1_byte_offset[STORE_LOW_WIDTH-1:0] == load_start_idx[STORE_LOW_WIDTH-1:0]}} &
+                         s1_load_lanes[rotate_way_idx*WRITE_DATA_WIDTH + ((load_byte_idx + load_start_idx) % LOAD_LANES)*8 +: 8]);
+    end
     wire s1_evict;
     assign s1_evict        = (RESERVATION_CLEAR_ON_EVICT != 0) && s1_refill && !refill_held && victim_valid;
     assign reservation_clear_valid = s1_snp || s1_evict;
@@ -563,48 +574,38 @@ module l1d_bank_s1 #(
     assign clear_line_is_s2_line  = snp_line_is_s2_line  || |(refill_victim_onehot & way_line_is_s2_line);
     assign clear_line_is_reservation = snp_line_is_reservation || |(refill_victim_onehot & way_line_is_reservation);
     wire [WAYS-1:0]         s1_way_onehot;
+    wire [WAYS-1:0]         s2_way_decoded;
     wire [MSHR_ENTRIES-1:0] s1_mshr_id_onehot;
+    wire [MSHR_ENTRIES-1:0] s2_mshr_id_decoded;
     assign s1_way_onehot = (s1_kind == KIND_REFILL) ? refill_victim_onehot :
                            (s1_kind == KIND_MAINTENANCE)  ? walk_way_onehot : hit_way_onehot;
+    genvar decode_way_idx;
+    generate
+        for (decode_way_idx = 0; decode_way_idx < WAYS; decode_way_idx = decode_way_idx + 1) begin : g_way_decode
+            wire [WAY_WIDTH-1:0] decode_way_number;
+            assign decode_way_number                     = decode_way_idx;
+            assign s2_way_decoded[decode_way_idx] = (s2_way == decode_way_number);
+        end
+    endgenerate
     genvar decode_entry_idx;
     generate
         for (decode_entry_idx = 0; decode_entry_idx < MSHR_ENTRIES; decode_entry_idx = decode_entry_idx + 1) begin : g_mshr_id_decode
             wire [MSHR_ID_WIDTH-1:0] entry_number;
             assign entry_number                     = decode_entry_idx;
             assign s1_mshr_id_onehot[decode_entry_idx]  = (s1_mshr_id == entry_number);
+            assign s2_mshr_id_decoded[decode_entry_idx] = (s2_mshr_id == entry_number);
         end
     endgenerate
     wire                     s1_store_live;
+    wire [GRANULES*WAYS-1:0] keep_way_sel_next;
     assign s1_store_live = s1_lsu && !s1_pf && !s1_kill;
-    reg  [WRITE_DATA_WIDTH-1:0]   used_load_lanes;
-    reg  [WRITE_DATA_WIDTH-1:0]   used_load_word;
-    integer load_byte_idx, load_start_idx;
-    reg  [LINE_WIDTH-1:0]         used_line;
-    reg  [LINE_ECC_WIDTH-1:0]     used_stored_check;
-    reg  [WAY_SYNDROME_WIDTH-1:0] used_syndrome;
-    reg  [GRANULES-1:0]           used_granule_correctable;
-    integer used_way_idx;
-    always @* begin : used_way_pick_proc
-        used_load_lanes          = {WRITE_DATA_WIDTH{1'b0}};
-        used_line                = {LINE_WIDTH{1'b0}};
-        used_stored_check        = {LINE_ECC_WIDTH{1'b0}};
-        used_syndrome            = {WAY_SYNDROME_WIDTH{1'b0}};
-        used_granule_correctable = {GRANULES{1'b0}};
-        for (used_way_idx = 0; used_way_idx < WAYS; used_way_idx = used_way_idx + 1) begin
-            used_load_lanes          = used_load_lanes          | ({WRITE_DATA_WIDTH{s1_way_onehot[used_way_idx]}}   & s1_load_lanes[used_way_idx*WRITE_DATA_WIDTH +: WRITE_DATA_WIDTH]);
-            used_line                = used_line                | ({LINE_WIDTH{s1_way_onehot[used_way_idx]}}         & s1_lines[used_way_idx*LINE_WIDTH +: LINE_WIDTH]);
-            used_stored_check        = used_stored_check        | ({LINE_ECC_WIDTH{s1_way_onehot[used_way_idx]}}     & s1_stored_check[used_way_idx*LINE_ECC_WIDTH +: LINE_ECC_WIDTH]);
-            used_syndrome            = used_syndrome            | ({WAY_SYNDROME_WIDTH{s1_way_onehot[used_way_idx]}} & data_syndrome[used_way_idx*WAY_SYNDROME_WIDTH +: WAY_SYNDROME_WIDTH]);
-            used_granule_correctable = used_granule_correctable | ({GRANULES{s1_way_onehot[used_way_idx]}}           & data_granule_correctable[used_way_idx*GRANULES +: GRANULES]);
+    genvar keep_granule_idx;
+    generate
+        for (keep_granule_idx = 0; keep_granule_idx < GRANULES; keep_granule_idx = keep_granule_idx + 1) begin : g_keep_way_sel
+            assign keep_way_sel_next[keep_granule_idx*WAYS +: WAYS] =
+                   s1_way_onehot & {WAYS{~&s1_store_byte_en[keep_granule_idx*WRITE_DATA_BYTES +: WRITE_DATA_BYTES]}};
         end
-    end
-    always @* begin : load_rotate_proc
-        used_load_word = {WRITE_DATA_WIDTH{1'b0}};
-        for (load_byte_idx = 0; load_byte_idx < LOAD_LANES; load_byte_idx = load_byte_idx + 1)
-            for (load_start_idx = 0; load_start_idx < LOAD_LANES; load_start_idx = load_start_idx + 1)
-                used_load_word[load_byte_idx*8 +: 8] = used_load_word[load_byte_idx*8 +: 8] |
-                    ({8{s1_byte_offset[STORE_LOW_WIDTH-1:0] == load_start_idx[STORE_LOW_WIDTH-1:0]}} & used_load_lanes[((load_byte_idx + load_start_idx) % LOAD_LANES)*8 +: 8]);
-    end
+    endgenerate
     always @(posedge clk) begin : onehot_copy_proc
         s2_way_onehot_copy     <= {S2_WAY_COPIES{s1_way_onehot}};
         s2_mshr_id_onehot_copy <= {GRANULES{s1_mshr_id_onehot}};
@@ -616,6 +617,7 @@ module l1d_bank_s1 #(
             s2_live_copy                  <= {S2_LIVE_COPIES{1'b0}};
             s2_new_byte_sel               <= {LINE_BYTES{1'b0}};
             s2_keep_byte_sel              <= {LINE_BYTES{1'b0}};
+            s2_keep_way_sel               <= {(GRANULES*WAYS){1'b0}};
         end else begin
             s2_kind_onehot_copy[KIND_LSU]    <= s1_lsu;
             s2_kind_onehot_copy[KIND_REFILL] <= s1_refill;
@@ -624,6 +626,7 @@ module l1d_bank_s1 #(
             s2_live_copy                  <= {S2_LIVE_COPIES{s1_lsu && !s1_pf && !s1_kill}};
             s2_new_byte_sel               <= {LINE_BYTES{s1_store_live}} &  s1_store_byte_en;
             s2_keep_byte_sel              <= {LINE_BYTES{s1_store_live}} & ~s1_store_byte_en;
+            s2_keep_way_sel               <= keep_way_sel_next;
         end
     end
     always @(posedge clk) begin : s1_to_s2_proc
@@ -643,19 +646,19 @@ module l1d_bank_s1 #(
         s2_token_held        <= refill_held || maintenance_held;
         s2_refill_is_swap        <= install_is_swap;
         s2_kill        <= s1_kill;
-        s2_load_word        <= used_load_word;
-        s2_used_way_line    <= used_line;
+        s2_load_words       <= s1_load_words;
+        s2_lines       <= s1_lines;
         s2_store_word_rot <= store_word_rotated & {WRITE_DATA_WIDTH{!s1_whole_line}};
         s2_vector_sel     <= {{(VECTOR_STORE_SLOTS-1){1'b0}}, s1_store_live && s1_whole_line} << s1_vector_slot;
         s2_victim_wb_pend      <= s1_maintenance_valid;
         s2_victim_keep         <= s1_maintenance_valid && (s1_maintenance_is_flush == MAINTENANCE_CLEAN);
         s2_tag_hit     <= s1_lsu && tag_hit;
         s2_pf_hit      <= pf_demand_hit;
-        s2_data_syndrome   <= used_syndrome;
-        s2_data_granule_correctable    <= used_granule_correctable;
+        s2_data_syndrome   <= data_syndrome;
+        s2_data_granule_correctable    <= data_granule_correctable;
         s2_data_way_correctable     <= data_way_correctable;
         s2_data_way_uncorrectable     <= data_way_uncorrectable;
-        s2_stored_check <= used_stored_check;
+        s2_stored_check <= s1_stored_check;
         s2_tag_syndrome    <= tag_syndrome;
         s2_tag_correctable_raw     <= tag_correctable_raw;
         s2_tag_correctable      <= tag_correctable;
