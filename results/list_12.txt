@@ -1,0 +1,10 @@
+tb_l1d_snoop
+tb_ports_coh -d TINY -d NOPS=1200 -d SEED=2
+tb_smoke -d L1D_SINGLE_PORT_TOP
+tb_evict -d L1D_SINGLE_PORT_TOP
+tb_spec_basic -d TC=20
+tb_spec_assoc -d TC=40
+tb_spec_coh -d TC=63
+tb_spec_vpu -d TC=83
+tb_ports -d TINY -d "NOPS=800"
+tb_s0_amochain

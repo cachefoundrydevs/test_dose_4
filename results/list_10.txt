@@ -1,0 +1,10 @@
+tb_l1d_random -d TINY -d "SHARED=40" -d "SEED=7"
+tb_ports_amo -d NOPS=600 -d NLR=70
+tb_s0_stress -d TINY -d SEED=3
+tb_keep_bit -d L1D_SINGLE_PORT_TOP
+tb_spec_basic -d TC=18
+tb_spec_assoc -d TC=38
+tb_spec_coh -d TC=61
+tb_spec_vpu -d TC=81
+tb_l1d_random -d TINY -d "NOPS=500"
+tb_s0_distance

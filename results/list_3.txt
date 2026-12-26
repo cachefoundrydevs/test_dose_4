@@ -1,0 +1,10 @@
+tb_l1d_random -d TINY
+tb_l1d_coh -d "SEED=45" -d "SNP=25"
+tb_s0_order -d TINY -d SEED=4
+tb_ecc
+tb_spec_basic -d TC=11
+tb_spec_assoc -d TC=31
+tb_spec_atomic -d TC=51
+tb_spec_coh -d TC=74
+tb_spec_vpu -d TC=94
+tb_f1_snoop_deadlock -d F1_CASE=9

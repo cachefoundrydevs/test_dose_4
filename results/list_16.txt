@@ -1,0 +1,9 @@
+tb_l1d_coh -d TINY -d MODEB -d "SEED=3"
+tb_ports_vpu
+tb_l1d_random -d L1D_SINGLE_PORT_TOP -d TINY -d "SHARED=40" -d "SEED=7"
+tb_spec_basic -d TC=4
+tb_spec_assoc -d TC=24
+tb_spec_atomic -d TC=44
+tb_spec_coh -d TC=67
+tb_spec_vpu -d TC=87
+tb_f1_snoop_deadlock -d F1_CASE=2

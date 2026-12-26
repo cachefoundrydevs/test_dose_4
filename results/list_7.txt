@@ -1,0 +1,10 @@
+tb_l1d_soc -d L1D_DEBUG -d "NOPS=200"
+tb_ports -d "SEED=4" -d "NOPS=10000"
+tb_s0_sameset
+tb_tracker -d CB7_COUNT -d NOPS=300
+tb_spec_basic -d TC=15
+tb_spec_assoc -d TC=35
+tb_spec_atomic -d TC=55
+tb_spec_coh -d TC=78
+tb_spec_vpu -d TC=98
+tb_s0_allbanks

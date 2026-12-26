@@ -1,0 +1,10 @@
+tb_l1d_random -d TINY -d L1D_DEBUG -d "NOPS=300"
+tb_ports_order -d NOPS=1500
+tb_s0_sameset -d TINY -d SEED=5
+tb_cb10_store_be
+tb_spec_basic -d TC=16
+tb_spec_assoc -d TC=36
+tb_spec_atomic -d TC=56
+tb_spec_coh -d TC=79
+tb_spec_vpu -d TC=99
+tb_s0_depchain

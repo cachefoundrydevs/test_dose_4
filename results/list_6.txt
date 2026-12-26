@@ -1,0 +1,10 @@
+tb_l1d_soc
+tb_ports -d TINY -d "SEED=9" -d "NOPS=8000"
+tb_s0_replay -d TINY -d SEED=9 -d NCYC=3000
+tb_vc_lookup_flags -d L1D_DEBUG -d SEED=7
+tb_spec_basic -d TC=14
+tb_spec_assoc -d TC=34
+tb_spec_atomic -d TC=54
+tb_spec_coh -d TC=77
+tb_spec_vpu -d TC=97
+tb_unaligned -d PREFETCH_ON
