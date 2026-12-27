@@ -1,0 +1,59 @@
+case selected at run time: TC240
+=== TC240: flush asked while no port takes its answers (cycle 25) ===
+  flush waits while the answers wait
+SLOW 8385000: port 0 idx 0 kind 0 @0000000000005000 took 813 cycles (sent at cycle 25)
+SLOW 8385000: port 1 idx 0 kind 0 @0000000000005100 took 813 cycles (sent at cycle 25)
+SLOW 8385000: port 2 idx 2 kind 1 @000000000000d200 took 811 cycles (sent at cycle 27)
+SLOW 8395000: port 0 idx 1 kind 0 @0000000000009000 took 813 cycles (sent at cycle 26)
+SLOW 8395000: port 1 idx 2 kind 0 @000000000000d100 took 812 cycles (sent at cycle 27)
+SLOW 8395000: port 2 idx 0 kind 1 @0000000000005200 took 814 cycles (sent at cycle 25)
+SLOW 8405000: port 0 idx 3 kind 0 @0000000000011000 took 812 cycles (sent at cycle 28)
+SLOW 8405000: port 1 idx 3 kind 0 @0000000000011100 took 812 cycles (sent at cycle 28)
+SLOW 8405000: port 2 idx 3 kind 1 @0000000000011200 took 810 cycles (sent at cycle 30)
+SLOW 8415000: port 0 idx 5 kind 0 @0000000000019000 took 807 cycles (sent at cycle 34)
+SLOW 8415000: port 1 idx 4 kind 0 @0000000000015100 took 809 cycles (sent at cycle 32)
+SLOW 8415000: port 2 idx 5 kind 1 @0000000000019200 took 805 cycles (sent at cycle 36)
+SLOW 8425000: port 0 idx 2 kind 0 @000000000000d000 took 815 cycles (sent at cycle 27)
+SLOW 8425000: port 1 idx 1 kind 0 @0000000000009100 took 816 cycles (sent at cycle 26)
+SLOW 8425000: port 2 idx 4 kind 1 @0000000000015200 took 809 cycles (sent at cycle 33)
+SLOW 8435000: port 0 idx 4 kind 0 @0000000000015000 took 812 cycles (sent at cycle 31)
+SLOW 8435000: port 1 idx 5 kind 0 @0000000000019100 took 808 cycles (sent at cycle 35)
+SLOW 8435000: port 2 idx 1 kind 1 @0000000000009200 took 817 cycles (sent at cycle 26)
+  flush waits while the answers wait
+SLOW 30135000: port 0 idx 0 kind 0 @0000000000005000 took 813 cycles (sent at cycle 2200)
+SLOW 30135000: port 1 idx 0 kind 0 @0000000000005100 took 813 cycles (sent at cycle 2200)
+  flush waits while the answers wait
+  flush waits while the answers wait
+CASE TC240 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 72 requests (LD 48, ST 24, LR 0, SC 0, AMO 0), 72 answered; max latency per port: P0 816 P1 818 P2 817 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 0 0 72
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_maint (72 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 102370000 (1ps)
+...
+SLOW 8435000: port 1 idx 5 kind 0 @0000000000019100 took 808 cycles (sent at cycle 35)
+SLOW 8435000: port 2 idx 1 kind 1 @0000000000009200 took 817 cycles (sent at cycle 26)
+  ok: flush_complete came
+  flush waits while the answers wait
+SLOW 30135000: port 0 idx 0 kind 0 @0000000000005000 took 813 cycles (sent at cycle 2200)
+SLOW 30135000: port 1 idx 0 kind 0 @0000000000005100 took 813 cycles (sent at cycle 2200)
+  ok: flush_complete came
+progress: TC240 cycle 5000, 54 sent, 36 answered, requests outstanding
+  flush waits while the answers wait
+  ok: flush_complete came
+  flush waits while the answers wait
+  ok: flush_complete came
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+progress: TC240 cycle 10000, 72 sent, 72 answered, idle
+  ok: memory equals the reference: after the final flush
+CASE TC240 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 72 requests (LD 48, ST 24, LR 0, SC 0, AMO 0), 72 answered; max latency per port: P0 816 P1 818 P2 817 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 0 0 72
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_maint (72 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 102370000 (1ps)

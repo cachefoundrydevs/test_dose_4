@@ -1,0 +1,41 @@
+case selected at run time: TC160
+=== TC160: ready for one cycle every 25 cycles on all ports (cycle 25) ===
+SLOW 4965000: port 2 idx 4 kind 1 @00000000000121d0 took 463 cycles (sent at cycle 33)
+SLOW 5165000: port 1 idx 0 kind 0 @00000000000060f0 took 491 cycles (sent at cycle 25)
+SLOW 5265000: VPU idx 5  load @00000000000060c0 took 447 cycles
+SLOW 5345000: port 1 idx 6 kind 0 @000000000000e1a0 took 447 cycles (sent at cycle 87)
+SLOW 7585000: port 1 idx 7 kind 0 @00000000000120c0 took 709 cycles (sent at cycle 49)
+SLOW 8285000: port 0 idx 2 kind 0 @000000000000e1c0 took 403 cycles (sent at cycle 425)
+SLOW 8465000: port 1 idx 5 kind 0 @000000000000a0d8 took 405 cycles (sent at cycle 441)
+SLOW 8645000: port 2 idx 7 kind 1 @000000000000a100 took 419 cycles (sent at cycle 445)
+CASE TC160 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 6119 requests (LD 3636, ST 1533, LR 0, SC 0, AMO 264), 6119 answered; max latency per port: P0 403 P1 709 P2 463 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 37 1079 421 671 1510 1570 115 30
+VPU: 346 vector loads, 340 vector stores, 686 answered; latency max 447, mean 25, 4 answers in exactly 4 cycles
+TEST PASSED: tb_hard_order (6119 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 97840000 (1ps)
+...
+case selected at run time: TC160
+=== TC160: ready for one cycle every 25 cycles on all ports (cycle 25) ===
+SLOW 4965000: port 2 idx 4 kind 1 @00000000000121d0 took 463 cycles (sent at cycle 33)
+SLOW 5165000: port 1 idx 0 kind 0 @00000000000060f0 took 491 cycles (sent at cycle 25)
+SLOW 5265000: VPU idx 5  load @00000000000060c0 took 447 cycles
+SLOW 5345000: port 1 idx 6 kind 0 @000000000000e1a0 took 447 cycles (sent at cycle 87)
+SLOW 7585000: port 1 idx 7 kind 0 @00000000000120c0 took 709 cycles (sent at cycle 49)
+SLOW 8285000: port 0 idx 2 kind 0 @000000000000e1c0 took 403 cycles (sent at cycle 425)
+SLOW 8465000: port 1 idx 5 kind 0 @000000000000a0d8 took 405 cycles (sent at cycle 441)
+SLOW 8645000: port 2 idx 7 kind 1 @000000000000a100 took 419 cycles (sent at cycle 445)
+progress: TC160 cycle 5000, 3601 sent, 3586 answered, requests outstanding
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC160 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 6119 requests (LD 3636, ST 1533, LR 0, SC 0, AMO 264), 6119 answered; max latency per port: P0 403 P1 709 P2 463 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 37 1079 421 671 1510 1570 115 30
+VPU: 346 vector loads, 340 vector stores, 686 answered; latency max 447, mean 25, 4 answers in exactly 4 cycles
+TEST PASSED: tb_hard_order (6119 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 97840000 (1ps)

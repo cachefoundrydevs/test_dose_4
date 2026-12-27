@@ -1,0 +1,24 @@
+case selected at run time: TC272
+=== TC272: 8 misses at once, every second one fails (cycle 25) ===
+CASE TC272 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 96 requests (LD 96, ST 0, LR 0, SC 0, AMO 0), 96 answered; max latency per port: P0 163 P1 162 P2 0 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 24 0 0 0 0 37 35 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_buserr (96 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 34891000 (1ps)
+...
+case selected at run time: TC272
+=== TC272: 8 misses at once, every second one fails (cycle 25) ===
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC272 PASS
+  ok: the injected bus error set mem_err
+spec cases: 1 run, 1 passed, 0 failed
+stats: 96 requests (LD 96, ST 0, LR 0, SC 0, AMO 0), 96 answered; max latency per port: P0 163 P1 162 P2 0 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 24 0 0 0 0 37 35 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_buserr (96 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 34891000 (1ps)

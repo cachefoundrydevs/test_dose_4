@@ -1,0 +1,55 @@
+case selected at run time: TC239
+=== TC239: 30 rounds: random traffic with snoops, then clean or flush (cycle 25) ===
+SLOW 4515000: port 2 idx 2 kind 1 @0000000000004e88 took 424 cycles (sent at cycle 27)
+SLOW 4815000: VPU idx 3 store @000000000000ce40 took 444 cycles
+SLOW 4895000: port 0 idx 3 kind 0 @000000000000ce27 took 457 cycles (sent at cycle 32)
+SLOW 5085000: port 0 idx 4 kind 0 @0000000000008d40 took 475 cycles (sent at cycle 33)
+SLOW 5255000: port 0 idx 6 kind 0 @000000000000ceb8 took 488 cycles (sent at cycle 37)
+SLOW 5425000: port 0 idx 7 kind 0 @0000000000008e50 took 504 cycles (sent at cycle 38)
+SLOW 5595000: port 2 idx 7 kind 1 @0000000000014d54 took 526 cycles (sent at cycle 33)
+SLOW 5695000: port 1 idx 6 kind 0 @0000000000014d40 took 534 cycles (sent at cycle 35)
+SLOW 5765000: port 0 idx 5 kind 0 @000000000001ce3e took 541 cycles (sent at cycle 35)
+SLOW 5865000: port 1 idx 7 kind 0 @000000000001ce08 took 544 cycles (sent at cycle 42)
+SLOW 23165000: port 1 idx 7 kind 0 @0000000000010dbb took 402 cycles (sent at cycle 1914)
+SLOW 23335000: port 0 idx 5 kind 0 @0000000000020ef4 took 419 cycles (sent at cycle 1914)
+SLOW 23865000: port 2 idx 3 kind 1 @000000000000ce60 took 478 cycles (sent at cycle 1908)
+SLOW 24345000: VPU idx 0  load @0000000000010d40 took 529 cycles
+SLOW 24435000: port 2 idx 0 kind 1 @0000000000008e79 took 539 cycles (sent at cycle 1904)
+SLOW 24635000: port 0 idx 7 kind 0 @0000000000018dc2 took 547 cycles (sent at cycle 1916)
+SLOW 24835000: port 2 idx 5 kind 1 @0000000000004ec2 took 573 cycles (sent at cycle 1910)
+SLOW 25125000: VPU idx 4  load @0000000000004e40 took 601 cycles
+SLOW 25295000: VPU idx 1 store @000000000000cd40 took 622 cycles
+SLOW 25355000: port 0 idx 2 kind 0 @000000000001ce78 took 558 cycles (sent at cycle 1977)
+CASE TC239 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 1462 requests (LD 801, ST 332, LR 0, SC 0, AMO 45), 1462 answered; max latency per port: P0 688 P1 694 P2 685 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 139 37 26 55 21 98 387 415
+VPU: 142 vector loads, 142 vector stores, 284 answered; latency max 717, mean 231, 27 answers in exactly 4 cycles
+TEST PASSED: tb_hard_maint (1462 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 611100000 (1ps)
+...
+  ok: memory equals the reference: round of traffic and clean / flush
+progress: TC239 cycle 45000, 1140 sent, 1140 answered, idle
+  ok: memory equals the reference: round of traffic and clean / flush
+  ok: memory equals the reference: round of traffic and clean / flush
+  ok: memory equals the reference: round of traffic and clean / flush
+progress: TC239 cycle 50000, 1272 sent, 1265 answered, requests outstanding
+  ok: memory equals the reference: round of traffic and clean / flush
+  ok: memory equals the reference: round of traffic and clean / flush
+progress: TC239 cycle 55000, 1373 sent, 1373 answered, idle
+  ok: memory equals the reference: round of traffic and clean / flush
+  ok: memory equals the reference: round of traffic and clean / flush
+  ok: memory equals the reference: round of traffic and clean / flush
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+progress: TC239 cycle 60000, 1462 sent, 1462 answered, idle
+  ok: memory equals the reference: after the final flush
+CASE TC239 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 1462 requests (LD 801, ST 332, LR 0, SC 0, AMO 45), 1462 answered; max latency per port: P0 688 P1 694 P2 685 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 139 37 26 55 21 98 387 415
+VPU: 142 vector loads, 142 vector stores, 284 answered; latency max 717, mean 231, 27 answers in exactly 4 cycles
+TEST PASSED: tb_hard_maint (1462 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 611100000 (1ps)

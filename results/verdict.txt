@@ -1,0 +1,35 @@
+run=52163731140 commit=14584fce9be08c97e5e5bf548cf407433a786429
+new: results 200 passed 185 failed 15
+old: results 200 passed 185 failed 15
+failed on new:
+FAIL tb_hard_ecc TC=244 (161 s) dirty line with one wrong bit is evicted: memory must get the right data
+FAIL tb_hard_ecc TC=245 (119 s) dirty line with one wrong bit is flushed: memory must get the right data
+FAIL tb_hard_ecc TC=246 (141 s) dirty line with one wrong bit is cleaned: memory must get the right data
+FAIL tb_hard_ecc TC=247 (122 s) invalidate snoop of a dirty line with one wrong bit: right data
+FAIL tb_hard_ecc TC=248 (122 s) read snoop of a dirty line with one wrong bit: right data
+FAIL tb_hard_ecc TC=254 (119 s) tag bit of a dirty line wrong, then flush: written to the right address
+FAIL tb_hard_ecc TC=256 (118 s) dirty line, wrong tag bit, then a snoop: the dirty data is handed over
+FAIL tb_hard_ecc TC=258 (128 s) clean line with a wrong bit goes to the VC, is loaded and swapped back
+FAIL tb_hard_ecc TC=259 (128 s) two wrong bits in one dword of a dirty line, flushed: must be reported
+FAIL tb_hard_buserr TC=263 (166 s) AMO miss with a bus error: answered once, no write
+FAIL tb_hard_buserr TC=265 (166 s) vector load miss with a bus error: answered once
+FAIL tb_hard_buserr TC=266 (157 s) vector store miss with a bus error: answered once, as a write
+FAIL tb_hard_buserr TC=267 (3375 s) two vector stores of a bank fail, then 6 good ones: all are answered
+FAIL tb_hard_buserr TC=276 (166 s) store and AMO upgrades of shared lines fail: the old copy is not reused
+FAIL tb_hard_buserr TC=279 (298 s) one vector store fails in every bank, vector traffic goes on
+failed on old:
+FAIL tb_hard_ecc TC=244 (112 s) dirty line with one wrong bit is evicted: memory must get the right data
+FAIL tb_hard_ecc TC=245 (82 s) dirty line with one wrong bit is flushed: memory must get the right data
+FAIL tb_hard_ecc TC=246 (101 s) dirty line with one wrong bit is cleaned: memory must get the right data
+FAIL tb_hard_ecc TC=247 (90 s) invalidate snoop of a dirty line with one wrong bit: right data
+FAIL tb_hard_ecc TC=248 (90 s) read snoop of a dirty line with one wrong bit: right data
+FAIL tb_hard_ecc TC=254 (82 s) tag bit of a dirty line wrong, then flush: written to the right address
+FAIL tb_hard_ecc TC=256 (82 s) dirty line, wrong tag bit, then a snoop: the dirty data is handed over
+FAIL tb_hard_ecc TC=258 (87 s) clean line with a wrong bit goes to the VC, is loaded and swapped back
+FAIL tb_hard_ecc TC=259 (87 s) two wrong bits in one dword of a dirty line, flushed: must be reported
+FAIL tb_hard_buserr TC=263 (121 s) AMO miss with a bus error: answered once, no write
+FAIL tb_hard_buserr TC=265 (111 s) vector load miss with a bus error: answered once
+FAIL tb_hard_buserr TC=266 (108 s) vector store miss with a bus error: answered once, as a write
+FAIL tb_hard_buserr TC=267 (2965 s) two vector stores of a bank fail, then 6 good ones: all are answered
+FAIL tb_hard_buserr TC=276 (113 s) store and AMO upgrades of shared lines fail: the old copy is not reused
+FAIL tb_hard_buserr TC=279 (218 s) one vector store fails in every bank, vector traffic goes on

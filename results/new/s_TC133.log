@@ -1,0 +1,32 @@
+case selected at run time: TC133
+=== TC133: read and invalidate snoops while a clean walks over dirty lines (cycle 25) ===
+CASE TC133 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 288 requests (LD 144, ST 144, LR 0, SC 0, AMO 0), 288 answered; max latency per port: P0 9 P1 87 P2 43 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 37 12 23 94 0 115 7 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_snoop (288 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 146140000 (1ps)
+...
+case selected at run time: TC133
+=== TC133: read and invalidate snoops while a clean walks over dirty lines (cycle 25) ===
+  ok: memory equals the reference: a clean with snoops in between
+  ok: memory equals the reference: a clean with snoops in between
+progress: TC133 cycle 5000, 105 sent, 104 answered, requests outstanding
+  ok: memory equals the reference: a clean with snoops in between
+  ok: memory equals the reference: a clean with snoops in between
+progress: TC133 cycle 10000, 216 sent, 216 answered, idle
+  ok: memory equals the reference: a clean with snoops in between
+  ok: memory equals the reference: a clean with snoops in between
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC133 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 288 requests (LD 144, ST 144, LR 0, SC 0, AMO 0), 288 answered; max latency per port: P0 9 P1 87 P2 43 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 37 12 23 94 0 115 7 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_snoop (288 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 146140000 (1ps)

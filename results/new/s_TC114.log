@@ -1,0 +1,55 @@
+case selected at run time: TC114
+=== TC114: one line written, pushed out to L2 and fetched again, 40 rounds (cycle 25) ===
+SLOW 33785000: port 1 idx 4 kind 0 @000000000002d6c0 took 2688 cycles (sent at cycle 690)
+SLOW 33985000: port 1 idx 5 kind 0 @00000000000356c0 took 2706 cycles (sent at cycle 692)
+SLOW 34195000: port 0 idx 5 kind 0 @00000000000316c0 took 2728 cycles (sent at cycle 691)
+SLOW 34395000: port 0 idx 6 kind 0 @00000000000396c0 took 2746 cycles (sent at cycle 693)
+SLOW 34575000: port 2 idx 0 kind 1 @00000000000056d8 took 2760 cycles (sent at cycle 697)
+SLOW 64675000: port 1 idx 4 kind 0 @000000000002d6c0 took 2721 cycles (sent at cycle 3746)
+SLOW 64885000: port 1 idx 5 kind 0 @00000000000356c0 took 2711 cycles (sent at cycle 3777)
+SLOW 65075000: port 2 idx 0 kind 1 @00000000000056e8 took 2723 cycles (sent at cycle 3784)
+SLOW 65305000: port 0 idx 5 kind 0 @00000000000316c0 took 2754 cycles (sent at cycle 3776)
+SLOW 65505000: port 0 idx 6 kind 0 @00000000000396c0 took 2772 cycles (sent at cycle 3778)
+SLOW 95485000: port 1 idx 4 kind 0 @000000000002d6c0 took 2688 cycles (sent at cycle 6860)
+SLOW 95705000: port 0 idx 5 kind 0 @00000000000316c0 took 2705 cycles (sent at cycle 6865)
+SLOW 95875000: port 0 idx 6 kind 0 @00000000000396c0 took 2720 cycles (sent at cycle 6867)
+SLOW 96045000: port 1 idx 5 kind 0 @00000000000356c0 took 2738 cycles (sent at cycle 6866)
+SLOW 96235000: port 2 idx 0 kind 1 @00000000000056f8 took 2748 cycles (sent at cycle 6875)
+SLOW 126195000: port 0 idx 4 kind 0 @00000000000296c0 took 2694 cycles (sent at cycle 9925)
+SLOW 126365000: port 0 idx 5 kind 0 @00000000000316c0 took 2698 cycles (sent at cycle 9938)
+SLOW 126555000: port 1 idx 4 kind 0 @000000000002d6c0 took 2730 cycles (sent at cycle 9925)
+SLOW 126755000: port 1 idx 5 kind 0 @00000000000356c0 took 2736 cycles (sent at cycle 9939)
+SLOW 126925000: port 0 idx 6 kind 0 @00000000000396c0 took 2752 cycles (sent at cycle 9940)
+CASE TC114 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 600 requests (LD 560, ST 40, LR 0, SC 0, AMO 0), 600 answered; max latency per port: P0 2773 P1 2781 P2 2778 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 38 0 44 372 146
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_evict (600 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 609640000 (1ps)
+...
+SLOW 126555000: port 1 idx 4 kind 0 @000000000002d6c0 took 2730 cycles (sent at cycle 9925)
+SLOW 126755000: port 1 idx 5 kind 0 @00000000000356c0 took 2736 cycles (sent at cycle 9939)
+SLOW 126925000: port 0 idx 6 kind 0 @00000000000396c0 took 2752 cycles (sent at cycle 9940)
+progress: TC114 cycle 15000, 166 sent, 161 answered, requests outstanding
+progress: TC114 cycle 20000, 226 sent, 220 answered, requests outstanding
+progress: TC114 cycle 25000, 256 sent, 253 answered, requests outstanding
+progress: TC114 cycle 30000, 316 sent, 311 answered, requests outstanding
+progress: TC114 cycle 35000, 376 sent, 370 answered, requests outstanding
+progress: TC114 cycle 40000, 406 sent, 401 answered, requests outstanding
+progress: TC114 cycle 45000, 466 sent, 460 answered, requests outstanding
+progress: TC114 cycle 50000, 511 sent, 501 answered, requests outstanding
+progress: TC114 cycle 55000, 556 sent, 551 answered, requests outstanding
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+progress: TC114 cycle 60000, 600 sent, 600 answered, idle
+  ok: memory equals the reference: after the final flush
+CASE TC114 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 600 requests (LD 560, ST 40, LR 0, SC 0, AMO 0), 600 answered; max latency per port: P0 2773 P1 2781 P2 2778 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 38 0 44 372 146
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_evict (600 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 609640000 (1ps)

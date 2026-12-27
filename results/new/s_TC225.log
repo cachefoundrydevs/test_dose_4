@@ -1,0 +1,48 @@
+case selected at run time: TC225
+=== TC225: requests offered in every cycle of a flush: held by stop or answered (cycle 25) ===
+SLOW 4895000: port 2 idx 6 kind 1 @0000000000016354 took 457 cycles (sent at cycle 32)
+SLOW 5065000: port 2 idx 4 kind 1 @00000000000124d0 took 477 cycles (sent at cycle 29)
+SLOW 5525000: VPU idx 4  load @000000000000e4c0 took 505 cycles
+SLOW 6155000: port 1 idx 7 kind 0 @00000000000123c0 took 578 cycles (sent at cycle 37)
+SLOW 6435000: port 2 idx 0 kind 4 @000000000000a4c8 took 586 cycles (sent at cycle 57)
+SLOW 6495000: VPU idx 1  load @00000000000064c0 took 429 cycles
+SLOW 6945000: port 1 idx 0 kind 0 @000000000001a4d0 took 504 cycles (sent at cycle 190)
+  flush under traffic: about 2400 cycles
+SLOW 42955000: port 0 idx 7 kind 0 @0000000000012344 took 419 cycles (sent at cycle 3876)
+  flush under traffic: about 1900 cycles
+  flush under traffic: about 2000 cycles
+SLOW 82815000: port 2 idx 0 kind 4 @0000000000006408 took 470 cycles (sent at cycle 7811)
+  flush under traffic: about 1800 cycles
+CASE TC225 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 4252 requests (LD 2476, ST 924, LR 0, SC 0, AMO 150), 4252 answered; max latency per port: P0 419 P1 578 P2 586 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 416 186 242 312 627 1122 596 49
+VPU: 341 vector loads, 361 vector stores, 702 answered; latency max 505, mean 50, 70 answers in exactly 4 cycles
+TEST PASSED: tb_hard_maint (4252 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 103260000 (1ps)
+...
+SLOW 6945000: port 1 idx 0 kind 0 @000000000001a4d0 took 504 cycles (sent at cycle 190)
+  flush under traffic: about 2400 cycles
+  ok: the flush ended under offered traffic (limit 20000 cycles)
+SLOW 42955000: port 0 idx 7 kind 0 @0000000000012344 took 419 cycles (sent at cycle 3876)
+  flush under traffic: about 1900 cycles
+  ok: the flush ended under offered traffic (limit 20000 cycles)
+progress: TC225 cycle 5000, 2415 sent, 2391 answered, requests outstanding
+  flush under traffic: about 2000 cycles
+  ok: the flush ended under offered traffic (limit 20000 cycles)
+SLOW 82815000: port 2 idx 0 kind 4 @0000000000006408 took 470 cycles (sent at cycle 7811)
+  flush under traffic: about 1800 cycles
+  ok: the flush ended under offered traffic (limit 20000 cycles)
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+progress: TC225 cycle 10000, 4252 sent, 4252 answered, idle
+  ok: memory equals the reference: after the final flush
+CASE TC225 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 4252 requests (LD 2476, ST 924, LR 0, SC 0, AMO 150), 4252 answered; max latency per port: P0 419 P1 578 P2 586 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 416 186 242 312 627 1122 596 49
+VPU: 341 vector loads, 361 vector stores, 702 answered; latency max 505, mean 50, 70 answers in exactly 4 cycles
+TEST PASSED: tb_hard_maint (4252 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 103260000 (1ps)

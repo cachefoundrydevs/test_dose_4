@@ -1,0 +1,32 @@
+case selected at run time: TC245
+=== TC245: dirty line with one wrong bit is flushed: memory must get the right data (cycle 25) ===
+  differs: 00005f00 memory 30 reference 38
+  differs: 00006049 memory 15 reference 17
+  differs: 00006191 memory ec reference 6c
+  differs: 000062da memory 3d reference 1d
+ERROR: memory differs in 4 bytes: after the final flush
+CASE TC245 FAIL (1 errors)
+spec cases: 1 run, 0 passed, 1 failed
+  failed: TC245
+stats: 4 requests (LD 0, ST 4, LR 0, SC 0, AMO 0), 4 answered; max latency per port: P0 0 P1 0 P2 33 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 4 0 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST FAILED: tb_hard_ecc (1 errors)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 16850000 (1ps)
+...
+case selected at run time: TC245
+=== TC245: dirty line with one wrong bit is flushed: memory must get the right data (cycle 25) ===
+  differs: 00005f00 memory 30 reference 38
+  differs: 00006049 memory 15 reference 17
+  differs: 00006191 memory ec reference 6c
+  differs: 000062da memory 3d reference 1d
+ERROR: memory differs in 4 bytes: after the final flush
+CASE TC245 FAIL (1 errors)
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 0 passed, 1 failed
+  failed: TC245
+stats: 4 requests (LD 0, ST 4, LR 0, SC 0, AMO 0), 4 answered; max latency per port: P0 0 P1 0 P2 33 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 4 0 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST FAILED: tb_hard_ecc (1 errors)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 16850000 (1ps)

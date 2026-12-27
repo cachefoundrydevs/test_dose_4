@@ -1,0 +1,55 @@
+case selected at run time: TC282
+=== TC282: stores only, one bank, 20 tags, memory writes stalled by turns (cycle 25) ===
+SLOW 11345000: port 2 idx 2 kind 1 @0000000000008e24 took 414 cycles (sent at cycle 720)
+SLOW 11895000: port 0 idx 1 kind 0 @000000000003ce1c took 425 cycles (sent at cycle 764)
+SLOW 12095000: port 2 idx 1 kind 1 @0000000000048e10 took 449 cycles (sent at cycle 760)
+SLOW 12455000: port 2 idx 4 kind 1 @0000000000050e2c took 495 cycles (sent at cycle 750)
+SLOW 12555000: port 1 idx 2 kind 0 @0000000000050e0c took 490 cycles (sent at cycle 765)
+SLOW 12605000: VPU idx 0 store @0000000000004e00 took 495 cycles
+SLOW 12625000: port 0 idx 2 kind 0 @0000000000020f30 took 461 cycles (sent at cycle 801)
+SLOW 14075000: port 2 idx 3 kind 1 @000000000002ce28 took 637 cycles (sent at cycle 770)
+SLOW 15975000: port 2 idx 2 kind 1 @0000000000010e28 took 433 cycles (sent at cycle 1164)
+SLOW 16155000: port 1 idx 0 kind 0 @0000000000028e0a took 442 cycles (sent at cycle 1173)
+SLOW 17245000: port 2 idx 1 kind 1 @0000000000048e28 took 462 cycles (sent at cycle 1262)
+SLOW 19235000: port 2 idx 0 kind 1 @0000000000018f0a took 411 cycles (sent at cycle 1512)
+SLOW 19675000: port 0 idx 0 kind 0 @0000000000050f2c took 453 cycles (sent at cycle 1514)
+SLOW 19775000: port 0 idx 1 kind 0 @0000000000050f34 took 455 cycles (sent at cycle 1522)
+SLOW 19925000: VPU idx 0 store @000000000004cf00 took 445 cycles
+SLOW 22045000: VPU idx 1 store @0000000000030f00 took 585 cycles
+SLOW 22695000: port 2 idx 2 kind 1 @000000000002cf14 took 671 cycles (sent at cycle 1598)
+SLOW 23285000: port 0 idx 2 kind 0 @000000000001cf16 took 445 cycles (sent at cycle 1883)
+SLOW 23475000: port 2 idx 5 kind 1 @0000000000010f30 took 454 cycles (sent at cycle 1893)
+SLOW 24265000: VPU idx 2 store @0000000000004f00 took 526 cycles
+CASE TC282 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 222 requests (LD 86, ST 98, LR 0, SC 0, AMO 0), 222 answered; max latency per port: P0 586 P1 547 P2 785 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 1 2 8 75 98
+VPU: 0 vector loads, 38 vector stores, 38 answered; latency max 732, mean 323, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_storm (222 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 67000000 (1ps)
+...
+SLOW 15975000: port 2 idx 2 kind 1 @0000000000010e28 took 433 cycles (sent at cycle 1164)
+SLOW 16155000: port 1 idx 0 kind 0 @0000000000028e0a took 442 cycles (sent at cycle 1173)
+SLOW 17245000: port 2 idx 1 kind 1 @0000000000048e28 took 462 cycles (sent at cycle 1262)
+SLOW 19235000: port 2 idx 0 kind 1 @0000000000018f0a took 411 cycles (sent at cycle 1512)
+SLOW 19675000: port 0 idx 0 kind 0 @0000000000050f2c took 453 cycles (sent at cycle 1514)
+SLOW 19775000: port 0 idx 1 kind 0 @0000000000050f34 took 455 cycles (sent at cycle 1522)
+SLOW 19925000: VPU idx 0 store @000000000004cf00 took 445 cycles
+SLOW 22045000: VPU idx 1 store @0000000000030f00 took 585 cycles
+SLOW 22695000: port 2 idx 2 kind 1 @000000000002cf14 took 671 cycles (sent at cycle 1598)
+SLOW 23285000: port 0 idx 2 kind 0 @000000000001cf16 took 445 cycles (sent at cycle 1883)
+SLOW 23475000: port 2 idx 5 kind 1 @0000000000010f30 took 454 cycles (sent at cycle 1893)
+SLOW 24265000: VPU idx 2 store @0000000000004f00 took 526 cycles
+progress: TC282 cycle 5000, 222 sent, 215 answered, requests outstanding
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC282 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 222 requests (LD 86, ST 98, LR 0, SC 0, AMO 0), 222 answered; max latency per port: P0 586 P1 547 P2 785 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 1 2 8 75 98
+VPU: 0 vector loads, 38 vector stores, 38 answered; latency max 732, mean 323, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_storm (222 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 67000000 (1ps)

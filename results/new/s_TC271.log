@@ -1,0 +1,35 @@
+case selected at run time: TC271
+=== TC271: failed read into a set full of dirty lines: nothing is evicted or lost (cycle 25) ===
+CASE TC271 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 20 requests (LD 4, ST 16, LR 0, SC 0, AMO 0), 20 answered; max latency per port: P0 34 P1 0 P2 39 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 20 0 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_buserr (20 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 24981000 (1ps)
+...
+  ok: the dirty lines are still in the cache
+  ok: the dirty lines are still in the cache
+  ok: the dirty lines are still in the cache
+  ok: the dirty lines are still in the cache
+  ok: the dirty lines are still in the cache
+  ok: the dirty lines are still in the cache
+  ok: the dirty lines are still in the cache
+  ok: the dirty lines are still in the cache
+  ok: the dirty lines are still in the cache
+  ok: the dirty lines are still in the cache
+  ok: the dirty lines are still in the cache
+  ok: the dirty lines are still in the cache
+  ok: the dirty lines are still in the cache
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC271 PASS
+  ok: the injected bus error set mem_err
+spec cases: 1 run, 1 passed, 0 failed
+stats: 20 requests (LD 4, ST 16, LR 0, SC 0, AMO 0), 20 answered; max latency per port: P0 34 P1 0 P2 39 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 20 0 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_buserr (20 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 24981000 (1ps)

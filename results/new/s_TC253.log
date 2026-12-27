@@ -1,0 +1,35 @@
+case selected at run time: TC253
+=== TC253: dirty line, wrong tag bit: load, store, AMO, vector load find the line (cycle 25) ===
+CASE TC253 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 24 requests (LD 3, ST 15, LR 0, SC 0, AMO 3), 24 answered; max latency per port: P0 9 P1 0 P2 37 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 9 0 12 0 0
+VPU: 3 vector loads, 0 vector stores, 3 answered; latency max 9, mean 9, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_ecc (24 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 22460000 (1ps)
+...
+=== TC253: dirty line, wrong tag bit: load, store, AMO, vector load find the line (cycle 25) ===
+  ok: no false miss
+  ok: no false miss
+  ok: no false miss
+  ok: no false miss
+  ok: no false miss
+  ok: no false miss
+  ok: no false miss
+  ok: no false miss
+  ok: no false miss
+  ok: no false miss
+  ok: no false miss
+  ok: no false miss
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC253 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 24 requests (LD 3, ST 15, LR 0, SC 0, AMO 3), 24 answered; max latency per port: P0 9 P1 0 P2 37 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 9 0 12 0 0
+VPU: 3 vector loads, 0 vector stores, 3 answered; latency max 9, mean 9, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_ecc (24 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 22460000 (1ps)

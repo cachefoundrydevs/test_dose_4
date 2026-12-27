@@ -1,0 +1,35 @@
+case selected at run time: TC175
+=== TC175: LR, clean, SC: outcome free, line stays right; LR, flush, SC fails (cycle 25) ===
+  SC failed: SC after clean / flush
+  SC failed: SC after clean / flush
+  SC failed: SC after clean / flush
+  SC failed: SC after clean / flush
+CASE TC175 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 16 requests (LD 4, ST 4, LR 4, SC 4, AMO 0), 16 answered; max latency per port: P0 34 P1 0 P2 35 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 6 0 0 4 0 6 0 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_lrsc (16 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 69440000 (1ps)
+...
+case selected at run time: TC175
+=== TC175: LR, clean, SC: outcome free, line stays right; LR, flush, SC fails (cycle 25) ===
+  SC failed: SC after clean / flush
+  SC failed: SC after clean / flush
+  ok: SC after clean / flush
+  SC failed: SC after clean / flush
+progress: TC175 cycle 5000, 14 sent, 14 answered, idle
+  SC failed: SC after clean / flush
+  ok: SC after clean / flush
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC175 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 16 requests (LD 4, ST 4, LR 4, SC 4, AMO 0), 16 answered; max latency per port: P0 34 P1 0 P2 35 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 6 0 0 4 0 6 0 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_lrsc (16 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 69440000 (1ps)

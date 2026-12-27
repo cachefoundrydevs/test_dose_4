@@ -1,0 +1,55 @@
+case selected at run time: TC297
+=== TC297: ports idle and busy by turns: 30 cycles full, 30 cycles nothing (cycle 25) ===
+SLOW 4875000: port 1 idx 3 kind 0 @000000000000bc8c took 459 cycles (sent at cycle 28)
+SLOW 5525000: VPU idx 2 store @0000000000033c00 took 525 cycles
+SLOW 5625000: port 0 idx 4 kind 0 @000000000001bc06 took 533 cycles (sent at cycle 29)
+SLOW 6165000: port 2 idx 4 kind 1 @000000000000bbf8 took 587 cycles (sent at cycle 29)
+SLOW 6465000: VPU idx 4  load @0000000000023b00 took 617 cycles
+SLOW 6555000: port 0 idx 2 kind 0 @000000000000fbf8 took 569 cycles (sent at cycle 86)
+SLOW 6825000: port 2 idx 7 kind 4 @000000000001fb6c took 650 cycles (sent at cycle 32)
+SLOW 7035000: VPU idx 6 store @0000000000033b40 took 493 cycles
+SLOW 7085000: VPU idx 0  load @0000000000033b40 took 410 cycles
+SLOW 7305000: port 2 idx 3 kind 1 @000000000001fc1c took 702 cycles (sent at cycle 28)
+SLOW 7405000: port 2 idx 5 kind 1 @000000000001fc10 took 710 cycles (sent at cycle 30)
+SLOW 7455000: port 1 idx 6 kind 0 @000000000001fc26 took 714 cycles (sent at cycle 31)
+SLOW 7775000: port 2 idx 6 kind 4 @0000000000013b0c took 447 cycles (sent at cycle 330)
+SLOW 8955000: port 1 idx 5 kind 0 @000000000000bb72 took 802 cycles (sent at cycle 93)
+SLOW 9225000: VPU idx 7 store @0000000000017c00 took 889 cycles
+SLOW 9325000: port 0 idx 1 kind 0 @000000000000bc12 took 663 cycles (sent at cycle 269)
+SLOW 9865000: VPU idx 1  load @0000000000027b00 took 450 cycles
+SLOW 11335000: port 1 idx 2 kind 0 @000000000002bc3a took 559 cycles (sent at cycle 574)
+SLOW 11765000: VPU idx 3  load @000000000001bc40 took 695 cycles
+SLOW 11775000: port 1 idx 3 kind 0 @000000000001bc44 took 664 cycles (sent at cycle 513)
+CASE TC297 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 724 requests (LD 393, ST 134, LR 0, SC 0, AMO 14), 724 answered; max latency per port: P0 754 P1 1116 P2 1478 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 56 15 12 17 36 51 152 202
+VPU: 99 vector loads, 84 vector stores, 183 answered; latency max 1021, mean 203, 16 answers in exactly 4 cycles
+TEST PASSED: tb_hard_storm (724 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 85180000 (1ps)
+...
+SLOW 7085000: VPU idx 0  load @0000000000033b40 took 410 cycles
+SLOW 7305000: port 2 idx 3 kind 1 @000000000001fc1c took 702 cycles (sent at cycle 28)
+SLOW 7405000: port 2 idx 5 kind 1 @000000000001fc10 took 710 cycles (sent at cycle 30)
+SLOW 7455000: port 1 idx 6 kind 0 @000000000001fc26 took 714 cycles (sent at cycle 31)
+SLOW 7775000: port 2 idx 6 kind 4 @0000000000013b0c took 447 cycles (sent at cycle 330)
+SLOW 8955000: port 1 idx 5 kind 0 @000000000000bb72 took 802 cycles (sent at cycle 93)
+SLOW 9225000: VPU idx 7 store @0000000000017c00 took 889 cycles
+SLOW 9325000: port 0 idx 1 kind 0 @000000000000bc12 took 663 cycles (sent at cycle 269)
+SLOW 9865000: VPU idx 1  load @0000000000027b00 took 450 cycles
+SLOW 11335000: port 1 idx 2 kind 0 @000000000002bc3a took 559 cycles (sent at cycle 574)
+SLOW 11765000: VPU idx 3  load @000000000001bc40 took 695 cycles
+SLOW 11775000: port 1 idx 3 kind 0 @000000000001bc44 took 664 cycles (sent at cycle 513)
+progress: TC297 cycle 5000, 579 sent, 551 answered, requests outstanding
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC297 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 724 requests (LD 393, ST 134, LR 0, SC 0, AMO 14), 724 answered; max latency per port: P0 754 P1 1116 P2 1478 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 56 15 12 17 36 51 152 202
+VPU: 99 vector loads, 84 vector stores, 183 answered; latency max 1021, mean 203, 16 answers in exactly 4 cycles
+TEST PASSED: tb_hard_storm (724 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 85180000 (1ps)

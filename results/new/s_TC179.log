@@ -1,0 +1,43 @@
+case selected at run time: TC179
+=== TC179: LR of a line that sits dirty in the VC, then SC (cycle 25) ===
+  SC succeeded: SC after an LR from the VC
+  SC succeeded: SC after an LR from the VC
+  SC succeeded: SC after an LR from the VC
+  SC succeeded: SC after an LR from the VC
+  SC succeeded: SC after an LR from the VC
+  SC succeeded: SC after an LR from the VC
+  SC succeeded: SC after an LR from the VC
+  SC succeeded: SC after an LR from the VC
+CASE TC179 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 64 requests (LD 0, ST 48, LR 8, SC 8, AMO 0), 64 answered; max latency per port: P0 18 P1 0 P2 40 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 8 0 0 0 8 48 0 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_lrsc (64 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 38830000 (1ps)
+...
+  ok: SC after an LR from the VC
+  ok: the LR brought the line back into the cache
+  SC succeeded: SC after an LR from the VC
+  ok: SC after an LR from the VC
+  ok: the LR brought the line back into the cache
+  SC succeeded: SC after an LR from the VC
+  ok: SC after an LR from the VC
+  ok: the LR brought the line back into the cache
+  SC succeeded: SC after an LR from the VC
+  ok: SC after an LR from the VC
+  ok: the LR brought the line back into the cache
+  SC succeeded: SC after an LR from the VC
+  ok: SC after an LR from the VC
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC179 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 64 requests (LD 0, ST 48, LR 8, SC 8, AMO 0), 64 answered; max latency per port: P0 18 P1 0 P2 40 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 8 0 0 0 8 48 0 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_lrsc (64 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 38830000 (1ps)

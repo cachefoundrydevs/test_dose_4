@@ -1,0 +1,24 @@
+case selected at run time: TC108
+=== TC108: loads of every size and vector loads from slots queued for write-back (cycle 25) ===
+CASE TC108 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 53 requests (LD 32, ST 13, LR 0, SC 0, AMO 0), 53 answered; max latency per port: P0 31 P1 23 P2 231 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 1 1 2 8 17 15 1 0
+VPU: 8 vector loads, 0 vector stores, 8 answered; latency max 22, mean 13, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_evict (53 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 22750000 (1ps)
+...
+case selected at run time: TC108
+=== TC108: loads of every size and vector loads from slots queued for write-back (cycle 25) ===
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC108 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 53 requests (LD 32, ST 13, LR 0, SC 0, AMO 0), 53 answered; max latency per port: P0 31 P1 23 P2 231 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 1 1 2 8 17 15 1 0
+VPU: 8 vector loads, 0 vector stores, 8 answered; latency max 22, mean 13, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_evict (53 requests, seed 1)
+/tmp/w/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 22750000 (1ps)
