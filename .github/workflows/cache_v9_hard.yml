@@ -1,0 +1,51 @@
+name: cache_v9_hard
+# The 200 hard corner cases (tb_hard_*, TC101 - TC300) on cache_v9_wait_fix/stuck/rtl (cache_v9 + TC36 fix, "new") and on cache_v9/rtl ("old").
+# No RTL file is changed. Results: branch results-cache-v9-hard.
+on:
+  push:
+    branches: [claude/fix-v9-tests]
+    paths: ['.github/workflows/cache_v9_hard.yml']
+permissions:
+  contents: write
+jobs:
+  sim:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        rtl: [new, old]
+        bench: [evict, snoop, order, lrsc, amo, vpu, maint, ecc, buserr, storm]
+    steps:
+      - run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq iverilog > /dev/null
+      - name: run
+        run: |
+          S=cache_v8_nc_free; W=/tmp/w; mkdir -p $W && cp -r $S/cache_for_vivado $S/wrapper $S/L2_port_arbiter $W/
+          if [ ${{ matrix.rtl }} = new ]; then cp -r cache_v9_wait_fix/stuck/rtl $W/rtl; else cp -r cache_v9/rtl $W/rtl; fi
+          V8=$PWD/cache_v8 JOBS=4 TIMEOUT=9000 OUT=/tmp/out timeout 340m bash $W/cache_for_vivado/scripts/run_hard.sh ${{ matrix.bench }} || true
+          cd /tmp/out; for f in TC*.log; do r=${f%.log}.res; [ -s $r ] || echo "FAIL tb_hard_${{ matrix.bench }} TC=${f//[!0-9]/} (stopped by the job limit)" > $r
+            { grep -vE '^  ok:|^progress' $f | head -n 150; echo ...; tail -n 25 $f; } > s_$f; rm $f; done; rm -f *.vvp files_sim.f
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hard-${{ matrix.rtl }}-${{ matrix.bench }}
+          path: /tmp/out
+  publish:
+    needs: sim
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/art
+      - run: |
+          mkdir -p /tmp/res; for v in new old; do mkdir -p /tmp/res/$v; for a in /tmp/art/hard-$v-*; do cp $a/* /tmp/res/$v/; done; cat /tmp/res/$v/*.res | sort -t= -k2 -n > /tmp/res/summary_$v.txt; done
+          cd /tmp/res; { echo "run=${{ github.run_id }} commit=${{ github.sha }}"
+            for v in new old; do echo "$v: results $(wc -l < summary_$v.txt) passed $(grep -c ^PASS summary_$v.txt) failed $(grep -c ^FAIL summary_$v.txt)"; done
+            echo "failed on new:"; grep ^FAIL summary_new.txt; echo "failed on old:"; grep ^FAIL summary_old.txt; } | tee verdict.txt >> $GITHUB_STEP_SUMMARY || true
+          cd $GITHUB_WORKSPACE; git config user.name tester && git config user.email tester@users.noreply.github.com
+          B=results-cache-v9-hard; git checkout --orphan $B && git rm -rf . > /dev/null 2>&1 || true
+          mkdir -p results && cp -r /tmp/res/. results/ && git add -f results && git commit -q -m "cache_v9_hard run ${{ github.run_id }} [skip ci]" && git push -f origin $B
