@@ -3,6 +3,7 @@
 // TC101 - TC120: victim cache, swaps and write-backs under stalled memory channels.
 module tb_hard_evict;
 `include "tb_hard_common.vh"
+    integer late;                              // TC115: bit i = line i is at the write port
     // full set of dirty lines (tags 1..WAYS) with n more dirty lines (tags 1 .. n) already pushed into the victim cache
     task setup_vc; input integer n, s, b; fill(1, WAYS + n, s, b, 1'b1); endtask
     task run_case;
@@ -65,11 +66,18 @@ module tb_hard_evict;
             ticks(40);
             st(A(1, 0, 0), rv(0)); st(A(2, 0, 0), rv(0)); am(OP_MAXU, 2'd3, A(3, 0, 0), rv(0));
             ticks(100); check(total_out > 0, "the misses are held"); stall_ar(0); fin; end
-        110: begin case_begin(n, "all miss entries busy: loads of VC lines are answered without a swap");
+        110: begin case_begin(n, "8 misses fill the bank: a VC load waits; with 7 it is answered at once");
+            // 8 misses hold all 8 tracker seats of the bank as well, so nothing new gets in. One seat free: a VC line needs no miss entry.
             setup_vc(3, 0, 1); quiesce(10); stall_ar(1);
             for (i = 0; i < MSHR; i = i + 1) vl(A(20 + i, 1 + i % 3, 1));
+            ticks(60); check(dut.u_dcache.g_bank[1].u_bank.tracker_free_cnt == 0, "setup: the bank has no free tracker seat");
+            ld(0, A(1, 0, 1)); ticks(200); check(n_out[0] == 1, "the VC load waits while the bank is full");
+            stall_ar(0); quiesce(20); check(n_out[0] == 0, "it is answered after the misses");
+            for (i = 2; i <= 3; i = i + 1) begin where(A(i, 0, 1)); check(f_vc >= 0, "setup: the line is in the VC"); end
+            stall_ar(1);
+            for (i = 0; i < LSU_BUF - 1; i = i + 1) vl(A(30 + i, 1 + i % 3, 1));
             ticks(60);
-            for (i = 1; i <= 3; i = i + 1) begin ldw(A(i, 0, 1)); check(latency_of(e) < 60, "a VC load is answered while no miss entry is free"); end
+            for (i = 2; i <= 3; i = i + 1) begin ldw(A(i, 0, 1)); check(latency_of(e) < 60, "a VC load is answered while 7 misses wait"); end
             stall_ar(0); fin; end
         111: begin case_begin(n, "clean lines only: 6 x VC lines through one set, every one read back");
             writes_seen = l2_writeback_count;
@@ -92,9 +100,15 @@ module tb_hard_evict;
                 ld(0, A(1, 0, 3) + 8 * (i % 8)); ticks(i % 7);
             end fin; end
         115: begin case_begin(n, "VC full, writes stalled, every slot asked back by a store at once");
-            stall_w(1); fill(1, WAYS + VCS, 0, 0, 1'b1); ticks(20);
-            for (i = 1; i <= VCS; i = i + 1) st(A(i, 0, 0) + 48, rv(0));
-            ticks(300); check(total_out == 0, "the swaps need no write channel"); stall_w(0); fin; end
+            // Stores of one bank stay in order: a store to a line at the write port waits for the write answer and holds the later ones.
+            // So the lines that are only queued come first: they are swapped back without the write channel. The others follow and wait.
+            stall_w(1); fill(1, WAYS + VCS, 0, 0, 1'b1); ticks(20); k = 0; late = 0;
+            for (i = 1; i <= VCS; i = i + 1) begin where(A(i, 0, 0)); if (f_vc >= 0 && f_vcfly) begin k = k + 1; late = late | (1 << i); end end
+            check(k > 0 && k < VCS, "setup: some write-backs are at the port, not all");
+            for (i = 1; i <= VCS; i = i + 1) if (!late[i]) st(A(i, 0, 0) + 48, rv(0));
+            tick; ticks(300); check(total_out == 0, "queued lines are swapped back while writes are stalled");
+            for (i = 1; i <= VCS; i = i + 1) if (late[i]) st(A(i, 0, 0) + 48, rv(0));
+            tick; ticks(300); check(total_out == k, "stores to lines at the write port wait"); stall_w(0); fin; end
         116: begin case_begin(n, "a hot line is hit every 3 cycles while its set is thrashed");
             stw(A(1, 0, 2), rv(0)); window_reset;
             for (i = 0; i < 300; i = i + 1) begin

@@ -72,11 +72,32 @@
     endtask
 
     // ---------------------------------------------------------------- memory channel stalls (the model and the cache see the same pin)
-    task stall_w; input on; if (on) begin force u_mem.awready = 1'b0; force u_mem.wready = 1'b0; end
-                            else    begin release u_mem.awready; release u_mem.wready; end endtask
-    task stall_b; input on; if (on) force u_mem.bvalid = 1'b0; else release u_mem.bvalid; endtask
-    task stall_ar; input on; if (on) force u_mem.arready = 1'b0; else release u_mem.arready; endtask
-    task stall_r; input on; if (on) force u_mem.rvalid = 1'b0; else release u_mem.rvalid; endtask
+    task stall_w; input on; if (on) begin st_on[0] = 1'b1; force u_mem.awready = 1'b0; force u_mem.wready = 1'b0; end
+                            else    begin st_on[0] = 1'b0; release u_mem.awready; release u_mem.wready; end endtask
+    task stall_b; input on; if (on) begin st_on[1] = 1'b1; force u_mem.bvalid = 1'b0; end else begin st_on[1] = 1'b0; release u_mem.bvalid; end endtask
+    task stall_ar; input on; if (on) begin st_on[2] = 1'b1; force u_mem.arready = 1'b0; end else begin st_on[2] = 1'b0; release u_mem.arready; end endtask
+    task stall_r; input on; if (on) begin st_on[3] = 1'b1; force u_mem.rvalid = 1'b0; end else begin st_on[3] = 1'b0; release u_mem.rvalid; end endtask
+
+    // no stall lasts for ever: a case may wait for something that needs the stalled channel, so after STALL_MAX cycles it is released.
+    // The same for a port whose answers are not taken.
+    localparam STALL_MAX = 2500;
+    integer st_age = 0, sp, st_released = 0;
+    integer re_age [0:PORTS];
+    initial for (sp = 0; sp <= PORTS; sp = sp + 1) re_age[sp] = 0;
+    reg  [3:0] st_on = 4'd0;
+    always @(negedge clk) begin : stall_limit_proc
+        st_age = (st_on != 0) ? st_age + 1 : 0;
+        if (st_age > STALL_MAX) begin
+            release u_mem.awready; release u_mem.wready; release u_mem.bvalid; release u_mem.arready; release u_mem.rvalid;
+            st_on = 4'd0; st_released = st_released + 1;
+        end
+        for (sp = 0; sp < PORTS; sp = sp + 1) begin
+            re_age[sp] = read_enable[sp] ? 0 : re_age[sp] + 1;
+            if (re_age[sp] > STALL_MAX) read_enable[sp] = 1'b1;
+        end
+        re_age[PORTS] = vread_enable ? 0 : re_age[PORTS] + 1;
+        if (re_age[PORTS] > STALL_MAX) vread_enable = 1'b1;
+    end
 
     // ---------------------------------------------------------------- bus errors: read bursts of the listed lines / the next write answer
     localparam ERRN = 8;
@@ -254,6 +275,7 @@
     wire [LW-1:0]        v_data  [0:NB*WAYS-1];
     wire [2:0]           v_vcst  [0:NB*VCS-1];
     wire                 v_vcdirty [0:NB*VCS-1];
+    wire                 v_vcfly [0:NB*VCS-1];  // write-back already given to the write port
     wire [ADDR_WIDTH-7:0] v_vcline [0:NB*VCS-1];
     wire [NB-1:0]        v_mshr_busy, v_vec_used, v_trk_busy, v_snp_busy;
     wire [NB*PORTS-1:0]  v_fifo_over;
@@ -285,6 +307,7 @@
             for (gv = 0; gv < VCS; gv = gv + 1) begin : g_vc_view
                 assign v_vcst[gb*VCS + gv]    = dut.u_dcache.g_bank[gb].u_bank.u_victim_cache.slot_state[gv];
                 assign v_vcdirty[gb*VCS + gv] = dut.u_dcache.g_bank[gb].u_bank.u_victim_cache.slot_dirty[gv];
+                assign v_vcfly[gb*VCS + gv]   = dut.u_dcache.g_bank[gb].u_bank.u_victim_cache.slot_wb_in_flight[gv];
                 assign v_vcline[gb*VCS + gv]  = dut.u_dcache.g_bank[gb].u_bank.u_victim_cache.slot_line_addr[gv];
             end
         end
@@ -295,11 +318,11 @@
     end
     integer ecc_fixed = 0;
     always @(posedge clk) if (!rst && dut.u_dcache.ecc_correctable_pulse === 1'b1) ecc_fixed = ecc_fixed + 1;
-    // where: line a -> f_way (-1 = not in the arrays), f_state, f_vc (slot or -1), f_vcst, f_vcd. Call it only while nothing moves.
+    // where: line a -> f_way (-1 = not in the arrays), f_state, f_vc (slot or -1), f_vcst, f_vcd, f_vcfly. Call it only while nothing moves.
     integer    f_way, f_vc;
     reg [1:0]  f_state;
     reg [2:0]  f_vcst;
-    reg        f_vcd;
+    reg        f_vcd, f_vcfly;
     task where;
         input [ADDR_WIDTH-1:0] a;
         integer b, q;
@@ -307,11 +330,11 @@
             ticks(8);
             b = (a / LINE) % NB;
             pr_s = (a / SET_STRIDE) % SETS; #1;
-            f_way = -1; f_vc = -1; f_state = 0; f_vcst = 0; f_vcd = 0;
+            f_way = -1; f_vc = -1; f_state = 0; f_vcst = 0; f_vcd = 0; f_vcfly = 0;
             for (q = 0; q < WAYS; q = q + 1)
                 if (v_state[b][2*q +: 2] != 0 && v_tag[b*WAYS + q] == a / TAG_STRIDE) begin f_way = q; f_state = v_state[b][2*q +: 2]; end
             for (q = 0; q < VCS; q = q + 1)
-                if (v_vcst[b*VCS + q] != 0 && v_vcline[b*VCS + q] == a / LINE) begin f_vc = q; f_vcst = v_vcst[b*VCS + q]; f_vcd = v_vcdirty[b*VCS + q]; end
+                if (v_vcst[b*VCS + q] != 0 && v_vcline[b*VCS + q] == a / LINE) begin f_vc = q; f_vcst = v_vcst[b*VCS + q]; f_vcd = v_vcdirty[b*VCS + q]; f_vcfly = v_vcfly[b*VCS + q]; end
             tick;
         end
     endtask

@@ -5,6 +5,8 @@
 module tb_hard_buserr;
 `include "tb_hard_common.vh"
     reg [ADDR_WIDTH-1:0] la;
+    reg vany = 1'b0;                                                        // 1: the data of a failed vector load is not checked
+    always @* if (vany && vrsp_valid === 1'b1) vout_exp[vrsp_idx] = vrsp_data;
     task nochk; input integer x; out_chk[x] = 1'b0; endtask                 // the data of a failed read is not checked
     task good_again; input [ADDR_WIDTH-1:0] a; begin err_clear; quiesce(20); ref_from_mem(a); where(a); check(f_way < 0 && f_vc < 0, "the failed line was not kept"); ldw(a); stw(a + 8, rv(0)); vlw(a); end endtask
     task run_case;
@@ -15,7 +17,7 @@ module tb_hard_buserr;
         262: begin case_begin(n, "store miss with a bus error: acknowledged once, line not kept"); for (i = 0; i < 4; i = i + 1) begin la = A(1, i, i); err_set(0, la); st(la, rv(0)); quiesce(0); good_again(la); end fin; end
         263: begin case_begin(n, "AMO miss with a bus error: answered once, no write"); for (i = 0; i < 4; i = i + 1) begin la = A(1, i, i); err_set(0, la); am(OP_ADD, 2'd3, la, 64'd1); nochk(e2); quiesce(0); good_again(la); end fin; end
         264: begin case_begin(n, "LR miss with a bus error, then an SC: no hang, data exact"); for (i = 0; i < 4; i = i + 1) begin la = A(1, i, i); err_set(0, la); send_when_free(0, K_LR, 1'b0, 2'd3, la, 0, OP_ADD, e); nochk(e); quiesce(0); err_clear; sc_check(la, 2'd3, rv(0), 0, "SC after a failed LR", ok); ldw(la); end fin; end
-        265: begin case_begin(n, "vector load miss with a bus error: answered once"); for (i = 0; i < 4; i = i + 1) begin la = A(1, i, i); err_set(0, la); for (j = 0; j < 64; j = j + 1) ref_mem[la + j] = u_mem.mem[la + j]; vl(la); quiesce(0); good_again(la); end fin; end
+        265: begin case_begin(n, "vector load miss with a bus error: answered once"); for (i = 0; i < 4; i = i + 1) begin la = A(1, i, i); err_set(0, la); vany = 1'b1; vl(la); quiesce(0); vany = 1'b0; good_again(la); end fin; end
         266: begin case_begin(n, "vector store miss with a bus error: answered once, as a write"); la = A(1, 0, 0); err_set(0, la); vs(la); quiesce(0); good_again(la); fin; end
         267: begin case_begin(n, "two vector stores of a bank fail, then 6 good ones: all are answered"); for (i = 0; i < 2; i = i + 1) begin la = A(1 + i, 0, 1); err_set(i, la); vs(la); end quiesce(0); err_clear; ref_from_mem(A(1, 0, 1)); ref_from_mem(A(2, 0, 1)); check(!v_vec_used[1], "the slots of the failed stores are free again"); wd_limit = cycles + 60000; for (i = 0; i < 6; i = i + 1) begin vs(A(3 + i, 0, 1)); tick; end fin; end
         268: begin case_begin(n, "7 loads wait for a line whose read fails: each is answered"); for (i = 0; i < 4; i = i + 1) begin la = A(1, i, i); err_set(0, la); for (j = 0; j < 7; j = j + 1) begin ld(j % 2, la + 8 * j); nochk(e); end quiesce(0); good_again(la); end fin; end

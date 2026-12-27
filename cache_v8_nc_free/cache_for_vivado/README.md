@@ -37,7 +37,7 @@ are unchanged.
 | `tb/common/` | `axi_mem_model.v`, `snoop_gen.v`, `tb_l2_doc_hub.v` + `tb_l2_doc_adapter.v` (the four dummy L2 banks + merge behind the old AXI / snoop pins), `tb_*_common.vh`, `tb_top_select.vh`, `dump_vcd.v` (failure re-run only). Copied unchanged from cache_v7_freeze |
 | `tb/tests/` | 37 benches: 35 from cache_v7_freeze (= the v6 benches; 12 adapted, section 7) and the new `tb_keep_bit.v` and `tb_evict.v` (section 6b) |
 | `filelists/` | `rtl_nc_free.f` (the cache), `test_side.f` (dummy L2, merge, wrapper, arbiter, test tops, models) |
-| `sim/` | test lists `tests_quick.txt`, `tests_all.txt`, `tests_long.txt`, `tests_spec.txt`; run lists `v8_trace_runs.list`, `v8_equiv_runs.list` for `run_v8_suites.sh` |
+| `sim/` | test lists `tests_quick.txt`, `tests_all.txt`, `tests_long.txt`, `tests_spec.txt`, `tests_hard.txt`; run lists `v8_trace_runs.list`, `v8_equiv_runs.list` for `run_v8_suites.sh` |
 | `scripts/` | run scripts (section 8) and `check_test_side.pl` (static check, section 10) |
 | `sim_out/`, `sim_out_icarus/`, `sim_runs/`, `sim_reports/`, `sim_v8_suites/`, `debug_runs/` | made by a run (git-ignored) |
 
@@ -94,10 +94,32 @@ A line is `<test module> [-d NAME[=VALUE]]...`. The bench is `tb/tests/<test mod
 | `tests_all.txt` | 72 | the cache_v6 CI list as ported by cache_v7_freeze, without the 5 compat-wrapper lines, plus 2 `tb_keep_bit` and 2 `tb_evict` lines |
 | `tests_long.txt` | 6 | the long random runs (6000 to 10000 operations): hours on xsim |
 | `tests_spec.txt` | 97 | the spec cases, one per line (the 100 of v6 without TC58..TC60, which are NC cases) |
+| `tests_hard.txt` | 200 | hard corner cases TC101 - TC300 (section 5b), needs the v9 RTL signal names |
 | `v8_trace_runs.list`, `v8_equiv_runs.list` | 4 (+2 commented), 11 | NOT test lists: run lists of `run_v8_suites.sh` (section 9) |
 
 The benches keep their lines unchanged. The NC share of the random benches is set to 0 inside the bench, so `SEED=` lines still
 work, but their random streams differ from v7 wherever an NC draw used to change the choice.
+
+## 5b. The 200 hard cases (`tb_hard_*`, TC101 - TC300)
+
+| Bench | Cases | Aim |
+|---|---|---|
+| `tb_hard_evict` | 101 - 120 | victim cache full, swaps and write-backs with stalled memory channels |
+| `tb_hard_snoop` | 121 - 140 | snoops swept over stores, AMOs, swaps, refills, write-backs, flush, clean |
+| `tb_hard_order` | 141 - 160 | held ports, response FIFO limits, tracker order, late stop, starvation |
+| `tb_hard_lrsc` | 161 - 180 | LR/SC against evictions, snoops, other atomics, maintenance |
+| `tb_hard_amo` | 181 - 200 | AMO corner values, AMOs in pipeline races |
+| `tb_hard_vpu` | 201 - 220 | whole-line loads / stores, both vector-store slots busy |
+| `tb_hard_maint` | 221 - 240 | flush, clean, reset at bad moments |
+| `tb_hard_ecc` | 241 - 260 | flipped SRAM bits: hits, evict, flush, clean, snoop, wrong tag bits |
+| `tb_hard_buserr` | 261 - 280 | L2 answers with an error |
+| `tb_hard_storm` | 281 - 300 | long random mixes |
+
+The shared part is `tb/common/tb_hard_common.vh`. On top of the data check of the other benches it looks into the arrays when the
+cache is quiet (no line twice, clean copies equal memory, no miss entry / tracker seat / vector-store slot left in use) and reports
+an answer that is pushed into a full response FIFO. Fast run: `bash scripts/run_hard.sh` (each bench is compiled once), for example
+`bash scripts/run_hard.sh ecc` or `bash scripts/run_hard.sh snoop -- 121 125`. A line of `tests_hard.txt` also works with the usual
+run scripts, but then every case is compiled again.
 
 ## 6. The Keep bit (packet bit [0]) and `tb_keep_bit`
 
