@@ -1,0 +1,194 @@
+tb_stress: 1 loops, 20000 random requests per loop, first seed 4, 64 sets, shared 20 %, UD 10 %, snoops 1, prefetch 1, verbose 1
+[loop 1/1 seed 4] cycle 30 ---- phase SWEEP
+[loop 1/1 seed 4] cycle 833 ---- phase AMO SWEEP
+[loop 1/1 seed 4] cycle 1233 ---- phase LR SC
+[loop 1/1 seed 4] cycle 2000 FILL ALL: sent 865, answered 865, open 0, stop 0000 | now P2 SC @00bbbbbbbbbadbd0 data 0000000000000001 HIT 4 cycles
+ fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/1 seed 4] cycle 2040 ---- phase FILL ALL
+[loop 1/1 seed 4] cycle 4000 FILL ALL: sent 1397, answered 1389, open 8, stop 0000 | now P3 VSTOR @00222222222342c0 data 4c896e624b8922cb MISS 28 cycles
+ fill bank 0/1/2/3: tracker 2/2/2/2 of 8, MSHR 1/1/2/2 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/1 seed 4] cycle 5909 ---- phase CLEAN
+[loop 1/1 seed 4] cycle 6000 CLEAN: sent 1889, answered 1889, open 0, stop 0000 | now P3 VSTOR @00eeeeeeeeefbfc0 data f3dee7e6f2de9c4f MISS 27 cycles
+ fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 2/2/2/1 of 8, snoops 0/0/0/0 of 8
+[loop 1/1 seed 4] cycle 7304 L2 image compared after clean: 4096 lines equal
+[loop 1/1 seed 4] cycle 7304 ---- phase READ ALL
+[loop 1/1 seed 4] cycle 8000 READ ALL: sent 2584, answered 2580, open 4, stop 0000 | now P0 LOAD @0022222222236ca8 data 46098f8c1e10293c HIT 4 cycles
+ fill bank 0/1/2/3: tracker 1/1/0/1 of 8, MSHR 0/0/0/0 of 8, victim 1/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/1 seed 4] cycle 8333 ---- phase MISSES
+[loop 1/1 seed 4] cycle 10000 MISSES: sent 3438, answered 3407, open 31, stop 0001 | now P3 VSTOR @009999999998c5c0 data 353e4cde343e0147 MISS 172 cycles
+ fill bank 0/1/2/3: tracker 4/8/4/1 of 8, MSHR 6/5/8/3 of 8, victim 8/8/7/8 of 8, snoops 0/0/0/0 of 8
+[loop 1/1 seed 4] cycle 12000 MISSES: sent 4084, answered 4052, open 32, stop 0000 | now P1 LOAD @00cccccccccd9b43 data ee48434dedfcac4c MISS 126 cycles
+ fill bank 0/1/2/3: tracker 6/8/1/6 of 8, MSHR 2/5/6/4 of 8, victim 8/8/7/8 of 8, snoops 0/0/0/0 of 8
+[loop 1/1 seed 4] cycle 14000 MISSES: sent 4771, answered 4741, open 30, stop 1101 | now P3 VSTOR @0055555555540fc0 data e571fa26e471ae8f MISS 183 cycles
+ fill bank 0/1/2/3: tracker 3/2/8/2 of 8, MSHR 5/3/5/6 of 8, victim 7/8/7/8 of 8, snoops 0/0/0/0 of 8
+[loop 1/1 seed 4] cycle 14702 ---- phase CONFLICT
+[loop 1/1 seed 4] cycle 16000 CONFLICT: sent 5230, answered 5217, open 13, stop 1111 | now P2 STORE @00eeeeeeeeefabde data 0000000000000000 HIT 310 cycles
+ fill bank 0/1/2/3: tracker 0/1/0/8 of 8, MSHR 0/0/0/1 of 8, victim 7/6/7/8 of 8, snoops 0/0/0/0 of 8
+[loop 1/1 seed 4] cycle 18000 CONFLICT: sent 5748, answered 5731, open 17, stop 1111 | now P3 VLOAD @00aaaaaaaaabeb00 data f9acb6f36a3cb5d4 HIT 12 cycles
+ fill bank 0/1/2/3: tracker 1/0/8/4 of 8, MSHR 1/0/2/1 of 8, victim 8/8/7/8 of 8, snoops 0/0/0/0 of 8
+[loop 1/1 seed 4] cycle 20000 CONFLICT: sent 6280, answered 6261, open 19, stop 0010 | now P3 VLOAD @00dddddddddcab00 data fa64d737f9648ba0 HIT 4 cycles
+ fill bank 0/1/2/3: tracker 2/1/7/3 of 8, MSHR 3/2/4/2 of 8, victim 6/7/6/7 of 8, snoops 0/1/0/0 of 8
+[loop 1/1 seed 4] cycle 22000 CONFLICT: sent 6730, answered 6717, open 13, stop 1111 | now P3 VLOAD @00eeeeeeeeefaa00 data 6aa6a7d5824b2e04 HIT 75 cycles
+ fill bank 0/1/2/3: tracker 1/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 8/7/5/8 of 8, snoops 1/0/0/0 of 8
+[loop 1/1 seed 4] cycle 22929 ---- phase ATOMICS
+[loop 1/1 seed 4] cycle 24000 ATOMICS: sent 7739, answered 7708, open 31, stop 0100 | now P3 VLOAD @009999999998c3c0 data eff928dffe9270fd MISS 66 cycles
+ fill bank 0/1/2/3: tracker 3/8/6/8 of 8, MSHR 1/1/1/4 of 8, victim 6/7/6/6 of 8, snoops 1/0/1/0 of 8
+[loop 1/1 seed 4] cycle 25571 ---- phase FULL BANK
+[loop 1/1 seed 4] cycle 25788 ---- phase FULL VICTIM
+[loop 1/1 seed 4] cycle 26000 FULL VICTIM: sent 8972, answered 8957, open 15, stop 1111 | now P1 LOAD @00aaaaaaaaabd50c data 000000000000002d MISS 36 cycles
+ fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 6/0/0/0 of 8, victim 8/7/6/7 of 8, snoops 0/0/0/0 of 8
+[loop 1/1 seed 4] cycle 26542 ---- phase FULL BANK
+...
+175:COVER NOT COVERED 2 / 4 a response FIFO full, per port
+181:COVERAGE INCOMPLETE: 1 goals NOT COVERED
+...
+[loop 1/1 seed 4] cycle 24000 ATOMICS: sent 7739, answered 7708, open 31, stop 0100 | now P3 VLOAD @009999999998c3c0 data eff928dffe9270fd MISS 66 cycles
+ fill bank 0/1/2/3: tracker 3/8/6/8 of 8, MSHR 1/1/1/4 of 8, victim 6/7/6/6 of 8, snoops 1/0/1/0 of 8
+[loop 1/1 seed 4] cycle 25571 ---- phase FULL BANK
+[loop 1/1 seed 4] cycle 25788 ---- phase FULL VICTIM
+[loop 1/1 seed 4] cycle 26000 FULL VICTIM: sent 8972, answered 8957, open 15, stop 1111 | now P1 LOAD @00aaaaaaaaabd50c data 000000000000002d MISS 36 cycles
+ fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 6/0/0/0 of 8, victim 8/7/6/7 of 8, snoops 0/0/0/0 of 8
+[loop 1/1 seed 4] cycle 26542 ---- phase FULL BANK
+[loop 1/1 seed 4] cycle 26742 ---- phase FULL VICTIM
+[loop 1/1 seed 4] cycle 27527 ---- phase FULL BANK
+[loop 1/1 seed 4] cycle 27754 ---- phase FULL VICTIM
+[loop 1/1 seed 4] cycle 28000 FULL VICTIM: sent 9067, answered 9051, open 16, stop 1111 | now P1 LOAD @0077777777763ea8 data 4ea3a4434da358ac MISS 31 cycles
+ fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/5/0 of 8, victim 7/6/8/7 of 8, snoops 0/0/0/0 of 8
+[loop 1/1 seed 4] cycle 28508 ---- phase FULL BANK
+[loop 1/1 seed 4] cycle 28742 ---- phase FULL VICTIM
+[loop 1/1 seed 4] cycle 29466 ---- phase VECTOR
+[loop 1/1 seed 4] cycle 30000 VECTOR: sent 9448, answered 9418, open 30, stop 1110 | now P2 STORE @00fffffffffe8116 data 0000000000000000 HIT 18 cycles
+ fill bank 0/1/2/3: tracker 5/8/4/8 of 8, MSHR 3/0/2/1 of 8, victim 6/8/7/8 of 8, snoops 0/0/0/1 of 8
+[loop 1/1 seed 4] cycle 32000 VECTOR: sent 10667, answered 10649, open 18, stop 1110 | now P3 VSTOR @008888888889ff40 data d3cbf77cd2cbabe5 MISS 41 cycles
+ fill bank 0/1/2/3: tracker 7/7/0/1 of 8, MSHR 0/0/0/1 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 1/1 seed 4] cycle 32856 ---- phase SNOOPS
+[loop 1/1 seed 4] cycle 34000 SNOOPS: sent 11468, answered 11453, open 15, stop 1111 | now P2 STORE @009999999998c879 data 0000000000000000 HIT 31 cycles
+ fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/1/1 of 8, victim 5/6/6/5 of 8, snoops 5/8/6/7 of 8
+[loop 1/1 seed 4] cycle 36000 SNOOPS: sent 12220, answered 12195, open 25, stop 0110 | now P3 VLOAD @00dddddddddc8800 data ea3d62d411a72123 MISS 105 cycles
+ fill bank 0/1/2/3: tracker 7/0/4/8 of 8, MSHR 0/0/2/2 of 8, victim 5/5/5/5 of 8, snoops 7/6/7/7 of 8
+[loop 1/1 seed 4] cycle 38000 SNOOPS: sent 12843, answered 12818, open 25, stop 1111 | now P3 VSTOR @00dddddddddc8980 data 9bdcf037c3717e86 MISS 126 cycles
+ fill bank 0/1/2/3: tracker 8/0/7/4 of 8, MSHR 3/0/0/1 of 8, victim 4/4/6/5 of 8, snoops 6/7/5/8 of 8
+[loop 1/1 seed 4] cycle 38794 ---- phase FULL ANSWER
+[loop 1/1 seed 4] cycle 39140 ---- phase FULL ANSWER
+[loop 1/1 seed 4] cycle 39439 ---- phase FULL ANSWER
+[loop 1/1 seed 4] cycle 39747 ---- phase FULL ANSWER
+[loop 1/1 seed 4] cycle 40000 FULL ANSWER: sent 13573, answered 13562, open 11, stop 1011 | now P3 VLOAD @00111111111044c0 data ffffffffffffffff HIT 9 cycles
+ fill bank 0/1/2/3: tracker 0/0/0/7 of 8, MSHR 0/0/0/0 of 8, victim 7/7/6/7 of 8, snoops 0/0/0/0 of 8
+[loop 1/1 seed 4] cycle 40043 ---- phase PRESSURE
+[loop 1/1 seed 4] cycle 42000 PRESSURE: sent 14022, answered 14006, open 16, stop 1110 | now P2 STORE @0055555555540209 data 0000000000000000 MISS 118 cycles
+ fill bank 0/1/2/3: tracker 0/1/2/8 of 8, MSHR 3/0/0/2 of 8, victim 8/7/7/8 of 8, snoops 1/0/0/0 of 8
+[loop 1/1 seed 4] cycle 44000 PRESSURE: sent 14441, answered 14418, open 23, stop 1101 | now P1 LOAD @008888888889c35c data 000000000000f356 HIT 35 cycles
+ fill bank 0/1/2/3: tracker 0/2/1/7 of 8, MSHR 0/6/6/0 of 8, victim 8/8/7/8 of 8, snoops 0/2/2/0 of 8
+[loop 1/1 seed 4] cycle 46000 PRESSURE: sent 14843, answered 14822, open 21, stop 1111 | now P2 STORE @0044444444450595 data 0000000000000000 MISS 87 cycles
+ fill bank 0/1/2/3: tracker 2/8/1/3 of 8, MSHR 2/1/4/6 of 8, victim 8/8/8/8 of 8, snoops 1/0/0/0 of 8
+[loop 1/1 seed 4] cycle 48000 PRESSURE: sent 15235, answered 15223, open 12, stop 1111 | now P3 VLOAD @00fffffffffe8180 data c74755d9c6470a42 MISS 54 cycles
+ fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 7/8/7/7 of 8, snoops 0/0/0/2 of 8
+[loop 1/1 seed 4] cycle 50000 PRESSURE: sent 15566, answered 15540, open 26, stop 0111 | now P3 VSTOR @0011111111104280 data e2fd74c51690072d MISS 134 cycles
+ fill bank 0/1/2/3: tracker 7/0/0/8 of 8, MSHR 0/0/4/7 of 8, victim 8/7/8/8 of 8, snoops 1/0/1/0 of 8
+[loop 1/1 seed 4] cycle 50733 ---- phase FLUSH
+[loop 1/1 seed 4] cycle 52000 FLUSH: sent 15599, answered 15599, open 0, stop 0000 | now P3 VLOAD @00222222222345c0 data e9d22dd41f5b0000 MISS 325 cycles
+ fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 3/4/6/4 of 8, snoops 3/3/0/1 of 8
+[loop 1/1 seed 4] cycle 52222 L2 image compared after flush: 4096 lines equal
+[loop 1/1 seed 4] cycle 52222 ---- phase PREFETCH
+[loop 1/1 seed 4] cycle 54000 PREFETCH: sent 16537, answered 16514, open 23, stop 1111 | now P1 LOAD @0000000000014f35 data 00000000d2b18d80 MISS 62 cycles
+ fill bank 0/1/2/3: tracker 8/0/7/1 of 8, MSHR 2/1/4/1 of 8, victim 7/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/1 seed 4] cycle 56000 PREFETCH: sent 17367, answered 17350, open 17, stop 1111 | now P1 LOAD @0066666666670aa7 data 0000000013323af2 MISS 46 cycles
+ fill bank 0/1/2/3: tracker 8/0/5/0 of 8, MSHR 1/0/3/0 of 8, victim 8/7/8/7 of 8, snoops 0/0/1/0 of 8
+[loop 1/1 seed 4] cycle 56661 ---- phase SNOOP QUEUE
+[loop 1/1 seed 4] cycle 58000 SNOOP QUEUE: sent 17648, answered 17648, open 0, stop 0000 | now P3 VSTOR @00fffffffffe8bc0 data 808520d67f84d53f MISS 28 cycles
+ fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 1/1 seed 4] cycle 60000 SNOOP QUEUE: sent 17648, answered 17648, open 0, stop 0000 | now P3 VSTOR @00fffffffffe8bc0 data 808520d67f84d53f MISS 28 cycles
+ fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 1/1 seed 4] cycle 62000 SNOOP QUEUE: sent 17648, answered 17648, open 0, stop 0000 | now P3 VSTOR @00fffffffffe8bc0 data 808520d67f84d53f MISS 28 cycles
+ fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 1/1 seed 4] cycle 64000 SNOOP QUEUE: sent 17648, answered 17648, open 0, stop 0000 | now P3 VSTOR @00fffffffffe8bc0 data 808520d67f84d53f MISS 28 cycles
+ fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 1/1/1/1 of 8, snoops 2/4/3/0 of 8
+[loop 1/1 seed 4] cycle 64479 L2 image compared after clean: 4096 lines equal
+[loop 1/1 seed 4] cycle 64479 ---- phase CHAOS
+[loop 1/1 seed 4] cycle 66000 CHAOS: sent 18196, answered 18166, open 30, stop 1101 | now P3 VLOAD @00eeeeeeeeef8400 data 78185bf0bff8947f MISS 181 cycles
+ fill bank 0/1/2/3: tracker 8/4/6/4 of 8, MSHR 0/2/3/6 of 8, victim 7/7/7/6 of 8, snoops 7/2/5/4 of 8
+[loop 1/1 seed 4] cycle 68000 CHAOS: sent 18783, answered 18767, open 16, stop 1111 | now P1 LOAD @0022222222234bdc data 0000000000002268 HIT 5 cycles
+ fill bank 0/1/2/3: tracker 0/8/1/0 of 8, MSHR 1/3/1/0 of 8, victim 8/7/7/7 of 8, snoops 6/4/1/4 of 8
+[loop 1/1 seed 4] cycle 70000 CHAOS: sent 19487, answered 19455, open 32, stop 0000 | now P1 LOAD @005555555554038e data 00000000000000c4 MISS 100 cycles
+ fill bank 0/1/2/3: tracker 7/2/5/1 of 8, MSHR 5/7/7/5 of 8, victim 7/7/7/7 of 8, snoops 7/1/4/8 of 8
+[loop 1/1 seed 4] cycle 70609 ---- phase HITS
+[loop 1/1 seed 4] cycle 71821 ---- phase CHAOS
+[loop 1/1 seed 4] cycle 72000 CHAOS: sent 21700, answered 21678, open 22, stop 0011 | now P1 LOAD @0000000000016dec data 00000000000000e4 MISS 169 cycles
+ fill bank 0/1/2/3: tracker 8/1/2/6 of 8, MSHR 5/1/1/2 of 8, victim 8/7/8/8 of 8, snoops 3/1/1/2 of 8
+[loop 1/1 seed 4] cycle 74000 CHAOS: sent 22329, answered 22312, open 17, stop 1111 | now P1 LOAD @0044444444451940 data 000000000000006d HIT 4 cycles
+ fill bank 0/1/2/3: tracker 8/0/2/0 of 8, MSHR 2/1/2/1 of 8, victim 8/7/7/7 of 8, snoops 0/2/1/0 of 8
+[loop 1/1 seed 4] cycle 76000 CHAOS: sent 22949, answered 22931, open 18, stop 1010 | now P0 LR @004444444445310c data 0000000089f40c13 MISS 71 cycles
+ fill bank 0/1/2/3: tracker 8/3/2/0 of 8, MSHR 3/2/2/2 of 8, victim 7/8/7/8 of 8, snoops 2/1/0/0 of 8
+[loop 1/1 seed 4] cycle 78000 CHAOS: sent 23573, answered 23562, open 11, stop 1111 | now P0 LOAD @009999999998e430 data 000000000000efe8 MISS 58 cycles
+ fill bank 0/1/2/3: tracker 6/0/0/1 of 8, MSHR 2/0/0/0 of 8, victim 8/7/7/7 of 8, snoops 2/1/0/1 of 8
+[loop 1/1 seed 4] cycle 78490 ---- phase FLUSH
+[loop 1/1 seed 4] cycle 80000 FLUSH: sent 23653, answered 23653, open 0, stop 0000 | now P3 VSTOR @00dddddddddcbd00 data b654bf1fb5542e88 MISS 93 cycles
+ fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 6/0/0/5 of 8, snoops 0/0/0/0 of 8
+[loop 1/1 seed 4] cycle 80246 L2 image compared after flush: 4096 lines equal
+LOOP 1 of 1: PASS seed 4, 23653 requests, 80246 cycles, 0 errors
+
+==== numbers ====
+cycles 80246, requests sent 23653, answered 23653
+answers: load 12297, store 4811, LR 147, SC 156, AMO 547, vector load 2281, vector store 3414
+longest latency per port 731 / 699 / 737 / 852, longest run of 4-port cycles 4
+highest fill, bank 0..3: tracker 8 8 8 8 of 8; MSHR 8 8 8 8 of 8; victim cache 8 8 8 8 of 8
+highest fill, bank 0..3: snoop buffer 8 8 8 8 of 8; vector stores 2 2 2 2 of 2
+highest fill, port 0..3: skid 2 2 2 2 of 2; response FIFO 5 5 4 4 of 5
+==== coverage (seen / needed) ====
+COVER ok 245 / 245 load: size and offset pairs
+COVER ok 245 / 245 store: size and offset pairs
+COVER ok 16 / 16 port and bank pairs answered
+COVER ok 149 / 100 cycles: all 4 ports send
+COVER ok 8 / 1 4 ports to 4 different banks
+COVER ok 38 / 1 4 ports to the same bank
+COVER ok 147 / 1 LR answered
+COVER ok 46 / 1 SC success
+COVER ok 110 / 1 SC fail
+COVER ok 37 / 1 SC after a snoop took the reservation
+COVER ok 9 / 1 SC without LR
+COVER ok 18 / 18 AMO: operation and size pairs
+COVER ok 2281 / 1 vector load
+COVER ok 3414 / 1 vector store
+COVER ok 2474 / 1 answer in 4 cycles
+COVER ok 12724 / 1 answer that needed an L2 read
+COVER ok 6103 / 1 L2 read, plain
+COVER ok 5295 / 1 L2 read, unique
+COVER ok 1209 / 1 line granted shared
+COVER ok 1013 / 1 line granted dirty (UD)
+COVER ok 4222 / 1 dirty write-back
+COVER ok 4535 / 1 evict of a clean line
+COVER ok 1427 / 1 write-back of a clean walk (Keep)
+COVER ok 2 / 1 clean walk
+COVER ok 2 / 1 flush walk
+COVER ok 1340 / 1 invalidate, dirty data
+COVER ok 895 / 1 downgrade, dirty data
+COVER ok 13148 / 1 snoop answer, not dirty
+COVER ok 56 / 1 snoop on a write-back in flight
+COVER ok 1466 / 1 snoop during a walk
+COVER ok 3451 / 1 write by another core
+COVER ok 4 / 4 8 snoops open, per bank
+COVER ok 169 / 1 L2 read made by a prefetcher
+COVER ok 4 / 4 stop seen, per port
+COVER ok 20983 / 1 stop on all 4 ports at once
+COVER ok 4 / 4 late request in a stop cycle, port
+COVER ok 4 / 4 L2 request held, per bank
+COVER ok 4 / 4 snoop answer held, per bank
+COVER ok 4 / 4 LSU answer held, per port
+COVER ok 3 / 3 same line open: RAW, WAR, WAW
+COVER ok 4 / 4 8 writes without ack, per bank
+COVER ok 4 / 4 8 open requests, per port
+COVER ok 4 / 4 all sets and ways filled, per bank
+COVER ok 4 / 4 request tracker full, per bank
+COVER ok 4 / 4 all MSHRs busy, per bank
+COVER ok 4 / 4 victim cache full, per bank
+COVER ok 4 / 4 victim cache swap, per bank
+COVER ok 4 / 4 port skid full, per port
+COVER NOT COVERED 2 / 4 a response FIFO full, per port
+COVER ok 4 / 4 snoop buffer full, per bank
+COVER ok 4 / 4 vector store places full, bank
+COVER ok 4 / 4 install waits for a victim slot, bank
+COVER ok 529 / 1 hit under miss: 4 cycles, L2 read open in bank
+
+COVERAGE INCOMPLETE: 1 goals NOT COVERED
+TEST PASSED: tb_stress, 1 loops, first seed 4, 23653 requests, 1 goals not covered
+cache_v9_opt_fix/stress/tb_stress.v:2524: $finish called at 802560000 (1ps)
