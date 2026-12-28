@@ -201,7 +201,8 @@ module l1d_bank_s0 #(
     wire [INDEX_WIDTH-1:0]     oldest_ready_set;
     wire [LINE_ADDR_WIDTH-1:0] oldest_ready_line;
     wire [PORT_IDX_WIDTH-1:0]      oldest_ready_port;
-    wire                   oldest_ready_credit_ok;
+    wire                   oldest_ready_credit_ok_no_fresh;
+    wire                   oldest_ready_credit_ok_fresh;
     wire                   oldest_ready_is_write;
     wire                   oldest_ready_is_whole_line;
     wire                   oldest_ready_is_amo;
@@ -213,15 +214,18 @@ module l1d_bank_s0 #(
     wire                   arrival_book_is_write;
     wire                   arrival_book_is_whole_line;
     wire                   arrival_book_is_amo;
-    wire                   arrival_book_credit_ok;
-    wire                   book_arrival_allowed;
+    wire                   arrival_offer_no_fresh;
+    wire                   arrival_offer_fresh;
+    wire                   book_arrival_allowed_no_fresh;
+    wire                   book_arrival_allowed_fresh;
     wire                   arrival_book_go;
     wire [SEATS-1:0]          arrival_booked_entry_onehot;
     wire [LINE_ADDR_WIDTH-1:0] arrival_booked_line;
     wire [PORT_IDX_WIDTH-1:0]      arrival_booked_port;
     wire                   arrival_booked_is_write;
     wire                   arrival_booked_is_amo;
-    reg  [LSU_PORTS-1:0] credit_book_next;
+    reg  [LSU_PORTS-1:0] credit_book_no_fresh;
+    reg  [LSU_PORTS-1:0] credit_book_fresh;
     wire [SEATS-1:0]          book_entry_onehot;
     wire [SEATS-1:0]          book_ready_onehot;
     wire [SEATS-1:0]          issue_entry_onehot;
@@ -254,7 +258,8 @@ module l1d_bank_s0 #(
         .credit_q_1                (credit_q[1]),
         .credit_q_2                (credit_q[2]),
         .credit_q_3                (credit_q[3]),
-        .credit_book_next          (credit_book_next),
+        .credit_book_no_fresh      (credit_book_no_fresh),
+        .credit_book_fresh         (credit_book_fresh),
         .fresh_issue               (fresh_issue),
         .fresh_port_onehot         (fresh_port_onehot),
         .fresh_entry_onehot        (fresh_entry_onehot),
@@ -269,7 +274,8 @@ module l1d_bank_s0 #(
         .oldest_ready_set          (oldest_ready_set),
         .oldest_ready_line         (oldest_ready_line),
         .oldest_ready_port         (oldest_ready_port),
-        .oldest_ready_credit_ok    (oldest_ready_credit_ok),
+        .oldest_ready_credit_ok_no_fresh (oldest_ready_credit_ok_no_fresh),
+        .oldest_ready_credit_ok_fresh    (oldest_ready_credit_ok_fresh),
         .oldest_ready_is_write     (oldest_ready_is_write),
         .oldest_ready_is_whole_line   (oldest_ready_is_whole_line),
         .oldest_ready_is_amo       (oldest_ready_is_amo),
@@ -281,8 +287,10 @@ module l1d_bank_s0 #(
         .arrival_book_is_write     (arrival_book_is_write),
         .arrival_book_is_whole_line   (arrival_book_is_whole_line),
         .arrival_book_is_amo       (arrival_book_is_amo),
-        .arrival_book_credit_ok    (arrival_book_credit_ok),
-        .arrival_book_allowed      (book_arrival_allowed),
+        .arrival_offer_no_fresh    (arrival_offer_no_fresh),
+        .arrival_offer_fresh       (arrival_offer_fresh),
+        .arrival_book_allowed_no_fresh (book_arrival_allowed_no_fresh),
+        .arrival_book_allowed_fresh    (book_arrival_allowed_fresh),
         .arrival_book_go           (arrival_book_go),
         .arrival_booked_entry_onehot (arrival_booked_entry_onehot),
         .arrival_booked_line       (arrival_booked_line),
@@ -363,7 +371,10 @@ module l1d_bank_s0 #(
                                                                             : (r_is_port[credit_port_idx] ? free_at_least_three : free_at_least_two);
             credit_book_if_issue[credit_port_idx] = own_push_bound[credit_port_idx] ? (r_is_port[credit_port_idx] ? free_at_least_five  : free_at_least_four)
                                                                             : (r_is_port[credit_port_idx] ? free_at_least_four  : free_at_least_three);
-            credit_book_next[credit_port_idx] = issue_is_port[credit_port_idx] ? credit_book_if_issue[credit_port_idx] : credit_book_if_none[credit_port_idx];
+            credit_book_no_fresh[credit_port_idx] = (book_entry_issue && (book_port_q == credit_port_idx[PORT_IDX_WIDTH-1:0]))
+                                                  ? credit_book_if_issue[credit_port_idx] : credit_book_if_none[credit_port_idx];
+            credit_book_fresh[credit_port_idx]    = lowest_req_onehot[credit_port_idx]
+                                                  ? credit_book_if_issue[credit_port_idx] : credit_book_if_none[credit_port_idx];
             free_at_least_one          = (free_now_wide >= CREDIT_ONE);
             port_miss_push_ok[credit_port_idx]  = s1_is_port[credit_port_idx] ? (r_is_port[credit_port_idx] ? free_at_least_three : free_at_least_two)
                                                          : (r_is_port[credit_port_idx] ? free_at_least_two   : free_at_least_one);
@@ -374,10 +385,6 @@ module l1d_bank_s0 #(
         if (rst) credit_q <= {LSU_PORTS{1'b1}};
         else     credit_q <= credit_next;
     end
-    wire entry_credit_ok;
-    wire arrival_credit_ok;
-    assign entry_credit_ok   = oldest_ready_credit_ok;
-    assign arrival_credit_ok = arrival_book_credit_ok;
     wire                   snp_offer_valid;
     wire                   snp_offer_inv;
     wire [SNP_BUF_IDX_WIDTH-1:0]    snp_offer_id;
@@ -440,14 +447,12 @@ module l1d_bank_s0 #(
     wire [BOOK_KIND_WIDTH-1:0] book_kind_onehot;
     wire book_now_snoop, book_now_refill, book_now_maintenance;
     wire book_now_entry, book_now_prefetch;
-    wire book_now_arrival;
-    wire book_now_prefetch_no_arrival;
-    wire amo_issued_now;
+    wire amo_issued_no_fresh;
     wire store_in_flight_next;
     reg  s1_holds_amo;
     reg  s2_holds_amo;
     wire s2_amo_served;
-    assign amo_issued_now       = (book_entry_issue && book_is_amo_q) || (fresh_issue && fresh_is_amo);
+    assign amo_issued_no_fresh  = book_entry_issue && book_is_amo_q;
     assign s2_amo_served        = s2_holds_amo && s2_hit && !s2_kill;
     assign store_in_flight_next = (book_entry_issue && book_is_write_q) || (fresh_issue && fresh_is_write) ||
                                   (r_cpu_q && r_is_write) || s1_store_q || s2_amo_served;
@@ -459,11 +464,14 @@ module l1d_bank_s0 #(
         .refill_token_valid   (refill_token_valid),
         .maintenance_token_valid    (maintenance_token_valid),
         .entry_ready_valid    (oldest_ready_valid),
-        .entry_credit_ok      (entry_credit_ok),
-        .arrival_ready_valid  (arrival_book_valid),
-        .arrival_credit_ok    (arrival_credit_ok),
+        .fresh_issue          (fresh_issue),
+        .entry_credit_ok_no_fresh (oldest_ready_credit_ok_no_fresh),
+        .entry_credit_ok_fresh    (oldest_ready_credit_ok_fresh),
+        .arrival_offer_no_fresh   (arrival_offer_no_fresh),
+        .arrival_offer_fresh      (arrival_offer_fresh),
         .prefetch_valid       (pf_valid_q && !pf_booked_q && !maintenance_busy),
-        .amo_issued_now       (amo_issued_now),
+        .amo_issued_no_fresh  (amo_issued_no_fresh),
+        .amo_issued_fresh     (fresh_is_amo),
         .store_in_flight_next (store_in_flight_next),
         .amo_write_next       (s2_holds_amo),
         .book_valid_q         (book_valid),
@@ -473,10 +481,9 @@ module l1d_bank_s0 #(
         .book_now_refill      (book_now_refill),
         .book_now_maintenance       (book_now_maintenance),
         .book_now_entry       (book_now_entry),
-        .book_now_arrival     (book_now_arrival),
         .book_now_prefetch    (book_now_prefetch),
-        .book_now_prefetch_no_arrival (book_now_prefetch_no_arrival),
-        .book_arrival_allowed         (book_arrival_allowed)
+        .book_arrival_allowed_no_fresh (book_arrival_allowed_no_fresh),
+        .book_arrival_allowed_fresh    (book_arrival_allowed_fresh)
     );
     assign book_ready_onehot = {SEATS{book_now_entry}} & oldest_ready_onehot;
     assign book_entry_onehot = book_ready_onehot | arrival_booked_entry_onehot;
@@ -641,6 +648,12 @@ module l1d_bank_s0 #(
             r_fresh_issue  <= 1'b0;
         end
     end
+`ifndef SYNTHESIS
+    wire                 amo_issued_now;
+    wire [LSU_PORTS-1:0] credit_book_next;
+    assign amo_issued_now   = amo_issued_no_fresh || (fresh_issue && fresh_is_amo);
+    assign credit_book_next = (issue_is_port & credit_book_if_issue) | (~issue_is_port & credit_book_if_none);
+`endif
 endmodule
 `default_nettype wire
 `endif

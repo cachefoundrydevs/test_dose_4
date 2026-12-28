@@ -5,7 +5,7 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
     clk, rst,
     allocate_valid, allocate_line_addr, allocate_is_swap, allocate_swap_line_data, allocate_swap_dirty, allocate_swap_shared, allocate_swap_vc_slot,
     allocate_unique_read, allocate_seat, allocate_is_write, allocate_no_response, allocate_is_prefetch, allocate_access_size, allocate_master_id, allocate_rob_index, allocate_port, allocate_store_rot, allocate_window_mask, allocate_beat_onehot, allocate_rotate_onehot,
-    access_window_mask, access_beat_onehot, access_rotate_onehot, fill_load_data,
+    access_window_mask, access_beat_onehot, access_rotate_onehot, access_store_data, access_is_write, fill_load_data,
     l2_read_request_accepted, l2_fill_valid, l2_fill_line_data, l2_fill_error, l2_fill_shared, l2_fill_dirty,
     response_taken, refill_token_granted, refill_token_held_by_s1, install_done_by_s2,
     entry_busy, entry_line_addr, l2_read_request_offer, l2_read_is_unique, response_request, response_packet, response_seat, refill_token_request,
@@ -44,6 +44,8 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
     output wire [ACCESS_WINDOW_BYTES-1:0] access_window_mask;
     output wire [BEATS_PER_LINE-1:0]   access_beat_onehot;
     output wire [STORE_WORD_BYTES-1:0] access_rotate_onehot;
+    output wire [WRITE_DATA_WIDTH-1:0] access_store_data;
+    output wire                        access_is_write;
     input  wire [WRITE_DATA_WIDTH-1:0] fill_load_data;
     input  wire                        l2_read_request_accepted;
     input  wire                        l2_fill_valid;
@@ -114,8 +116,6 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
     reg  [BEATS_PER_LINE-1:0]      offset_beat_onehot_q;
     reg  [STORE_WORD_BYTES-1:0]    offset_word_onehot_q;
     reg  [WRITE_DATA_WIDTH-1:0]    access_data_q;
-    reg  [LINE_BYTES-1:0]          store_byte_mask;
-    integer line_byte_idx, beat_idx;
     always @(posedge clk) begin : access_shape_proc
         if (!busy_q) begin
             access_window_mask_q <= allocate_window_mask;
@@ -126,21 +126,8 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
     assign access_window_mask   = access_window_mask_q;
     assign access_beat_onehot   = offset_beat_onehot_q;
     assign access_rotate_onehot = offset_word_onehot_q;
-    always @* begin : store_byte_mask_proc
-        for (line_byte_idx = 0; line_byte_idx < LINE_BYTES; line_byte_idx = line_byte_idx + 1) begin
-            store_byte_mask[line_byte_idx] = 1'b0;
-            for (beat_idx = 0; beat_idx < BEATS_PER_LINE; beat_idx = beat_idx + 1)
-                if ((line_byte_idx >= beat_idx*BEAT_BYTES) && (line_byte_idx - beat_idx*BEAT_BYTES < ACCESS_WINDOW_BYTES))
-                    store_byte_mask[line_byte_idx] = store_byte_mask[line_byte_idx] |
-                        (offset_beat_onehot_q[beat_idx] & access_window_mask_q[line_byte_idx - beat_idx*BEAT_BYTES]);
-        end
-    end
-    reg [LINE_WIDTH-1:0] merged_line;
-    integer merge_byte_idx;
-    always @* begin
-        for (merge_byte_idx = 0; merge_byte_idx < LINE_BYTES; merge_byte_idx = merge_byte_idx + 1)
-            merged_line[merge_byte_idx*8 +: 8] = store_byte_mask[merge_byte_idx] ? access_data_q[(merge_byte_idx % STORE_WORD_BYTES)*8 +: 8] : line_buffer_q[merge_byte_idx*8 +: 8];
-    end
+    assign access_store_data    = access_data_q;
+    assign access_is_write      = (primary_is_write == OPERATION_WRITE);
     always @(posedge clk) begin
         if (rst) begin
             entry_state   <= ENTRY_IDLE;
@@ -266,10 +253,8 @@ module l1d_mshr_entry #(`L1D_PARAMS) (
     always @(posedge clk) begin : line_buffer_proc
         if (!busy_q) begin
             line_buffer_q <= allocate_swap_line_data;
-        end else if (line_arrived) begin
+        end else if (in_wait_line_q) begin
             line_buffer_q <= l2_fill_line_data;
-        end else if (in_merge_q && (primary_is_write == OPERATION_WRITE)) begin
-            line_buffer_q <= merged_line;
         end
     end
     always @(posedge clk) begin : access_data_proc

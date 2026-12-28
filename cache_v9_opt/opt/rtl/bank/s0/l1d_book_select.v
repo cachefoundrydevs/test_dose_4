@@ -14,11 +14,14 @@ module l1d_book_select #(
     input  wire                   refill_token_valid,
     input  wire                   maintenance_token_valid,
     input  wire                   entry_ready_valid,
-    input  wire                   entry_credit_ok,
-    input  wire                   arrival_ready_valid,
-    input  wire                   arrival_credit_ok,
+    input  wire                   fresh_issue,
+    input  wire                   entry_credit_ok_no_fresh,
+    input  wire                   entry_credit_ok_fresh,
+    input  wire                   arrival_offer_no_fresh,
+    input  wire                   arrival_offer_fresh,
     input  wire                   prefetch_valid,
-    input  wire                   amo_issued_now,
+    input  wire                   amo_issued_no_fresh,
+    input  wire                   amo_issued_fresh,
     input  wire                   store_in_flight_next,
     input  wire                   amo_write_next,
     output reg                    book_valid_q,
@@ -28,10 +31,9 @@ module l1d_book_select #(
     output wire                   book_now_refill,
     output wire                   book_now_maintenance,
     output wire                   book_now_entry,
-    output wire                   book_now_arrival,
     output wire                   book_now_prefetch,
-    output wire                   book_now_prefetch_no_arrival,
-    output wire                   book_arrival_allowed
+    output wire                   book_arrival_allowed_no_fresh,
+    output wire                   book_arrival_allowed_fresh
 );
     localparam SKIP_CNT_WIDTH   = (REFILL_SKIP_CYCLES > 0) ? $clog2(REFILL_SKIP_CYCLES + 1) : 1;
     localparam STARVE_CNT_WIDTH = $clog2(REFILL_SNP_LOSS_MAX + 1);
@@ -52,30 +54,43 @@ module l1d_book_select #(
     wire snoop_waits;
     wire refill_ok;
     wire maintenance_ok;
-    wire cpu_go;
-    assign door_open_next = skip_open_q && !amo_issued_now;
+    wire cpu_go_base;
+    wire cpu_go_no_fresh;
+    wire cpu_go_fresh;
+    assign door_open_next = skip_open_q && !(fresh_issue ? amo_issued_fresh : amo_issued_no_fresh);
     assign snoop_wants_go  = snoop_offer_valid && snoop_credit_ok && !(starve_reached_q && refill_token_valid);
     assign snoop_ok       = snoop_wants_go && !store_in_flight_next;
     assign snoop_waits    = snoop_wants_go && store_in_flight_next;
     assign refill_ok      = refill_token_valid && !snoop_ok && !store_in_flight_next;
     assign maintenance_ok       = maintenance_token_valid && !snoop_ok && !refill_token_valid && !store_in_flight_next;
-    assign cpu_go         = door_open_next && !snoop_ok && !snoop_waits && !refill_token_valid && !maintenance_token_valid &&
-                            !amo_write_next;
+    assign cpu_go_base     = skip_open_q && !snoop_wants_go && !refill_token_valid && !maintenance_token_valid && !amo_write_next;
+    assign cpu_go_no_fresh = cpu_go_base && !amo_issued_no_fresh;
+    assign cpu_go_fresh    = cpu_go_base && !amo_issued_fresh;
     assign book_now_snoop    = door_open_next && snoop_ok;
     assign book_now_refill   = door_open_next && refill_ok;
     assign book_now_maintenance    = door_open_next && maintenance_ok;
-    assign book_now_entry    = cpu_go && entry_ready_valid && entry_credit_ok;
-    assign book_arrival_allowed = cpu_go && !book_now_entry;
-    assign book_now_arrival  = book_arrival_allowed && arrival_ready_valid && arrival_credit_ok;
-    assign book_now_prefetch_no_arrival = cpu_go && !book_now_entry && prefetch_valid;
-    wire entry_offer_bookable;
-    wire arrival_offer_bookable;
-    assign entry_offer_bookable   = entry_ready_valid && entry_credit_ok;
-    assign arrival_offer_bookable = arrival_ready_valid && arrival_credit_ok;
-    assign book_now_prefetch = cpu_go && !entry_offer_bookable && !arrival_offer_bookable && prefetch_valid;
+    wire entry_offer_no_fresh;
+    wire entry_offer_fresh;
+    assign entry_offer_no_fresh = entry_ready_valid && entry_credit_ok_no_fresh;
+    assign entry_offer_fresh    = entry_ready_valid && entry_credit_ok_fresh;
+    assign book_now_entry    = fresh_issue ? (cpu_go_fresh && entry_offer_fresh) : (cpu_go_no_fresh && entry_offer_no_fresh);
+    assign book_arrival_allowed_no_fresh = cpu_go_no_fresh && !entry_offer_no_fresh;
+    assign book_arrival_allowed_fresh    = cpu_go_fresh    && !entry_offer_fresh;
+    wire cpu_booked_no_fresh;
+    wire cpu_booked_fresh;
+    wire idle_no_fresh;
+    wire idle_fresh;
+    wire book_now_cpu;
+    wire book_now_idle;
+    assign cpu_booked_no_fresh = cpu_go_no_fresh &&  (entry_offer_no_fresh || arrival_offer_no_fresh);
+    assign cpu_booked_fresh    = cpu_go_fresh    &&  (entry_offer_fresh    || arrival_offer_fresh);
+    assign idle_no_fresh       = cpu_go_no_fresh && !(entry_offer_no_fresh || arrival_offer_no_fresh);
+    assign idle_fresh          = cpu_go_fresh    && !(entry_offer_fresh    || arrival_offer_fresh);
+    assign book_now_cpu  = fresh_issue ? cpu_booked_fresh : cpu_booked_no_fresh;
+    assign book_now_idle = fresh_issue ? idle_fresh       : idle_no_fresh;
+    assign book_now_prefetch = book_now_idle && prefetch_valid;
     wire book_now_any;
-    assign book_now_any = book_now_snoop || book_now_refill || book_now_maintenance ||
-                          (cpu_go && (entry_offer_bookable || arrival_offer_bookable || prefetch_valid));
+    assign book_now_any = book_now_snoop || book_now_refill || book_now_maintenance || book_now_cpu || book_now_prefetch;
     always @(posedge clk) begin : book_proc
         if (rst) begin
             book_valid_q    <= 1'b0;
@@ -86,9 +101,9 @@ module l1d_book_select #(
             book_kind_onehot_q[BOOK_SNOOP_BIT]   <= book_now_snoop;
             book_kind_onehot_q[BOOK_REFILL_BIT]  <= book_now_refill;
             book_kind_onehot_q[BOOK_MAINTENANCE_BIT]   <= book_now_maintenance;
-            book_kind_onehot_q[BOOK_ENTRY_BIT]   <= cpu_go && (entry_offer_bookable || arrival_offer_bookable);
+            book_kind_onehot_q[BOOK_ENTRY_BIT]   <= book_now_cpu;
             book_kind_onehot_q[BOOK_PF_BIT]      <= book_now_prefetch;
-            fresh_allowed_q             <= cpu_go && !(entry_offer_bookable || arrival_offer_bookable || prefetch_valid);
+            fresh_allowed_q             <= book_now_idle && !prefetch_valid;
         end
     end
     always @(posedge clk) begin : skip_proc

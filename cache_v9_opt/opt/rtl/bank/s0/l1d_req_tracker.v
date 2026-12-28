@@ -10,11 +10,11 @@ module l1d_req_tracker #(
     arrival_packet_0, arrival_packet_1, arrival_packet_2, arrival_packet_3, arrival_pc_0, arrival_pc_1,
     arrival_pc_2, arrival_pc_3, drain_request, drain_packet, drain_pc, vector_slot_available,
     vector_write_slot, vector_write_valid, fresh_allowed, credit_q_0, credit_q_1, credit_q_2,
-    credit_q_3, credit_book_next, fresh_issue, fresh_port_onehot, fresh_entry_onehot, any_pins_arrival, arrival_allocated_0,
+    credit_q_3, credit_book_no_fresh, credit_book_fresh, fresh_issue, fresh_port_onehot, fresh_entry_onehot, any_pins_arrival, arrival_allocated_0,
     arrival_allocated_1, arrival_allocated_2, arrival_allocated_3, drain_allocated, oldest_ready_valid, oldest_ready_onehot,
-    oldest_ready_set, oldest_ready_line, oldest_ready_port, oldest_ready_credit_ok, oldest_ready_is_write, oldest_ready_is_whole_line, oldest_ready_is_amo,
+    oldest_ready_set, oldest_ready_line, oldest_ready_port, oldest_ready_credit_ok_no_fresh, oldest_ready_credit_ok_fresh, oldest_ready_is_write, oldest_ready_is_whole_line, oldest_ready_is_amo,
     arrival_book_valid, arrival_book_entry_onehot, arrival_book_set, arrival_book_line, arrival_book_port, arrival_book_is_write,
-    arrival_book_is_whole_line, arrival_book_is_amo, arrival_book_credit_ok, arrival_book_allowed, arrival_book_go, arrival_booked_entry_onehot, arrival_booked_line,
+    arrival_book_is_whole_line, arrival_book_is_amo, arrival_offer_no_fresh, arrival_offer_fresh, arrival_book_allowed_no_fresh, arrival_book_allowed_fresh, arrival_book_go, arrival_booked_entry_onehot, arrival_booked_line,
     arrival_booked_port, arrival_booked_is_write, arrival_booked_is_amo, book_entry_onehot, book_ready_onehot, issue_entry_onehot, entry_packet_flat, entry_pc_flat,
     s2_cpu_valid, s2_seat, s2_kill, s2_answered, s2_action_valid, s2_action_code,
     s2_action_wait_id, s2_train_sent, s2_seat_trained, s2_seat_pc, mshr_freed, vc_freed,
@@ -48,7 +48,8 @@ module l1d_req_tracker #(
     input  wire credit_q_1;
     input  wire credit_q_2;
     input  wire credit_q_3;
-    input  wire [LSU_PORTS-1:0] credit_book_next;
+    input  wire [LSU_PORTS-1:0] credit_book_no_fresh;
+    input  wire [LSU_PORTS-1:0] credit_book_fresh;
     output wire fresh_issue;
     output wire [3:0]                  fresh_port_onehot;
     output wire [TRACKER_ENTRIES-1:0]      fresh_entry_onehot;
@@ -63,7 +64,8 @@ module l1d_req_tracker #(
     output wire [INDEX_WIDTH-1:0] oldest_ready_set;
     output wire [LINE_ADDR_WIDTH-1:0] oldest_ready_line;
     output wire [PORT_IDX_WIDTH-1:0] oldest_ready_port;
-    output wire oldest_ready_credit_ok;
+    output wire oldest_ready_credit_ok_no_fresh;
+    output wire oldest_ready_credit_ok_fresh;
     output wire oldest_ready_is_write;
     output wire oldest_ready_is_whole_line;
     output wire oldest_ready_is_amo;
@@ -75,8 +77,10 @@ module l1d_req_tracker #(
     output wire arrival_book_is_write;
     output wire arrival_book_is_whole_line;
     output wire arrival_book_is_amo;
-    output wire arrival_book_credit_ok;
-    input  wire arrival_book_allowed;
+    output wire arrival_offer_no_fresh;
+    output wire arrival_offer_fresh;
+    input  wire arrival_book_allowed_no_fresh;
+    input  wire arrival_book_allowed_fresh;
     output wire arrival_book_go;
     output wire [TRACKER_ENTRIES-1:0]      arrival_booked_entry_onehot;
     output wire [LINE_ADDR_WIDTH-1:0]      arrival_booked_line;
@@ -133,7 +137,8 @@ module l1d_req_tracker #(
     wire [SOURCES-1:0]       source_place_ok;
     wire [SOURCES-1:0]       eligible;
     wire [SOURCES*INDEX_WIDTH-1:0] source_set;
-    wire [SOURCES-1:0]       source_credit_ok;
+    wire [SOURCES-1:0]       source_credit_no_fresh;
+    wire [SOURCES-1:0]       source_credit_fresh;
     assign source_valid  = {drain_request, arrival_request_3, arrival_request_2, arrival_request_1, arrival_request_0};
     assign source_packet = {drain_packet, arrival_packet_3, arrival_packet_2, arrival_packet_1, arrival_packet_0};
     assign source_pc     = {drain_pc, arrival_pc_3, arrival_pc_2, arrival_pc_1, arrival_pc_0};
@@ -146,7 +151,8 @@ module l1d_req_tracker #(
             assign source_place_ok[source_idx]   = !source_line_store[source_idx] | vector_slot_available;
             assign eligible[source_idx]       = source_valid[source_idx] & source_place_ok[source_idx];
             assign source_set[source_idx*INDEX_WIDTH +: INDEX_WIDTH] = source_packet[source_idx*REQ_WIDTH + REQ_SET_LSB +: INDEX_WIDTH];
-            assign source_credit_ok[source_idx]  = credit_book_next[source_packet[source_idx*REQ_WIDTH + REQ_PORT_LSB +: PORT_IDX_WIDTH]];
+            assign source_credit_no_fresh[source_idx] = credit_book_no_fresh[source_packet[source_idx*REQ_WIDTH + REQ_PORT_LSB +: PORT_IDX_WIDTH]];
+            assign source_credit_fresh[source_idx]    = credit_book_fresh[source_packet[source_idx*REQ_WIDTH + REQ_PORT_LSB +: PORT_IDX_WIDTH]];
         end
     endgenerate
     assign any_pins_arrival = |source_valid[LSU_PORTS-1:0];
@@ -330,7 +336,7 @@ module l1d_req_tracker #(
         for (lowest_port_idx = 0; lowest_port_idx < LSU_PORTS; lowest_port_idx = lowest_port_idx + 1) begin
             lowest_req[lowest_port_idx]  = source_valid[lowest_port_idx] & ~|(source_valid[LSU_PORTS-1:0] & ~({LSU_PORTS{1'b1}} << lowest_port_idx));
             lower_req_seen       = lower_req_seen | source_valid[lowest_port_idx];
-            lowest_port[lowest_port_idx] = lowest_req[lowest_port_idx] & source_allocate[lowest_port_idx];
+            lowest_port[lowest_port_idx] = lowest_req[lowest_port_idx] & source_place_ok[lowest_port_idx] & free_room[0] & (ALLOCATE_MAX > 0);
             lowest_credit        = lowest_credit | (lowest_port[lowest_port_idx] & port_credit[lowest_port_idx]);
         end
     end
@@ -401,39 +407,25 @@ module l1d_req_tracker #(
             load_dependency[load_dependency_entry_idx] = (load_dependency_older[load_dependency_entry_idx] & ~freed_now) | load_dependency_lower[load_dependency_entry_idx];
         end
     end
-    reg  [SOURCES-1:0] arrival_candidate;
     reg  [SOURCES-1:0] arrival_pick;
-    reg           arrival_seen;
     integer arrival_source_idx;
-    reg  [ALLOCATE_MAX-1:0] pick_any;
-    reg  [SOURCES-1:0] pair_block;
     reg  [SOURCES-1:0] candidate_no_fresh;
     reg  [SOURCES-1:0] candidate_fresh;
     reg  [SOURCES-1:0] pick_no_fresh;
     reg  [SOURCES-1:0] pick_fresh;
-    integer pick_any_rank_idx;
-    integer pair_lower_idx;
     always @* begin
-        for (pick_any_rank_idx = 0; pick_any_rank_idx < ALLOCATE_MAX; pick_any_rank_idx = pick_any_rank_idx + 1)
-            pick_any[pick_any_rank_idx] = |free_pick[pick_any_rank_idx*ENTRIES +: ENTRIES];
-        arrival_seen = 1'b0;
         for (arrival_source_idx = 0; arrival_source_idx < SOURCES; arrival_source_idx = arrival_source_idx + 1) begin
-            pair_block[arrival_source_idx] = 1'b0;
-            for (pair_lower_idx = 0; pair_lower_idx < SOURCES; pair_lower_idx = pair_lower_idx + 1)
-                if (lower_pair[arrival_source_idx][pair_lower_idx])
-                    pair_block[arrival_source_idx] = pair_block[arrival_source_idx] | (|(rank_onehot[pair_lower_idx] & pick_any));
-            candidate_no_fresh[arrival_source_idx] = source_allocate[arrival_source_idx] && (older_dependency[arrival_source_idx] == {ENTRIES{1'b0}}) && !pair_block[arrival_source_idx];
+            candidate_no_fresh[arrival_source_idx] = eligible[arrival_source_idx] && (older_dependency[arrival_source_idx] == {ENTRIES{1'b0}}) &&
+                                   (lower_pair[arrival_source_idx] == {SOURCES{1'b0}});
             candidate_fresh[arrival_source_idx]   = candidate_no_fresh[arrival_source_idx] &&
-                                   !((source_rank[arrival_source_idx] == {RANK_WIDTH{1'b0}}) && (arrival_source_idx < LSU_PORTS));
+                                   !((arrival_source_idx < LSU_PORTS) && lowest_req[(arrival_source_idx < LSU_PORTS) ? arrival_source_idx : 0]);
         end
         for (arrival_source_idx = 0; arrival_source_idx < SOURCES; arrival_source_idx = arrival_source_idx + 1) begin
             pick_no_fresh[arrival_source_idx] = candidate_no_fresh[arrival_source_idx] &&
                                                 ((arrival_source_idx == LSU_PORTS) || !(|(candidate_no_fresh & ~({SOURCES{1'b1}} << arrival_source_idx))));
             pick_fresh[arrival_source_idx]   = candidate_fresh[arrival_source_idx]   &&
                                                 (arrival_source_idx != LSU_PORTS) && !(|(candidate_fresh & ~({SOURCES{1'b1}} << arrival_source_idx)));
-            arrival_candidate[arrival_source_idx] = fresh_issue ? candidate_fresh[arrival_source_idx] : candidate_no_fresh[arrival_source_idx];
             arrival_pick[arrival_source_idx] = fresh_issue ? pick_fresh[arrival_source_idx] : pick_no_fresh[arrival_source_idx];
-            arrival_seen         = arrival_seen || arrival_candidate[arrival_source_idx];
         end
     end
     reg  [ENTRIES-1:0]          book_entry;
@@ -457,7 +449,7 @@ module l1d_req_tracker #(
         book_entry  = fresh_issue ? book_entry_fresh  : book_entry_no_fresh;
         book_packet = fresh_issue ? book_packet_fresh : book_packet_no_fresh;
     end
-    assign arrival_book_valid        = arrival_seen;
+    assign arrival_book_valid        = |(arrival_pick & source_allocate);
     assign arrival_book_entry_onehot = book_entry;
     assign arrival_book_set          = book_packet[REQ_SET_LSB +: INDEX_WIDTH];
     assign arrival_book_line         = book_packet[REQ_LINE_ADDR_LSB +: LINE_ADDR_WIDTH];
@@ -465,36 +457,34 @@ module l1d_req_tracker #(
     assign arrival_book_is_write     = book_packet[REQ_IS_WRITE_BIT];
     assign arrival_book_is_whole_line   = book_packet[REQ_WHOLE_LINE_BIT];
     assign arrival_book_is_amo       = book_packet[REQ_AMO_BIT] & book_packet[REQ_READ_MODIFY_WRITE_BIT];
-    assign arrival_book_credit_ok    = |(arrival_pick & source_credit_ok);
-    wire [SOURCES-1:0] arrival_booked_source;
-    reg  [ENTRIES-1:0]    booked_entry_or;
-    reg  [LINE_ADDR_WIDTH-1:0] booked_line_or;
-    reg  [PORT_IDX_WIDTH-1:0] booked_port_or;
-    reg              booked_is_write_or;
-    reg              booked_is_amo_or;
+    assign arrival_offer_no_fresh = |(pick_no_fresh & source_allocate & source_credit_no_fresh);
+    assign arrival_offer_fresh    = |(pick_fresh    & source_allocate & source_credit_fresh);
+    localparam BOOKED_WIDTH = ENTRIES + LINE_ADDR_WIDTH + PORT_IDX_WIDTH + 2;
+    wire [2*SOURCES-1:0]      booked_source_case;
+    reg  [2*BOOKED_WIDTH-1:0] booked_case;
+    wire [1:0]                booked_case_sel;
+    wire [BOOKED_WIDTH-1:0]   booked_fields;
+    integer booked_case_idx;
     integer booked_source_idx;
-    assign arrival_booked_source = arrival_pick & source_credit_ok & {SOURCES{arrival_book_allowed}};
-    always @* begin
-        booked_entry_or    = {ENTRIES{1'b0}};
-        booked_line_or     = {LINE_ADDR_WIDTH{1'b0}};
-        booked_port_or     = {PORT_IDX_WIDTH{1'b0}};
-        booked_is_write_or = 1'b0;
-        booked_is_amo_or   = 1'b0;
-        for (booked_source_idx = 0; booked_source_idx < SOURCES; booked_source_idx = booked_source_idx + 1) begin
-            booked_entry_or    = booked_entry_or    | ({ENTRIES{arrival_booked_source[booked_source_idx]}}        & source_entry[booked_source_idx]);
-            booked_line_or     = booked_line_or     | ({LINE_ADDR_WIDTH{arrival_booked_source[booked_source_idx]}} & source_packet[booked_source_idx*REQ_WIDTH + REQ_LINE_ADDR_LSB +: LINE_ADDR_WIDTH]);
-            booked_port_or     = booked_port_or     | ({PORT_IDX_WIDTH{arrival_booked_source[booked_source_idx]}}     & source_packet[booked_source_idx*REQ_WIDTH + REQ_PORT_LSB +: PORT_IDX_WIDTH]);
-            booked_is_write_or = booked_is_write_or | (arrival_booked_source[booked_source_idx] & source_packet[booked_source_idx*REQ_WIDTH + REQ_IS_WRITE_BIT]);
-            booked_is_amo_or   = booked_is_amo_or   | (arrival_booked_source[booked_source_idx] & source_packet[booked_source_idx*REQ_WIDTH + REQ_AMO_BIT] &
-                                                       source_packet[booked_source_idx*REQ_WIDTH + REQ_READ_MODIFY_WRITE_BIT]);
-        end
+    assign booked_source_case = {pick_fresh & source_credit_fresh, pick_no_fresh & source_credit_no_fresh};
+    assign booked_case_sel    = {fresh_issue & arrival_book_allowed_fresh, !fresh_issue & arrival_book_allowed_no_fresh};
+    always @* begin : booked_case_proc
+        booked_case = {(2*BOOKED_WIDTH){1'b0}};
+        for (booked_case_idx = 0; booked_case_idx < 2; booked_case_idx = booked_case_idx + 1)
+            for (booked_source_idx = 0; booked_source_idx < SOURCES; booked_source_idx = booked_source_idx + 1)
+                booked_case[booked_case_idx*BOOKED_WIDTH +: BOOKED_WIDTH] = booked_case[booked_case_idx*BOOKED_WIDTH +: BOOKED_WIDTH] |
+                    ({BOOKED_WIDTH{booked_source_case[booked_case_idx*SOURCES + booked_source_idx]}} &
+                     {source_entry[booked_source_idx],
+                      {(BOOKED_WIDTH-ENTRIES){source_allocate[booked_source_idx]}} &
+                      {source_packet[booked_source_idx*REQ_WIDTH + REQ_LINE_ADDR_LSB +: LINE_ADDR_WIDTH],
+                       source_packet[booked_source_idx*REQ_WIDTH + REQ_PORT_LSB +: PORT_IDX_WIDTH],
+                       source_packet[booked_source_idx*REQ_WIDTH + REQ_IS_WRITE_BIT],
+                       source_packet[booked_source_idx*REQ_WIDTH + REQ_AMO_BIT] & source_packet[booked_source_idx*REQ_WIDTH + REQ_READ_MODIFY_WRITE_BIT]}});
     end
-    assign arrival_book_go              = |arrival_booked_source;
-    assign arrival_booked_entry_onehot  = booked_entry_or;
-    assign arrival_booked_line          = booked_line_or;
-    assign arrival_booked_port          = booked_port_or;
-    assign arrival_booked_is_write      = booked_is_write_or;
-    assign arrival_booked_is_amo        = booked_is_amo_or;
+    assign booked_fields = ({BOOKED_WIDTH{booked_case_sel[0]}} & booked_case[0 +: BOOKED_WIDTH]) |
+                           ({BOOKED_WIDTH{booked_case_sel[1]}} & booked_case[BOOKED_WIDTH +: BOOKED_WIDTH]);
+    assign {arrival_booked_entry_onehot, arrival_booked_line, arrival_booked_port, arrival_booked_is_write, arrival_booked_is_amo} = booked_fields;
+    assign arrival_book_go = (booked_case_sel[0] & arrival_offer_no_fresh) | (booked_case_sel[1] & arrival_offer_fresh);
     reg  [ENTRIES-1:0] ready_candidate;
     integer ready_entry_idx;
     always @* begin
@@ -526,15 +516,21 @@ module l1d_req_tracker #(
     assign oldest_ready_set        = oldest_ready_packet[REQ_SET_LSB +: INDEX_WIDTH];
     assign oldest_ready_line       = oldest_ready_packet[REQ_LINE_ADDR_LSB +: LINE_ADDR_WIDTH];
     assign oldest_ready_port       = oldest_ready_packet[REQ_PORT_LSB +: PORT_IDX_WIDTH];
-    reg     oldest_credit_or;
+    reg     oldest_credit_no_fresh_or;
+    reg     oldest_credit_fresh_or;
     integer credit_entry_idx;
-    always @* begin
-        oldest_credit_or = 1'b0;
-        for (credit_entry_idx = 0; credit_entry_idx < ENTRIES; credit_entry_idx = credit_entry_idx + 1)
-            oldest_credit_or = oldest_credit_or | (oldest_ready_onehot[credit_entry_idx] &
-                               credit_book_next[packet_q[credit_entry_idx][REQ_PORT_LSB +: PORT_IDX_WIDTH]]);
+    always @* begin : oldest_credit_proc
+        oldest_credit_no_fresh_or = 1'b0;
+        oldest_credit_fresh_or    = 1'b0;
+        for (credit_entry_idx = 0; credit_entry_idx < ENTRIES; credit_entry_idx = credit_entry_idx + 1) begin
+            oldest_credit_no_fresh_or = oldest_credit_no_fresh_or | (oldest_ready_onehot[credit_entry_idx] &
+                               credit_book_no_fresh[packet_q[credit_entry_idx][REQ_PORT_LSB +: PORT_IDX_WIDTH]]);
+            oldest_credit_fresh_or    = oldest_credit_fresh_or    | (oldest_ready_onehot[credit_entry_idx] &
+                               credit_book_fresh[packet_q[credit_entry_idx][REQ_PORT_LSB +: PORT_IDX_WIDTH]]);
+        end
     end
-    assign oldest_ready_credit_ok  = oldest_credit_or;
+    assign oldest_ready_credit_ok_no_fresh = oldest_credit_no_fresh_or;
+    assign oldest_ready_credit_ok_fresh    = oldest_credit_fresh_or;
     assign oldest_ready_is_write   = oldest_ready_packet[REQ_IS_WRITE_BIT];
     assign oldest_ready_is_whole_line = oldest_ready_packet[REQ_WHOLE_LINE_BIT];
     assign oldest_ready_is_amo     = oldest_ready_packet[REQ_AMO_BIT] & oldest_ready_packet[REQ_READ_MODIFY_WRITE_BIT];
