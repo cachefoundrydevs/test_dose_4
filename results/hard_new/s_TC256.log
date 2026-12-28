@@ -1,0 +1,29 @@
+case selected at run time: TC256
+=== TC256: dirty line, wrong tag bit, then a snoop: the dirty data is handed over (cycle 25) ===
+CASE TC256 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 4 requests (LD 0, ST 4, LR 0, SC 0, AMO 0), 4 answered; max latency per port: P0 0 P1 0 P2 35 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 4 0 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_ecc (4 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 17560000 (1ps)
+...
+case selected at run time: TC256
+=== TC256: dirty line, wrong tag bit, then a snoop: the dirty data is handed over (cycle 25) ===
+  ok: the dirty line is found in spite of the wrong tag bit
+  ok: the dirty snoop data is the latest line
+  ok: the dirty line is found in spite of the wrong tag bit
+  ok: the dirty snoop data is the latest line
+  ok: the dirty line is found in spite of the wrong tag bit
+  ok: the dirty snoop data is the latest line
+  ok: the dirty line is found in spite of the wrong tag bit
+  ok: the dirty snoop data is the latest line
+  ok: memory equals the reference: after the final flush
+CASE TC256 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 4 requests (LD 0, ST 4, LR 0, SC 0, AMO 0), 4 answered; max latency per port: P0 0 P1 0 P2 35 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 4 0 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_ecc (4 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 17560000 (1ps)

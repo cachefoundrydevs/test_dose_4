@@ -1,0 +1,25 @@
+case selected at run time: TC258
+=== TC258: clean line with a wrong bit goes to the VC, is loaded and swapped back (cycle 25) ===
+CASE TC258 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 28 requests (LD 20, ST 0, LR 0, SC 0, AMO 0), 28 answered; max latency per port: P0 41 P1 0 P2 0 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 20 0 0
+VPU: 8 vector loads, 0 vector stores, 8 answered; latency max 4, mean 4, 8 answers in exactly 4 cycles
+TEST PASSED: tb_hard_ecc (28 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 25270000 (1ps)
+...
+case selected at run time: TC258
+=== TC258: clean line with a wrong bit goes to the VC, is loaded and swapped back (cycle 25) ===
+  ok: setup: the line is in the VC
+  ok: setup: the line is in the VC
+  ok: setup: the line is in the VC
+  ok: setup: the line is in the VC
+  ok: memory equals the reference: after the final flush
+CASE TC258 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 28 requests (LD 20, ST 0, LR 0, SC 0, AMO 0), 28 answered; max latency per port: P0 41 P1 0 P2 0 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 20 0 0
+VPU: 8 vector loads, 0 vector stores, 8 answered; latency max 4, mean 4, 8 answers in exactly 4 cycles
+TEST PASSED: tb_hard_ecc (28 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 25270000 (1ps)

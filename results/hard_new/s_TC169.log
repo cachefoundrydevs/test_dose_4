@@ -1,0 +1,36 @@
+case selected at run time: TC169
+=== TC169: LR, vector store to the line, SC: never loses the vector data (cycle 25) ===
+  SC failed: SC after an own vector store
+  SC failed: SC after an own vector store
+  SC failed: SC after an own vector store
+  SC failed: SC after an own vector store
+  SC failed: SC after an own vector store
+  SC failed: SC after an own vector store
+CASE TC169 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 24 requests (LD 0, ST 0, LR 6, SC 6, AMO 0), 24 answered; max latency per port: P0 43 P1 0 P2 4 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 7 0 0 0 0 5 0 0
+VPU: 6 vector loads, 6 vector stores, 12 answered; latency max 8, mean 5, 7 answers in exactly 4 cycles
+TEST PASSED: tb_hard_lrsc (24 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 18170000 (1ps)
+...
+case selected at run time: TC169
+=== TC169: LR, vector store to the line, SC: never loses the vector data (cycle 25) ===
+  SC failed: SC after an own vector store
+  SC failed: SC after an own vector store
+  SC failed: SC after an own vector store
+  SC failed: SC after an own vector store
+  SC failed: SC after an own vector store
+  SC failed: SC after an own vector store
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC169 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 24 requests (LD 0, ST 0, LR 6, SC 6, AMO 0), 24 answered; max latency per port: P0 43 P1 0 P2 4 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 7 0 0 0 0 5 0 0
+VPU: 6 vector loads, 6 vector stores, 12 answered; latency max 8, mean 5, 7 answers in exactly 4 cycles
+TEST PASSED: tb_hard_lrsc (24 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 18170000 (1ps)

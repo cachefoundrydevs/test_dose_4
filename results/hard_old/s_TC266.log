@@ -1,0 +1,49 @@
+case selected at run time: TC266
+=== TC266: vector store miss with a bus error: answered once, as a write (cycle 25) ===
+ERROR 565000: VPU idx 0 wrong write_ack / master id
+ERROR 1005000: VPU answer for idx 0 which is not outstanding (duplicate or lost)
+ERROR 1055000: port 0 idx 0 kind 0 @0000000000005e00 size 3: got 9c59843880010e00 expected e5385f7289acc3e6
+ERROR 1155000: VPU idx 0 vector load @0000000000005e00: got 48d42191aeda305da2dc1845bf269c7ec4eb208923886547af8f485f61d767c3f9d762f3e3132cc663cc97c7672307ce376dd36ec78b428f9c59843880010e00 expected fd10374a6184dbfe15284f62b9dcf3162d4067bad1f40b2e4598bfd2e90c23469db0d7ea01247b9eb5c8ef02597c93b6376dd36ec78b428fe5385f7289acc3e6
+  line 0000000000005e00 way 0 state 3: data differs from the reference
+ERROR: quiet: no double line, and the arrays agree with the reference
+  differs: 00005e00 memory 00 reference e6
+  differs: 00005e01 memory 0e reference c3
+  differs: 00005e02 memory 01 reference ac
+  differs: 00005e03 memory 80 reference 89
+  differs: 00005e04 memory 38 reference 72
+  differs: 00005e05 memory 84 reference 5f
+ERROR: memory differs in 56 bytes: after the final flush
+CASE TC266 FAIL (6 errors)
+spec cases: 1 run, 0 passed, 1 failed
+  failed: TC266
+stats: 4 requests (LD 1, ST 1, LR 0, SC 0, AMO 0), 5 answered; max latency per port: P0 18 P1 0 P2 4 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 1 0 0 0 1 0 0 0
+VPU: 1 vector loads, 1 vector stores, 2 answered; latency max 31, mean 17, 1 answers in exactly 4 cycles
+TEST FAILED: tb_hard_buserr (6 errors)
+/tmp/old/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 16121000 (1ps)
+...
+ERROR 565000: VPU idx 0 wrong write_ack / master id
+  ok: the failed line was not kept
+ERROR 1005000: VPU answer for idx 0 which is not outstanding (duplicate or lost)
+ERROR 1055000: port 0 idx 0 kind 0 @0000000000005e00 size 3: got 9c59843880010e00 expected e5385f7289acc3e6
+ERROR 1155000: VPU idx 0 vector load @0000000000005e00: got 48d42191aeda305da2dc1845bf269c7ec4eb208923886547af8f485f61d767c3f9d762f3e3132cc663cc97c7672307ce376dd36ec78b428f9c59843880010e00 expected fd10374a6184dbfe15284f62b9dcf3162d4067bad1f40b2e4598bfd2e90c23469db0d7ea01247b9eb5c8ef02597c93b6376dd36ec78b428fe5385f7289acc3e6
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  line 0000000000005e00 way 0 state 3: data differs from the reference
+ERROR: quiet: no double line, and the arrays agree with the reference
+  differs: 00005e00 memory 00 reference e6
+  differs: 00005e01 memory 0e reference c3
+  differs: 00005e02 memory 01 reference ac
+  differs: 00005e03 memory 80 reference 89
+  differs: 00005e04 memory 38 reference 72
+  differs: 00005e05 memory 84 reference 5f
+ERROR: memory differs in 56 bytes: after the final flush
+CASE TC266 FAIL (6 errors)
+  ok: the injected bus error set mem_err
+spec cases: 1 run, 0 passed, 1 failed
+  failed: TC266
+stats: 4 requests (LD 1, ST 1, LR 0, SC 0, AMO 0), 5 answered; max latency per port: P0 18 P1 0 P2 4 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 1 0 0 0 1 0 0 0
+VPU: 1 vector loads, 1 vector stores, 2 answered; latency max 31, mean 17, 1 answers in exactly 4 cycles
+TEST FAILED: tb_hard_buserr (6 errors)
+/tmp/old/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 16121000 (1ps)

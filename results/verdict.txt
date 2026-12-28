@@ -1,0 +1,26 @@
+run=52224265728 commit=cc078df3f26a9212c5a110e8356b14fd73d96f60
+hard_new: results 204 passed 204 failed 0
+hard_old: results 44 passed 26 failed 18
+full_new: results 193 passed 193 failed 0
+tests listed in full: 193
+hard, failed on new:
+hard, failed on old:
+FAIL tb_hard_ecc TC=244 (100 s) dirty line with one wrong bit is evicted: memory must get the right data
+FAIL tb_hard_ecc TC=245 (69 s) dirty line with one wrong bit is flushed: memory must get the right data
+FAIL tb_hard_ecc TC=246 (88 s) dirty line with one wrong bit is cleaned: memory must get the right data
+FAIL tb_hard_ecc TC=247 (72 s) invalidate snoop of a dirty line with one wrong bit: right data
+FAIL tb_hard_ecc TC=248 (75 s) read snoop of a dirty line with one wrong bit: right data
+FAIL tb_hard_ecc TC=254 (70 s) tag bit of a dirty line wrong, then flush: written to the right address
+FAIL tb_hard_ecc TC=256 (71 s) dirty line, wrong tag bit, then a snoop: the dirty data is handed over
+FAIL tb_hard_ecc TC=258 (80 s) clean line with a wrong bit goes to the VC, is loaded and swapped back
+FAIL tb_hard_ecc TC=259 (78 s) two wrong bits in one dword of a dirty line, flushed: must be reported
+FAIL tb_hard_buserr TC=263 (86 s) AMO miss with a bus error: answered once, no write
+FAIL tb_hard_buserr TC=265 (86 s) vector load miss with a bus error: answered once
+FAIL tb_hard_buserr TC=266 (83 s) vector store miss with a bus error: answered once, as a write
+FAIL tb_hard_buserr TC=267 (2102 s) two vector stores of a bank fail, then 6 good ones: all are answered
+FAIL tb_hard_buserr TC=276 (84 s) store and AMO upgrades of shared lines fail: the old copy is not reused
+FAIL tb_hard_buserr TC=279 (178 s) one vector store fails in every bank, vector traffic goes on
+FAIL tb_hard_ports TC=301 (104 s)  holds 8 miss answers: 3 load misses of P1 in the same bank are answered
+FAIL tb_hard_ports TC=303 (102 s) lds hit answers: load hits of P0 and stores of P2 in the same bank go on
+FAIL tb_hard_ports TC=304 (110 s) holds 8 miss answers: 3 store misses of P2 in the same bank are answered
+full, failed on new, then on old:

@@ -1,0 +1,36 @@
+case selected at run time: TC119
+=== TC119: 8 misses at once into one set full of dirty lines, 12 rounds (cycle 25) ===
+SLOW 6135000: port 2 idx 5 kind 1 @0000000000052540 took 418 cycles (sent at cycle 195)
+SLOW 6325000: port 0 idx 4 kind 0 @0000000000066540 took 417 cycles (sent at cycle 215)
+SLOW 6505000: port 2 idx 7 kind 1 @0000000000062540 took 435 cycles (sent at cycle 215)
+SLOW 11395000: port 0 idx 4 kind 0 @0000000000026540 took 449 cycles (sent at cycle 690)
+SLOW 15885000: port 1 idx 3 kind 0 @000000000007e540 took 423 cycles (sent at cycle 1165)
+SLOW 16075000: port 1 idx 2 kind 0 @000000000006e540 took 458 cycles (sent at cycle 1149)
+CASE TC119 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 96 requests (LD 48, ST 48, LR 0, SC 0, AMO 0), 96 answered; max latency per port: P0 449 P1 458 P2 435 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 9 62 25
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_evict (96 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 34980000 (1ps)
+...
+case selected at run time: TC119
+=== TC119: 8 misses at once into one set full of dirty lines, 12 rounds (cycle 25) ===
+SLOW 6135000: port 2 idx 5 kind 1 @0000000000052540 took 418 cycles (sent at cycle 195)
+SLOW 6325000: port 0 idx 4 kind 0 @0000000000066540 took 417 cycles (sent at cycle 215)
+SLOW 6505000: port 2 idx 7 kind 1 @0000000000062540 took 435 cycles (sent at cycle 215)
+SLOW 11395000: port 0 idx 4 kind 0 @0000000000026540 took 449 cycles (sent at cycle 690)
+SLOW 15885000: port 1 idx 3 kind 0 @000000000007e540 took 423 cycles (sent at cycle 1165)
+SLOW 16075000: port 1 idx 2 kind 0 @000000000006e540 took 458 cycles (sent at cycle 1149)
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC119 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 96 requests (LD 48, ST 48, LR 0, SC 0, AMO 0), 96 answered; max latency per port: P0 449 P1 458 P2 435 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 9 62 25
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_evict (96 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 34980000 (1ps)

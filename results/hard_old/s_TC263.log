@@ -1,0 +1,58 @@
+case selected at run time: TC263
+=== TC263: AMO miss with a bus error: answered once, no write (cycle 25) ===
+ERROR 1005000: port 2 answer for idx 0 which is not outstanding (duplicate, lost or wrong port)
+ERROR 1055000: port 0 idx 0 kind 0 @0000000000005500 size 3: got f32e49649fbad5f1 expected f32e49649fbad5f0
+ERROR 1155000: VPU idx 0 vector load @0000000000005500: got eb06215c7792cde8033e5974afcae5003b5671acc7e21d38538ea9c4ff1a35508ba6c1fc17326d88a3def9144f6a85a080010e009c598438f32e49649fbad5f1 expected eb06215c7792cde8033e5974afcae5003b5671acc7e21d38538ea9c4ff1a35508ba6c1fc17326d88a3def9144f6a85a080010e009c598438f32e49649fbad5f0
+ERROR 1955000: port 2 answer for idx 0 which is not outstanding (duplicate, lost or wrong port)
+ERROR 2005000: port 0 idx 0 kind 0 @0000000000005640 size 3: got b5e80f22597c93b7 expected b5e80f22597c93b6
+ERROR 2105000: VPU idx 0 vector load @0000000000005640: got adc0e71a31548baec5f81f32698ca3c6fd10376a81a4dbfe15486f82b9dcf3164d6087bad1f42b4e6598bfd2092c436643593986ae130c5cb5e80f22597c93b7 expected adc0e71a31548baec5f81f32698ca3c6fd10376a81a4dbfe15486f82b9dcf3164d6087bad1f42b4e6598bfd2092c436643593986ae130c5cb5e80f22597c93b6
+ERROR 2935000: port 2 answer for idx 0 which is not outstanding (duplicate, lost or wrong port)
+ERROR 2985000: port 0 idx 0 kind 0 @0000000000005780 size 3: got 76abcce11a3f5076 expected 76abcce11a3f5075
+ERROR 3085000: VPU idx 0 vector load @0000000000005780: got 6e83a4d9f217486d86bbdcf12a4f6085bed3f429426798bdd60b2c417a9fb0d50e23447992b7e80d265b7c91caef0025672307ce63cc97c776abcce11a3f5076 expected 6e83a4d9f217486d86bbdcf12a4f6085bed3f429426798bdd60b2c417a9fb0d50e23447992b7e80d265b7c91caef0025672307ce63cc97c776abcce11a3f5075
+ERROR 4035000: port 2 answer for idx 0 which is not outstanding (duplicate, lost or wrong port)
+ERROR 4085000: port 0 idx 0 kind 0 @00000000000058c0 size 3: got 287592bfc4e10e2c expected 287592bfc4e10e2b
+ERROR 4185000: VPU idx 0 vector load @00000000000058c0: got 305d7a87acc91633586582aff4113e5b608daaf71c39466388d5f21f24416e8bd0fd1a274c69b6d3f805224f94b1defbe3132cc6f9d762f3287592bfc4e10e2c expected 305d7a87acc91633586582aff4113e5b608daaf71c39466388d5f21f24416e8bd0fd1a274c69b6d3f805224f94b1defbe3132cc6f9d762f3287592bfc4e10e2b
+  line 0000000000005500 way 0 state 3: data differs from the reference
+  line 0000000000005640 way 0 state 3: data differs from the reference
+  line 0000000000005780 way 0 state 3: data differs from the reference
+  line 00000000000058c0 way 0 state 3: data differs from the reference
+ERROR: quiet: no double line, and the arrays agree with the reference
+  differs: 00005500 memory f1 reference f0
+  differs: 00005640 memory b7 reference b6
+  differs: 00005780 memory 76 reference 75
+  differs: 000058c0 memory 2c reference 2b
+ERROR: memory differs in 4 bytes: after the final flush
+CASE TC263 FAIL (14 errors)
+spec cases: 1 run, 0 passed, 1 failed
+  failed: TC263
+stats: 16 requests (LD 4, ST 4, LR 0, SC 0, AMO 4), 20 answered; max latency per port: P0 21 P1 0 P2 53 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 4 0 0 0 4 4 0 0
+VPU: 4 vector loads, 0 vector stores, 4 answered; latency max 4, mean 4, 4 answers in exactly 4 cycles
+TEST FAILED: tb_hard_buserr (14 errors)
+/tmp/old/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 19151000 (1ps)
+...
+  ok: the failed line was not kept
+ERROR 4035000: port 2 answer for idx 0 which is not outstanding (duplicate, lost or wrong port)
+ERROR 4085000: port 0 idx 0 kind 0 @00000000000058c0 size 3: got 287592bfc4e10e2c expected 287592bfc4e10e2b
+ERROR 4185000: VPU idx 0 vector load @00000000000058c0: got 305d7a87acc91633586582aff4113e5b608daaf71c39466388d5f21f24416e8bd0fd1a274c69b6d3f805224f94b1defbe3132cc6f9d762f3287592bfc4e10e2c expected 305d7a87acc91633586582aff4113e5b608daaf71c39466388d5f21f24416e8bd0fd1a274c69b6d3f805224f94b1defbe3132cc6f9d762f3287592bfc4e10e2b
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  line 0000000000005500 way 0 state 3: data differs from the reference
+  line 0000000000005640 way 0 state 3: data differs from the reference
+  line 0000000000005780 way 0 state 3: data differs from the reference
+  line 00000000000058c0 way 0 state 3: data differs from the reference
+ERROR: quiet: no double line, and the arrays agree with the reference
+  differs: 00005500 memory f1 reference f0
+  differs: 00005640 memory b7 reference b6
+  differs: 00005780 memory 76 reference 75
+  differs: 000058c0 memory 2c reference 2b
+ERROR: memory differs in 4 bytes: after the final flush
+CASE TC263 FAIL (14 errors)
+  ok: the injected bus error set mem_err
+spec cases: 1 run, 0 passed, 1 failed
+  failed: TC263
+stats: 16 requests (LD 4, ST 4, LR 0, SC 0, AMO 4), 20 answered; max latency per port: P0 21 P1 0 P2 53 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 4 0 0 0 4 4 0 0
+VPU: 4 vector loads, 0 vector stores, 4 answered; latency max 4, mean 4, 4 answers in exactly 4 cycles
+TEST FAILED: tb_hard_buserr (14 errors)
+/tmp/old/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 19151000 (1ps)

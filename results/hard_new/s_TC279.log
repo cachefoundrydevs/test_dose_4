@@ -1,0 +1,47 @@
+case selected at run time: TC279
+=== TC279: one vector store fails in every bank, vector traffic goes on (cycle 25) ===
+SLOW 5775000: port 0 idx 4 kind 0 @000000000000c670 took 404 cycles (sent at cycle 173)
+SLOW 5815000: port 0 idx 6 kind 0 @00000000000046ec took 405 cycles (sent at cycle 176)
+SLOW 6075000: VPU idx 6 store @0000000000018500 took 434 cycles
+SLOW 6125000: port 0 idx 5 kind 0 @000000000001051c took 438 cycles (sent at cycle 174)
+SLOW 6445000: VPU idx 7 store @0000000000014600 took 470 cycles
+SLOW 6495000: port 1 idx 1 kind 0 @0000000000014632 took 446 cycles (sent at cycle 203)
+SLOW 6505000: VPU idx 0  load @0000000000010600 took 439 cycles
+SLOW 6895000: port 2 idx 5 kind 1 @000000000000c6cc took 514 cycles (sent at cycle 175)
+SLOW 6995000: VPU idx 4 store @000000000000c6c0 took 486 cycles
+SLOW 7045000: port 0 idx 0 kind 0 @00000000000046e4 took 484 cycles (sent at cycle 220)
+SLOW 7105000: port 2 idx 4 kind 1 @00000000000046e4 took 422 cycles (sent at cycle 288)
+SLOW 9885000: port 1 idx 2 kind 0 @0000000000008592 took 412 cycles (sent at cycle 576)
+CASE TC279 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 643 requests (LD 320, ST 137, LR 0, SC 0, AMO 33), 643 answered; max latency per port: P0 484 P1 446 P2 514 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 69 26 9 31 125 136 70 24
+VPU: 35 vector loads, 118 vector stores, 153 answered; latency max 486, mean 57, 14 answers in exactly 4 cycles
+TEST PASSED: tb_hard_buserr (643 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 33781000 (1ps)
+...
+  ok: no slot is lost
+SLOW 5775000: port 0 idx 4 kind 0 @000000000000c670 took 404 cycles (sent at cycle 173)
+SLOW 5815000: port 0 idx 6 kind 0 @00000000000046ec took 405 cycles (sent at cycle 176)
+SLOW 6075000: VPU idx 6 store @0000000000018500 took 434 cycles
+SLOW 6125000: port 0 idx 5 kind 0 @000000000001051c took 438 cycles (sent at cycle 174)
+SLOW 6445000: VPU idx 7 store @0000000000014600 took 470 cycles
+SLOW 6495000: port 1 idx 1 kind 0 @0000000000014632 took 446 cycles (sent at cycle 203)
+SLOW 6505000: VPU idx 0  load @0000000000010600 took 439 cycles
+SLOW 6895000: port 2 idx 5 kind 1 @000000000000c6cc took 514 cycles (sent at cycle 175)
+SLOW 6995000: VPU idx 4 store @000000000000c6c0 took 486 cycles
+SLOW 7045000: port 0 idx 0 kind 0 @00000000000046e4 took 484 cycles (sent at cycle 220)
+SLOW 7105000: port 2 idx 4 kind 1 @00000000000046e4 took 422 cycles (sent at cycle 288)
+SLOW 9885000: port 1 idx 2 kind 0 @0000000000008592 took 412 cycles (sent at cycle 576)
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC279 PASS
+  ok: the injected bus error set mem_err
+spec cases: 1 run, 1 passed, 0 failed
+stats: 643 requests (LD 320, ST 137, LR 0, SC 0, AMO 33), 643 answered; max latency per port: P0 484 P1 446 P2 514 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 69 26 9 31 125 136 70 24
+VPU: 35 vector loads, 118 vector stores, 153 answered; latency max 486, mean 57, 14 answers in exactly 4 cycles
+TEST PASSED: tb_hard_buserr (643 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 33781000 (1ps)

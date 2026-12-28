@@ -1,0 +1,81 @@
+case selected at run time: TC279
+=== TC279: one vector store fails in every bank, vector traffic goes on (cycle 25) ===
+ERROR 565000: VPU idx 0 wrong write_ack / master id
+ERROR 765000: VPU idx 1 wrong write_ack / master id
+ERROR 1495000: VPU answer for idx 1 which is not outstanding (duplicate or lost)
+ERROR 1665000: VPU idx 2 wrong write_ack / master id
+ERROR 1855000: VPU answer for idx 0 which is not outstanding (duplicate or lost)
+ERROR 2195000: VPU answer for idx 1 which is not outstanding (duplicate or lost)
+ERROR 2395000: VPU answer for idx 2 which is not outstanding (duplicate or lost)
+ERROR 2565000: VPU answer for idx 0 which is not outstanding (duplicate or lost)
+ERROR 2745000: VPU answer for idx 1 which is not outstanding (duplicate or lost)
+ERROR 2925000: VPU answer for idx 0 which is not outstanding (duplicate or lost)
+ERROR 3105000: VPU answer for idx 1 which is not outstanding (duplicate or lost)
+ERROR 3295000: VPU idx 3 wrong write_ack / master id
+ERROR: no slot is lost
+ERROR 3645000: port 1 idx 2 kind 0 @00000000000045ba size 1: got 000000000000525c expected 000000000000d633
+ERROR 6055000: port 1 idx 7 kind 0 @00000000000045f0 size 1: got 0000000000003c07 expected 0000000000000461
+ERROR 7305000: VPU answer for idx 1 which is not outstanding (duplicate or lost)
+ERROR 7495000: VPU idx 0 wrong write_ack / master id
+ERROR 7695000: VPU answer for idx 3 which is not outstanding (duplicate or lost)
+ERROR 7795000: port 0 idx 5 kind 0 @0000000000004548 size 0: got 000000000000003c expected 00000000000000b8
+SLOW 7795000: port 0 idx 5 kind 0 @0000000000004548 took 441 cycles (sent at cycle 338)
+SLOW 7805000: port 1 idx 4 kind 0 @00000000000105c0 took 442 cycles (sent at cycle 338)
+SLOW 8205000: port 2 idx 0 kind 1 @0000000000010532 took 489 cycles (sent at cycle 331)
+SLOW 8585000: port 2 idx 3 kind 1 @0000000000014554 took 524 cycles (sent at cycle 334)
+SLOW 8685000: port 0 idx 2 kind 0 @0000000000014554 took 448 cycles (sent at cycle 420)
+SLOW 8735000: port 2 idx 5 kind 1 @000000000000455c took 452 cycles (sent at cycle 421)
+SLOW 8765000: port 0 idx 3 kind 0 @00000000000146ea took 453 cycles (sent at cycle 423)
+SLOW 8785000: port 1 idx 3 kind 0 @0000000000018554 took 403 cycles (sent at cycle 475)
+SLOW 8935000: port 1 idx 6 kind 0 @000000000000c54c took 552 cycles (sent at cycle 341)
+SLOW 9105000: port 0 idx 1 kind 0 @0000000000014502 took 577 cycles (sent at cycle 333)
+ERROR 9205000: VPU answer for idx 0 which is not outstanding (duplicate or lost)
+SLOW 9255000: port 2 idx 2 kind 1 @0000000000014504 took 506 cycles (sent at cycle 419)
+SLOW 9305000: port 0 idx 4 kind 0 @0000000000010504 took 464 cycles (sent at cycle 466)
+SLOW 9455000: port 2 idx 7 kind 4 @000000000001050c took 467 cycles (sent at cycle 478)
+SLOW 9725000: port 2 idx 4 kind 1 @000000000000852c took 499 cycles (sent at cycle 473)
+ERROR 9825000: VPU answer for idx 2 which is not outstanding (duplicate or lost)
+ERROR 10655000: port 1 idx 4 kind 0 @00000000000045ca size 1: got 000000000000cc57 expected 00000000000086e3
+ERROR 11855000: port 1 idx 1 kind 0 @00000000000045ee size 1: got 0000000000009000 expected 0000000000005ab7
+ERROR 16095000: port 1 idx 0 kind 0 @00000000000045dc size 0: got 00000000000000b1 expected 000000000000001d
+  differs: 000045c0 memory 19 reference 11
+  differs: 000045c1 memory bd reference 34
+  differs: 000045c2 memory 93 reference db
+  differs: 000045c3 memory 0c reference fe
+  differs: 000045c4 memory 9c reference 85
+  differs: 000045c5 memory d3 reference a8
+ERROR: memory differs in 56 bytes: after the final flush
+CASE TC279 FAIL (25 errors)
+spec cases: 1 run, 0 passed, 1 failed
+  failed: TC279
+stats: 703 requests (LD 374, ST 133, LR 0, SC 0, AMO 33), 715 answered; max latency per port: P0 577 P1 552 P2 524 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 96 26 27 52 119 159 41 20
+VPU: 29 vector loads, 134 vector stores, 163 answered; latency max 353, mean 36, 21 answers in exactly 4 cycles
+TEST FAILED: tb_hard_buserr (25 errors)
+/tmp/old/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 35381000 (1ps)
+...
+SLOW 9455000: port 2 idx 7 kind 4 @000000000001050c took 467 cycles (sent at cycle 478)
+SLOW 9725000: port 2 idx 4 kind 1 @000000000000852c took 499 cycles (sent at cycle 473)
+ERROR 9825000: VPU answer for idx 2 which is not outstanding (duplicate or lost)
+ERROR 10655000: port 1 idx 4 kind 0 @00000000000045ca size 1: got 000000000000cc57 expected 00000000000086e3
+ERROR 11855000: port 1 idx 1 kind 0 @00000000000045ee size 1: got 0000000000009000 expected 0000000000005ab7
+ERROR 16095000: port 1 idx 0 kind 0 @00000000000045dc size 0: got 00000000000000b1 expected 000000000000001d
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  differs: 000045c0 memory 19 reference 11
+  differs: 000045c1 memory bd reference 34
+  differs: 000045c2 memory 93 reference db
+  differs: 000045c3 memory 0c reference fe
+  differs: 000045c4 memory 9c reference 85
+  differs: 000045c5 memory d3 reference a8
+ERROR: memory differs in 56 bytes: after the final flush
+CASE TC279 FAIL (25 errors)
+  ok: the injected bus error set mem_err
+spec cases: 1 run, 0 passed, 1 failed
+  failed: TC279
+stats: 703 requests (LD 374, ST 133, LR 0, SC 0, AMO 33), 715 answered; max latency per port: P0 577 P1 552 P2 524 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 96 26 27 52 119 159 41 20
+VPU: 29 vector loads, 134 vector stores, 163 answered; latency max 353, mean 36, 21 answers in exactly 4 cycles
+TEST FAILED: tb_hard_buserr (25 errors)
+/tmp/old/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 35381000 (1ps)

@@ -1,0 +1,33 @@
+case selected at run time: TC156
+=== TC156: late stop on all ports with bank conflicts and slow answers (cycle 25) ===
+SLOW 4325000: VPU idx 0  load @0000000000005440 took 407 cycles
+SLOW 4425000: port 2 idx 4 kind 4 @0000000000011478 took 413 cycles (sent at cycle 29)
+SLOW 4865000: port 0 idx 6 kind 0 @0000000000019440 took 453 cycles (sent at cycle 33)
+SLOW 5535000: port 0 idx 5 kind 0 @000000000000d456 took 523 cycles (sent at cycle 30)
+CASE TC156 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 1531 requests (LD 794, ST 341, LR 0, SC 0, AMO 43), 1531 answered; max latency per port: P0 523 P1 303 P2 413 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 7 11 20 35 141 651 302 11
+VPU: 181 vector loads, 172 vector stores, 353 answered; latency max 407, mean 56, 1 answers in exactly 4 cycles
+TEST PASSED: tb_hard_order (1531 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 56820000 (1ps)
+...
+case selected at run time: TC156
+=== TC156: late stop on all ports with bank conflicts and slow answers (cycle 25) ===
+SLOW 4325000: VPU idx 0  load @0000000000005440 took 407 cycles
+SLOW 4425000: port 2 idx 4 kind 4 @0000000000011478 took 413 cycles (sent at cycle 29)
+SLOW 4865000: port 0 idx 6 kind 0 @0000000000019440 took 453 cycles (sent at cycle 33)
+SLOW 5535000: port 0 idx 5 kind 0 @000000000000d456 took 523 cycles (sent at cycle 30)
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+progress: TC156 cycle 5000, 1531 sent, 1531 answered, idle
+  ok: memory equals the reference: after the final flush
+CASE TC156 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 1531 requests (LD 794, ST 341, LR 0, SC 0, AMO 43), 1531 answered; max latency per port: P0 523 P1 303 P2 413 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 7 11 20 35 141 651 302 11
+VPU: 181 vector loads, 172 vector stores, 353 answered; latency max 407, mean 56, 1 answers in exactly 4 cycles
+TEST PASSED: tb_hard_order (1531 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 56820000 (1ps)

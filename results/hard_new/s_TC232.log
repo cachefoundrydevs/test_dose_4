@@ -1,0 +1,38 @@
+case selected at run time: TC232
+=== TC232: reset with misses, hits and stores in flight, 12 moments (cycle 25) ===
+SLOW 77695000: port 2 idx 5 kind 1 @000000000001b8c8 took 402 cycles (sent at cycle 7367)
+SLOW 77975000: VPU idx 1  load @0000000000017800 took 437 cycles
+SLOW 78165000: VPU idx 7  load @000000000000f980 took 401 cycles
+CASE TC232 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 805 requests (LD 438, ST 246, LR 0, SC 0, AMO 16), 501 answered; max latency per port: P0 306 P1 365 P2 402 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 14 2 1 148 5 177 105 13
+VPU: 51 vector loads, 54 vector stores, 36 answered; latency max 437, mean 129, 4 answers in exactly 4 cycles
+TEST PASSED: tb_hard_maint (805 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 106100000 (1ps)
+...
+  ok: no answer right after the reset
+  ok: no answer right after the reset
+  ok: no answer right after the reset
+progress: TC232 cycle 5000, 477 sent, 264 answered, requests outstanding
+  ok: no answer right after the reset
+  ok: no answer right after the reset
+  ok: no answer right after the reset
+SLOW 77695000: port 2 idx 5 kind 1 @000000000001b8c8 took 402 cycles (sent at cycle 7367)
+SLOW 77975000: VPU idx 1  load @0000000000017800 took 437 cycles
+SLOW 78165000: VPU idx 7  load @000000000000f980 took 401 cycles
+  ok: no answer right after the reset
+  ok: no answer right after the reset
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+progress: TC232 cycle 10000, 805 sent, 501 answered, idle
+  ok: memory equals the reference: after the final flush
+CASE TC232 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 805 requests (LD 438, ST 246, LR 0, SC 0, AMO 16), 501 answered; max latency per port: P0 306 P1 365 P2 402 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 14 2 1 148 5 177 105 13
+VPU: 51 vector loads, 54 vector stores, 36 answered; latency max 437, mean 129, 4 answers in exactly 4 cycles
+TEST PASSED: tb_hard_maint (805 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 106100000 (1ps)

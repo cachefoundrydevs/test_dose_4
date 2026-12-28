@@ -1,0 +1,25 @@
+case selected at run time: TC215
+=== TC215: vector load swept over the eviction of its line (cycle 25) ===
+CASE TC215 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 360 requests (LD 40, ST 160, LR 0, SC 0, AMO 0), 360 answered; max latency per port: P0 72 P1 0 P2 129 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 28 0 0 4 12 150 6 0
+VPU: 160 vector loads, 0 vector stores, 160 answered; latency max 8, mean 4, 142 answers in exactly 4 cycles
+TEST PASSED: tb_hard_vpu (360 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 90550000 (1ps)
+...
+case selected at run time: TC215
+=== TC215: vector load swept over the eviction of its line (cycle 25) ===
+progress: TC215 cycle 5000, 246 sent, 245 answered, requests outstanding
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC215 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 360 requests (LD 40, ST 160, LR 0, SC 0, AMO 0), 360 answered; max latency per port: P0 72 P1 0 P2 129 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 28 0 0 4 12 150 6 0
+VPU: 160 vector loads, 0 vector stores, 160 answered; latency max 8, mean 4, 142 answers in exactly 4 cycles
+TEST PASSED: tb_hard_vpu (360 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 90550000 (1ps)

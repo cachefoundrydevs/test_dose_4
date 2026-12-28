@@ -1,0 +1,41 @@
+case selected at run time: TC234
+=== TC234: reset in the middle of a flush and of a clean, then a full flush (cycle 25) ===
+SLOW 4405000: port 2 idx 4 kind 1 @0000000000008100 took 411 cycles (sent at cycle 29)
+SLOW 4575000: port 2 idx 2 kind 1 @000000000000c080 took 430 cycles (sent at cycle 27)
+SLOW 63405000: port 2 idx 7 kind 1 @00000000000082c0 took 424 cycles (sent at cycle 5916)
+SLOW 93525000: port 2 idx 6 kind 1 @0000000000004280 took 416 cycles (sent at cycle 8936)
+SLOW 124015000: port 2 idx 1 kind 1 @0000000000008040 took 414 cycles (sent at cycle 11987)
+SLOW 186565000: port 2 idx 5 kind 1 @000000000000c140 took 434 cycles (sent at cycle 18222)
+CASE TC234 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 384 requests (LD 96, ST 288, LR 0, SC 0, AMO 0), 384 answered; max latency per port: P0 39 P1 0 P2 434 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 96 0 151 117 20
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_maint (384 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 260850000 (1ps)
+...
+  ok: memory equals the reference: flush after a reset in a walk
+  ok: no complete pulse of the killed walk
+  ok: no answer right after the reset
+  ok: memory equals the reference: flush after a reset in a walk
+SLOW 186565000: port 2 idx 5 kind 1 @000000000000c140 took 434 cycles (sent at cycle 18222)
+  ok: no complete pulse of the killed walk
+  ok: no answer right after the reset
+progress: TC234 cycle 20000, 333 sent, 332 answered, requests outstanding
+  ok: memory equals the reference: flush after a reset in a walk
+  ok: no complete pulse of the killed walk
+  ok: no answer right after the reset
+  ok: memory equals the reference: flush after a reset in a walk
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+progress: TC234 cycle 25000, 384 sent, 384 answered, idle
+  ok: memory equals the reference: after the final flush
+CASE TC234 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 384 requests (LD 96, ST 288, LR 0, SC 0, AMO 0), 384 answered; max latency per port: P0 39 P1 0 P2 434 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 96 0 151 117 20
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_maint (384 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 260850000 (1ps)

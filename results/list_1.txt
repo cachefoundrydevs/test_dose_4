@@ -1,0 +1,13 @@
+tb_smoke
+tb_l1d_coh -d TINY -d MODEB -d "SNP=20" -d "SEED=11"
+tb_ports_coh -d TINY -d MODEB -d MAINT -d NOPS=1200 -d SEED=4
+tb_s0_stress
+tb_vc_lookup_flags
+tb_spec_basic -d TC=9
+tb_spec_assoc -d TC=25
+tb_spec_atomic -d TC=41
+tb_spec_atomic -d TC=57
+tb_spec_coh -d TC=76
+tb_spec_vpu -d TC=92
+tb_f1_snoop_deadlock -d F1_CASE=3
+tb_s0_credit

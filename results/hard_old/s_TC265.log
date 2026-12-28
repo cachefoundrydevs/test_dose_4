@@ -1,0 +1,38 @@
+case selected at run time: TC265
+=== TC265: vector load miss with a bus error: answered once (cycle 25) ===
+ERROR 1005000: VPU answer for idx 0 which is not outstanding (duplicate or lost)
+ERROR 1895000: VPU answer for idx 0 which is not outstanding (duplicate or lost)
+ERROR 2775000: VPU answer for idx 0 which is not outstanding (duplicate or lost)
+ERROR 3675000: VPU answer for idx 0 which is not outstanding (duplicate or lost)
+CASE TC265 FAIL (4 errors)
+spec cases: 1 run, 0 passed, 1 failed
+  failed: TC265
+stats: 16 requests (LD 4, ST 4, LR 0, SC 0, AMO 0), 20 answered; max latency per port: P0 15 P1 0 P2 4 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 4 0 0 0 4 0 0 0
+VPU: 8 vector loads, 0 vector stores, 8 answered; latency max 33, mean 18, 4 answers in exactly 4 cycles
+TEST FAILED: tb_hard_buserr (4 errors)
+/tmp/old/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 18751000 (1ps)
+...
+case selected at run time: TC265
+=== TC265: vector load miss with a bus error: answered once (cycle 25) ===
+  ok: the failed line was not kept
+ERROR 1005000: VPU answer for idx 0 which is not outstanding (duplicate or lost)
+  ok: the failed line was not kept
+ERROR 1895000: VPU answer for idx 0 which is not outstanding (duplicate or lost)
+  ok: the failed line was not kept
+ERROR 2775000: VPU answer for idx 0 which is not outstanding (duplicate or lost)
+  ok: the failed line was not kept
+ERROR 3675000: VPU answer for idx 0 which is not outstanding (duplicate or lost)
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC265 FAIL (4 errors)
+  ok: the injected bus error set mem_err
+spec cases: 1 run, 0 passed, 1 failed
+  failed: TC265
+stats: 16 requests (LD 4, ST 4, LR 0, SC 0, AMO 0), 20 answered; max latency per port: P0 15 P1 0 P2 4 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 4 0 0 0 4 0 0 0
+VPU: 8 vector loads, 0 vector stores, 8 answered; latency max 33, mean 18, 4 answers in exactly 4 cycles
+TEST FAILED: tb_hard_buserr (4 errors)
+/tmp/old/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 18751000 (1ps)

@@ -1,0 +1,40 @@
+case selected at run time: TC244
+=== TC244: dirty line with one wrong bit is evicted: memory must get the right data (cycle 25) ===
+ERROR 6945000: port 0 idx 0 kind 0 @0000000000005c00 size 3: got 80010e009c5984b8 expected 80010e009c598438
+ERROR 13765000: port 0 idx 0 kind 0 @0000000000005d48 size 3: got 8ba6c11c37526d08 expected 8ba6c11c37526d88
+ERROR 20555000: port 0 idx 0 kind 0 @0000000000005e90 size 3: got 34496e83d8fd12b7 expected 34496e83d8fd1237
+ERROR 27275000: port 0 idx 0 kind 0 @0000000000005fd8 size 3: got def314294267b85d expected def314294267b8dd
+  differs: 00005c00 memory b8 reference 38
+  differs: 00005d48 memory 08 reference 88
+  differs: 00005e90 memory b7 reference 37
+  differs: 00005fd8 memory 5d reference dd
+ERROR: memory differs in 4 bytes: after the final flush
+CASE TC244 FAIL (5 errors)
+spec cases: 1 run, 0 passed, 1 failed
+  failed: TC244
+stats: 64 requests (LD 60, ST 4, LR 0, SC 0, AMO 0), 64 answered; max latency per port: P0 47 P1 0 P2 35 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 64 0 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST FAILED: tb_hard_ecc (5 errors)
+/tmp/old/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 44610000 (1ps)
+...
+case selected at run time: TC244
+=== TC244: dirty line with one wrong bit is evicted: memory must get the right data (cycle 25) ===
+ERROR 6945000: port 0 idx 0 kind 0 @0000000000005c00 size 3: got 80010e009c5984b8 expected 80010e009c598438
+ERROR 13765000: port 0 idx 0 kind 0 @0000000000005d48 size 3: got 8ba6c11c37526d08 expected 8ba6c11c37526d88
+ERROR 20555000: port 0 idx 0 kind 0 @0000000000005e90 size 3: got 34496e83d8fd12b7 expected 34496e83d8fd1237
+ERROR 27275000: port 0 idx 0 kind 0 @0000000000005fd8 size 3: got def314294267b85d expected def314294267b8dd
+  differs: 00005c00 memory b8 reference 38
+  differs: 00005d48 memory 08 reference 88
+  differs: 00005e90 memory b7 reference 37
+  differs: 00005fd8 memory 5d reference dd
+ERROR: memory differs in 4 bytes: after the final flush
+CASE TC244 FAIL (5 errors)
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 0 passed, 1 failed
+  failed: TC244
+stats: 64 requests (LD 60, ST 4, LR 0, SC 0, AMO 0), 64 answered; max latency per port: P0 47 P1 0 P2 35 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 64 0 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST FAILED: tb_hard_ecc (5 errors)
+/tmp/old/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 44610000 (1ps)

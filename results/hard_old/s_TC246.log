@@ -1,0 +1,42 @@
+case selected at run time: TC246
+=== TC246: dirty line with one wrong bit is cleaned: memory must get the right data (cycle 25) ===
+  differs: 00006200 memory 3a reference 38
+  differs: 0000634b memory 43 reference 4b
+  differs: 00006496 memory 1d reference 3d
+  differs: 000065e1 memory 94 reference 14
+ERROR: memory differs in 4 bytes: after the clean
+  differs: 00006200 memory 3a reference 38
+  differs: 0000634b memory 43 reference 4b
+  differs: 00006496 memory 1d reference 3d
+  differs: 000065e1 memory 94 reference 14
+ERROR: memory differs in 4 bytes: after the final flush
+CASE TC246 FAIL (2 errors)
+spec cases: 1 run, 0 passed, 1 failed
+  failed: TC246
+stats: 4 requests (LD 0, ST 4, LR 0, SC 0, AMO 0), 4 answered; max latency per port: P0 0 P1 0 P2 35 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 4 0 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST FAILED: tb_hard_ecc (2 errors)
+/tmp/old/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 29840000 (1ps)
+...
+case selected at run time: TC246
+=== TC246: dirty line with one wrong bit is cleaned: memory must get the right data (cycle 25) ===
+  differs: 00006200 memory 3a reference 38
+  differs: 0000634b memory 43 reference 4b
+  differs: 00006496 memory 1d reference 3d
+  differs: 000065e1 memory 94 reference 14
+ERROR: memory differs in 4 bytes: after the clean
+  differs: 00006200 memory 3a reference 38
+  differs: 0000634b memory 43 reference 4b
+  differs: 00006496 memory 1d reference 3d
+  differs: 000065e1 memory 94 reference 14
+ERROR: memory differs in 4 bytes: after the final flush
+CASE TC246 FAIL (2 errors)
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 0 passed, 1 failed
+  failed: TC246
+stats: 4 requests (LD 0, ST 4, LR 0, SC 0, AMO 0), 4 answered; max latency per port: P0 0 P1 0 P2 35 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 4 0 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST FAILED: tb_hard_ecc (2 errors)
+/tmp/old/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 29840000 (1ps)

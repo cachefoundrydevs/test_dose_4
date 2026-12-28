@@ -1,0 +1,55 @@
+case selected at run time: TC299
+=== TC299: every knob drawn again every 200 cycles (cycle 25) ===
+SLOW 4505000: port 2 idx 5 kind 1 @0000000000024180 took 413 cycles (sent at cycle 37)
+SLOW 4755000: VPU idx 3 store @0000000000014100 took 439 cycles
+SLOW 4805000: VPU idx 4  load @0000000000008100 took 443 cycles
+SLOW 4815000: port 0 idx 7 kind 0 @000000000001410a took 438 cycles (sent at cycle 43)
+SLOW 4835000: port 0 idx 5 kind 0 @0000000000004140 took 444 cycles (sent at cycle 39)
+SLOW 5725000: port 1 idx 7 kind 0 @000000000000c148 took 533 cycles (sent at cycle 39)
+SLOW 5845000: port 1 idx 0 kind 0 @000000000000c140 took 492 cycles (sent at cycle 92)
+SLOW 6235000: port 2 idx 4 kind 4 @000000000001c108 took 428 cycles (sent at cycle 195)
+SLOW 6595000: port 2 idx 0 kind 4 @0000000000020180 took 505 cycles (sent at cycle 154)
+SLOW 6645000: VPU idx 0  load @000000000001c180 took 491 cycles
+SLOW 6665000: VPU idx 6  load @000000000000c180 took 485 cycles
+SLOW 6695000: port 1 idx 3 kind 0 @0000000000024188 took 483 cycles (sent at cycle 186)
+SLOW 6715000: VPU idx 7  load @0000000000014180 took 474 cycles
+SLOW 6775000: port 1 idx 5 kind 0 @000000000001c180 took 477 cycles (sent at cycle 200)
+SLOW 6985000: port 0 idx 1 kind 0 @000000000000418e took 520 cycles (sent at cycle 178)
+SLOW 8605000: VPU idx 5  load @0000000000010180 took 689 cycles
+SLOW 8755000: port 2 idx 7 kind 1 @0000000000014185 took 585 cycles (sent at cycle 290)
+SLOW 8905000: VPU idx 1 store @000000000000c180 took 568 cycles
+SLOW 8955000: port 1 idx 6 kind 0 @00000000000081a0 took 567 cycles (sent at cycle 328)
+SLOW 9325000: port 0 idx 3 kind 0 @0000000000004158 took 665 cycles (sent at cycle 267)
+CASE TC299 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 680 requests (LD 347, ST 123, LR 0, SC 0, AMO 61), 680 answered; max latency per port: P0 1065 P1 1042 P2 927 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 21 6 12 9 17 38 175 253
+VPU: 84 vector loads, 65 vector stores, 149 answered; latency max 1123, mean 297, 1 answers in exactly 4 cycles
+TEST PASSED: tb_hard_storm (680 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 105960000 (1ps)
+...
+SLOW 6645000: VPU idx 0  load @000000000001c180 took 491 cycles
+SLOW 6665000: VPU idx 6  load @000000000000c180 took 485 cycles
+SLOW 6695000: port 1 idx 3 kind 0 @0000000000024188 took 483 cycles (sent at cycle 186)
+SLOW 6715000: VPU idx 7  load @0000000000014180 took 474 cycles
+SLOW 6775000: port 1 idx 5 kind 0 @000000000001c180 took 477 cycles (sent at cycle 200)
+SLOW 6985000: port 0 idx 1 kind 0 @000000000000418e took 520 cycles (sent at cycle 178)
+SLOW 8605000: VPU idx 5  load @0000000000010180 took 689 cycles
+SLOW 8755000: port 2 idx 7 kind 1 @0000000000014185 took 585 cycles (sent at cycle 290)
+SLOW 8905000: VPU idx 1 store @000000000000c180 took 568 cycles
+SLOW 8955000: port 1 idx 6 kind 0 @00000000000081a0 took 567 cycles (sent at cycle 328)
+SLOW 9325000: port 0 idx 3 kind 0 @0000000000004158 took 665 cycles (sent at cycle 267)
+progress: TC299 cycle 5000, 444 sent, 412 answered, requests outstanding
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+progress: TC299 cycle 10000, 680 sent, 680 answered, idle
+  ok: memory equals the reference: after the final flush
+CASE TC299 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 680 requests (LD 347, ST 123, LR 0, SC 0, AMO 61), 680 answered; max latency per port: P0 1065 P1 1042 P2 927 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 21 6 12 9 17 38 175 253
+VPU: 84 vector loads, 65 vector stores, 149 answered; latency max 1123, mean 297, 1 answers in exactly 4 cycles
+TEST PASSED: tb_hard_storm (680 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 105960000 (1ps)

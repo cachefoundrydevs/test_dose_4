@@ -1,0 +1,55 @@
+case selected at run time: TC222
+=== TC222: clean of a cache in which every line is dirty: all lines still hit (cycle 25) ===
+SLOW 4725000: port 2 idx 2 kind 1 @000000000000c028 took 445 cycles (sent at cycle 27)
+SLOW 7555000: port 2 idx 0 kind 1 @000000000000c128 took 446 cycles (sent at cycle 309)
+SLOW 9475000: port 2 idx 6 kind 1 @0000000000010130 took 618 cycles (sent at cycle 329)
+SLOW 12665000: port 2 idx 3 kind 1 @000000000000c228 took 630 cycles (sent at cycle 636)
+SLOW 14795000: port 2 idx 1 kind 1 @000000000000c3a8 took 469 cycles (sent at cycle 1010)
+SLOW 16665000: port 2 idx 6 kind 1 @0000000000004478 took 453 cycles (sent at cycle 1213)
+SLOW 20665000: port 2 idx 5 kind 1 @0000000000004598 took 416 cycles (sent at cycle 1650)
+SLOW 23475000: port 2 idx 3 kind 1 @000000000000c5a8 took 661 cycles (sent at cycle 1686)
+SLOW 27155000: port 2 idx 6 kind 1 @00000000000085a0 took 1048 cycles (sent at cycle 1667)
+SLOW 27725000: port 2 idx 0 kind 1 @00000000000105d0 took 1017 cycles (sent at cycle 1755)
+SLOW 30575000: port 2 idx 5 kind 1 @00000000000088c0 took 415 cycles (sent at cycle 2642)
+SLOW 38455000: port 2 idx 1 kind 1 @0000000000010a30 took 842 cycles (sent at cycle 3003)
+SLOW 40085000: port 2 idx 5 kind 1 @0000000000010a50 took 950 cycles (sent at cycle 3058)
+SLOW 40645000: port 2 idx 0 kind 1 @0000000000004b98 took 634 cycles (sent at cycle 3430)
+SLOW 48195000: port 2 idx 0 kind 1 @000000000000cea8 took 415 cycles (sent at cycle 4404)
+SLOW 52925000: port 2 idx 6 kind 1 @0000000000005018 took 539 cycles (sent at cycle 4753)
+SLOW 56515000: port 2 idx 5 kind 1 @000000000000d148 took 432 cycles (sent at cycle 5219)
+SLOW 60425000: port 2 idx 4 kind 1 @00000000000112b0 took 470 cycles (sent at cycle 5572)
+SLOW 64595000: port 2 idx 1 kind 1 @000000000000d3a8 took 555 cycles (sent at cycle 5904)
+SLOW 67435000: port 2 idx 0 kind 1 @0000000000009520 took 440 cycles (sent at cycle 6303)
+CASE TC222 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 1171 requests (LD 147, ST 1024, LR 0, SC 0, AMO 0), 1171 answered; max latency per port: P0 6 P1 6 P2 1051 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 314 13 60 29 10 118 422 205
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_maint (1171 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 363980000 (1ps)
+...
+SLOW 52925000: port 2 idx 6 kind 1 @0000000000005018 took 539 cycles (sent at cycle 4753)
+SLOW 56515000: port 2 idx 5 kind 1 @000000000000d148 took 432 cycles (sent at cycle 5219)
+SLOW 60425000: port 2 idx 4 kind 1 @00000000000112b0 took 470 cycles (sent at cycle 5572)
+SLOW 64595000: port 2 idx 1 kind 1 @000000000000d3a8 took 555 cycles (sent at cycle 5904)
+SLOW 67435000: port 2 idx 0 kind 1 @0000000000009520 took 440 cycles (sent at cycle 6303)
+progress: TC222 cycle 10000, 531 sent, 523 answered, requests outstanding
+progress: TC222 cycle 15000, 800 sent, 792 answered, requests outstanding
+progress: TC222 cycle 20000, 1024 sent, 1024 answered, idle
+progress: TC222 cycle 25000, 1024 sent, 1024 answered, idle
+  ok: memory equals the reference: clean of a full dirty cache
+  ok: no L2 read after the clean
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+progress: TC222 cycle 30000, 1171 sent, 1171 answered, idle
+progress: TC222 cycle 35000, 1171 sent, 1171 answered, idle
+  ok: memory equals the reference: after the final flush
+CASE TC222 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 1171 requests (LD 147, ST 1024, LR 0, SC 0, AMO 0), 1171 answered; max latency per port: P0 6 P1 6 P2 1051 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 314 13 60 29 10 118 422 205
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_maint (1171 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 363980000 (1ps)

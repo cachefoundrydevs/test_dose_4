@@ -1,0 +1,34 @@
+case selected at run time: TC210
+=== TC210: vector loads to four banks every cycle, half of them miss (cycle 25) ===
+SLOW 4665000: VPU idx 5  load @0000000000007640 took 436 cycles
+SLOW 12275000: VPU idx 5  load @0000000000027700 took 613 cycles
+SLOW 17615000: VPU idx 5  load @0000000000047880 took 528 cycles
+SLOW 19445000: VPU idx 4  load @0000000000053680 took 456 cycles
+SLOW 23785000: VPU idx 5  load @000000000006b980 took 445 cycles
+CASE TC210 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 240 requests (LD 0, ST 0, LR 0, SC 0, AMO 0), 240 answered; max latency per port: P0 0 P1 0 P2 0 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 0 0 0
+VPU: 240 vector loads, 0 vector stores, 240 answered; latency max 613, mean 78, 109 answers in exactly 4 cycles
+TEST PASSED: tb_hard_vpu (240 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 42030000 (1ps)
+...
+case selected at run time: TC210
+=== TC210: vector loads to four banks every cycle, half of them miss (cycle 25) ===
+SLOW 4665000: VPU idx 5  load @0000000000007640 took 436 cycles
+SLOW 12275000: VPU idx 5  load @0000000000027700 took 613 cycles
+SLOW 17615000: VPU idx 5  load @0000000000047880 took 528 cycles
+SLOW 19445000: VPU idx 4  load @0000000000053680 took 456 cycles
+SLOW 23785000: VPU idx 5  load @000000000006b980 took 445 cycles
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC210 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 240 requests (LD 0, ST 0, LR 0, SC 0, AMO 0), 240 answered; max latency per port: P0 0 P1 0 P2 0 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 0 0 0
+VPU: 240 vector loads, 0 vector stores, 240 answered; latency max 613, mean 78, 109 answers in exactly 4 cycles
+TEST PASSED: tb_hard_vpu (240 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 42030000 (1ps)

@@ -1,0 +1,47 @@
+case selected at run time: TC237
+=== TC237: flush asked while every miss entry waits for L2 (cycle 25) ===
+SLOW 4365000: port 2 idx 1 kind 1 @0000000000010700 took 410 cycles (sent at cycle 26)
+SLOW 4565000: port 2 idx 3 kind 1 @0000000000020800 took 428 cycles (sent at cycle 28)
+SLOW 4755000: port 0 idx 2 kind 0 @0000000000014800 took 448 cycles (sent at cycle 27)
+SLOW 21795000: port 0 idx 3 kind 0 @000000000003c700 took 410 cycles (sent at cycle 1769)
+SLOW 22055000: port 2 idx 0 kind 1 @0000000000028800 took 439 cycles (sent at cycle 1766)
+SLOW 22285000: port 2 idx 1 kind 1 @0000000000030700 took 461 cycles (sent at cycle 1767)
+SLOW 39365000: port 0 idx 3 kind 0 @000000000005c700 took 414 cycles (sent at cycle 3522)
+SLOW 39545000: port 0 idx 1 kind 0 @000000000004c900 took 434 cycles (sent at cycle 3520)
+SLOW 39725000: port 2 idx 1 kind 1 @0000000000050700 took 452 cycles (sent at cycle 3520)
+SLOW 56825000: port 2 idx 0 kind 1 @0000000000068800 took 419 cycles (sent at cycle 5263)
+SLOW 57015000: port 0 idx 3 kind 0 @000000000007c700 took 435 cycles (sent at cycle 5266)
+SLOW 57185000: port 2 idx 2 kind 1 @0000000000078900 took 453 cycles (sent at cycle 5265)
+CASE TC237 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 32 requests (LD 16, ST 16, LR 0, SC 0, AMO 0), 32 answered; max latency per port: P0 448 P1 0 P2 461 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 0 0 32
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_maint (32 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 85050000 (1ps)
+...
+  ok: flush_complete came
+  ok: the flush waits for the misses
+SLOW 39365000: port 0 idx 3 kind 0 @000000000005c700 took 414 cycles (sent at cycle 3522)
+SLOW 39545000: port 0 idx 1 kind 0 @000000000004c900 took 434 cycles (sent at cycle 3520)
+SLOW 39725000: port 2 idx 1 kind 1 @0000000000050700 took 452 cycles (sent at cycle 3520)
+progress: TC237 cycle 5000, 24 sent, 24 answered, idle
+  ok: flush_complete came
+  ok: the flush waits for the misses
+SLOW 56825000: port 2 idx 0 kind 1 @0000000000068800 took 419 cycles (sent at cycle 5263)
+SLOW 57015000: port 0 idx 3 kind 0 @000000000007c700 took 435 cycles (sent at cycle 5266)
+SLOW 57185000: port 2 idx 2 kind 1 @0000000000078900 took 453 cycles (sent at cycle 5265)
+  ok: flush_complete came
+  ok: 4 flushes
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC237 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 32 requests (LD 16, ST 16, LR 0, SC 0, AMO 0), 32 answered; max latency per port: P0 448 P1 0 P2 461 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 0 0 32
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_maint (32 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 85050000 (1ps)

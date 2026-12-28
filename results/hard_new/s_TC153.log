@@ -1,0 +1,25 @@
+case selected at run time: TC153
+=== TC153: two lines, four ports, reads and writes change sides every cycle (cycle 25) ===
+CASE TC153 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 1280 requests (LD 800, ST 400, LR 0, SC 0, AMO 0), 1280 answered; max latency per port: P0 103 P1 103 P2 99 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 1188 12 0
+VPU: 80 vector loads, 0 vector stores, 80 answered; latency max 50, mean 42, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_order (1280 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 60690000 (1ps)
+...
+case selected at run time: TC153
+=== TC153: two lines, four ports, reads and writes change sides every cycle (cycle 25) ===
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+progress: TC153 cycle 5000, 1280 sent, 1280 answered, idle
+  ok: memory equals the reference: after the final flush
+CASE TC153 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 1280 requests (LD 800, ST 400, LR 0, SC 0, AMO 0), 1280 answered; max latency per port: P0 103 P1 103 P2 99 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 1188 12 0
+VPU: 80 vector loads, 0 vector stores, 80 answered; latency max 50, mean 42, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_order (1280 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 60690000 (1ps)

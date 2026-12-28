@@ -1,0 +1,36 @@
+case selected at run time: TC163
+=== TC163: reserved line pushed out and loaded back: SC still fails (cycle 25) ===
+  SC failed: SC after evict and reload
+  SC failed: SC after evict and reload
+  SC failed: SC after evict and reload
+  SC failed: SC after evict and reload
+CASE TC163 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 44 requests (LD 36, ST 0, LR 4, SC 4, AMO 0), 44 answered; max latency per port: P0 47 P1 37 P2 4 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 4 0 0 2 0 38 0 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_lrsc (44 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 32240000 (1ps)
+...
+case selected at run time: TC163
+=== TC163: reserved line pushed out and loaded back: SC still fails (cycle 25) ===
+  SC failed: SC after evict and reload
+  ok: SC after evict and reload
+  SC failed: SC after evict and reload
+  ok: SC after evict and reload
+  SC failed: SC after evict and reload
+  ok: SC after evict and reload
+  SC failed: SC after evict and reload
+  ok: SC after evict and reload
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC163 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 44 requests (LD 36, ST 0, LR 4, SC 4, AMO 0), 44 answered; max latency per port: P0 47 P1 37 P2 4 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 4 0 0 2 0 38 0 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_lrsc (44 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 32240000 (1ps)

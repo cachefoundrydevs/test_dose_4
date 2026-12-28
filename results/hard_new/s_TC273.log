@@ -1,0 +1,26 @@
+case selected at run time: TC273
+=== TC273: write-back answered with an error: reported, no hang, slot free again (cycle 25) ===
+SLOW 7335000: port 2 idx 4 kind 1 @0000000000057300 took 446 cycles (sent at cycle 287)
+CASE TC273 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 40 requests (LD 0, ST 40, LR 0, SC 0, AMO 0), 40 answered; max latency per port: P0 0 P1 0 P2 446 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 11 23 6
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_buserr (40 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 24571000 (1ps)
+...
+case selected at run time: TC273
+=== TC273: write-back answered with an error: reported, no hang, slot free again (cycle 25) ===
+SLOW 7335000: port 2 idx 4 kind 1 @0000000000057300 took 446 cycles (sent at cycle 287)
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC273 PASS
+  ok: the injected bus error set mem_err
+spec cases: 1 run, 1 passed, 0 failed
+stats: 40 requests (LD 0, ST 40, LR 0, SC 0, AMO 0), 40 answered; max latency per port: P0 0 P1 0 P2 446 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 11 23 6
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_buserr (40 requests, seed 1)
+/tmp/new/cache_for_vivado/tb/common/tb_ports_common.vh:725: $finish called at 24571000 (1ps)
