@@ -1,0 +1,65 @@
+=== segment 0: pattern 0, banks A 0 B 2, late stop 0 ===
+=== segment 1: pattern 1, banks A 1 B 3, late stop 0 ===
+SLOW 7955000: port 1 idx 6 kind 0 @0000000000000800 took 559 cycles (sent at cycle 236)
+=== segment 2: pattern 2, banks A 2 B 0, late stop 0 ===
+SLOW 8505000: port 0 idx 4 kind 0 @0000000000000130 took 526 cycles (sent at cycle 324)
+SLOW 8615000: port 1 idx 3 kind 0 @0000000000000100 took 421 cycles (sent at cycle 440)
+SLOW 8895000: port 2 idx 3 kind 1 @0000000000000410 took 521 cycles (sent at cycle 368)
+SLOW 8995000: port 2 idx 1 kind 4 @0000000000000438 took 410 cycles (sent at cycle 489)
+SLOW 9805000: port 0 idx 1 kind 0 @0000000000001030 took 710 cycles (sent at cycle 270)
+SLOW 10425000: port 1 idx 5 kind 0 @0000000000000018 took 532 cycles (sent at cycle 510)
+SLOW 10535000: port 0 idx 7 kind 0 @0000000000000008 took 467 cycles (sent at cycle 586)
+SLOW 11645000: port 1 idx 2 kind 0 @0000000000001150 took 698 cycles (sent at cycle 466)
+SLOW 11995000: port 2 idx 5 kind 1 @0000000000001808 took 592 cycles (sent at cycle 607)
+=== segment 3: pattern 3, banks A 3 B 1, late stop 0 ===
+SLOW 12525000: port 0 idx 5 kind 0 @0000000000000c10 took 570 cycles (sent at cycle 682)
+SLOW 12995000: port 1 idx 3 kind 0 @0000000000000510 took 434 cycles (sent at cycle 865)
+SLOW 13525000: port 2 idx 1 kind 1 @0000000000000110 took 451 cycles (sent at cycle 901)
+SLOW 13535000: port 2 idx 7 kind 1 @0000000000000428 took 404 cycles (sent at cycle 949)
+SLOW 13635000: port 1 idx 4 kind 0 @0000000000000138 took 460 cycles (sent at cycle 903)
+SLOW 13795000: port 0 idx 2 kind 0 @0000000000001490 took 450 cycles (sent at cycle 929)
+SLOW 13845000: port 2 idx 3 kind 1 @00000000000014a8 took 476 cycles (sent at cycle 908)
+SLOW 14045000: port 1 idx 0 kind 0 @0000000000000830 took 449 cycles (sent at cycle 955)
+SLOW 14065000: port 0 idx 1 kind 0 @0000000000001488 took 420 cycles (sent at cycle 986)
+SLOW 14485000: port 2 idx 4 kind 1 @00000000000000b8 took 502 cycles (sent at cycle 946)
+=== segment 4: pattern 0, banks A 0 B 2, late stop 1 ===
+=== segment 5: pattern 1, banks A 1 B 3, late stop 1 ===
+=== segment 6: pattern 2, banks A 2 B 0, late stop 1 ===
+=== segment 7: pattern 3, banks A 3 B 1, late stop 1 ===
+=== segment 8: pattern 0, banks A 0 B 2, late stop 0 ===
+=== segment 9: pattern 1, banks A 1 B 3, late stop 0 ===
+=== segment 10: pattern 2, banks A 2 B 0, late stop 0 ===
+=== segment 11: pattern 3, banks A 3 B 1, late stop 0 ===
+=== segment 12: pattern 0, banks A 0 B 2, late stop 1 ===
+=== segment 13: pattern 1, banks A 1 B 3, late stop 1 ===
+=== segment 14: pattern 2, banks A 2 B 0, late stop 1 ===
+=== segment 15: pattern 3, banks A 3 B 1, late stop 1 ===
+=== segment 16: pattern 0, banks A 0 B 2, late stop 0 ===
+=== segment 17: pattern 1, banks A 1 B 3, late stop 0 ===
+=== segment 18: pattern 2, banks A 2 B 0, late stop 0 ===
+=== segment 19: pattern 3, banks A 3 B 1, late stop 0 ===
+=== segment 20: pattern 0, banks A 0 B 2, late stop 1 ===
+=== segment 21: pattern 1, banks A 1 B 3, late stop 1 ===
+=== segment 22: pattern 2, banks A 2 B 0, late stop 1 ===
+=== segment 23: pattern 3, banks A 3 B 1, late stop 1 ===
+=== directed tail: answers stalled, late stop, all ports on bank 0, 100 cycles ===
+=== directed tail: answers stalled, late stop, all ports on bank 1, 100 cycles ===
+=== directed tail: answers stalled, late stop, all ports on bank 2, 100 cycles ===
+=== directed tail: answers stalled, late stop, all ports on bank 3, 100 cycles ===
+memory matches the reference after flush
+coverage: skid full P0 691 P1 816 P2 702, late sends 83, ring max 6, from ring 413, replay max 8
+coverage: pipe conflicts 140, replay conflicts 568, replay entries held 83286, replay credit stalls 233
+monitor errors: skid 0, order 0, replay 0, stage R cancel 0
+coverage: rings busy at once up to 2 (2+ rings in 1374 cycles), drains in 2+ banks in 2 cycles
+INFO: requests sent per pattern (same number of cycles each): 0 203, 1 269, 2 252, 3 (staggered answer stalls) 233
+  ok: coverage: the skid of every scalar port held 2 requests
+  ok: coverage: order rings of 2 or more banks held requests in one cycle
+  ok: coverage: an order ring held 3 or more requests
+  ok: coverage: requests were granted from an order ring
+stats: 1069 requests (LD 769, ST 278, LR 0, SC 0, AMO 22), 1069 answered; max latency per port: P0 875 P1 698 P2 687 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 64 14 15 19 23 112 438 384
+TEST PASSED: tb_s0_allbanks (1069 requests, seed 73)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 115us; walltime 3.804 s; speed 30.172 us/s
+- Verilator: cpu 3.802 s on 1 threads; allocated 13 MB

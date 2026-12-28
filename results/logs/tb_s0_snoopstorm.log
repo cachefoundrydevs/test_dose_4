@@ -1,0 +1,39 @@
+=== phase 1: snoop storm (30 % of cycles) on the hot set of bank 3 ===
+SLOW 4405000: port 2 idx 2 kind 4 @00000000000001f8 took 412 cycles (sent at cycle 28)
+SLOW 4855000: port 1 idx 2 kind 0 @00000000000241d0 took 456 cycles (sent at cycle 29)
+SLOW 4955000: port 1 idx 4 kind 0 @00000000000241f0 took 464 cycles (sent at cycle 31)
+SLOW 4965000: port 0 idx 4 kind 0 @00000000000241c0 took 463 cycles (sent at cycle 33)
+SLOW 5385000: port 2 idx 7 kind 1 @00000000000341e8 took 497 cycles (sent at cycle 41)
+SLOW 8175000: port 2 idx 5 kind 1 @00000000000300e0 took 414 cycles (sent at cycle 403)
+SLOW 10225000: port 2 idx 2 kind 1 @000000000000c0f8 took 403 cycles (sent at cycle 619)
+SLOW 10405000: port 2 idx 6 kind 1 @00000000000340e8 took 453 cycles (sent at cycle 587)
+SLOW 11675000: port 1 idx 2 kind 0 @00000000000100f0 took 542 cycles (sent at cycle 625)
+SLOW 12835000: port 2 idx 4 kind 1 @00000000000080f8 took 405 cycles (sent at cycle 878)
+SLOW 16205000: port 0 idx 3 kind 0 @00000000000301c8 took 740 cycles (sent at cycle 880)
+SLOW 18825000: port 2 idx 4 kind 1 @000000000002c0f0 took 543 cycles (sent at cycle 1339)
+SLOW 20015000: port 0 idx 1 kind 0 @000000000000c0d8 took 470 cycles (sent at cycle 1531)
+SLOW 22555000: port 2 idx 2 kind 1 @00000000000001f0 took 451 cycles (sent at cycle 1804)
+SLOW 23735000: port 1 idx 6 kind 0 @00000000000041d0 took 403 cycles (sent at cycle 1970)
+SLOW 27105000: port 1 idx 1 kind 0 @00000000000280c8 took 752 cycles (sent at cycle 1958)
+SLOW 28665000: port 2 idx 0 kind 1 @00000000000100e0 took 494 cycles (sent at cycle 2372)
+SLOW 35295000: port 2 idx 0 kind 1 @00000000000100f0 took 453 cycles (sent at cycle 3076)
+SLOW 35485000: port 2 idx 1 kind 1 @00000000000240f0 took 587 cycles (sent at cycle 2961)
+SLOW 35765000: port 2 idx 4 kind 4 @00000000000040c8 took 401 cycles (sent at cycle 3175)
+=== phase 2: the same with a late LSU and answers stalled in bursts ===
+memory matches the reference after flush
+coverage: skid full P0 6934 P1 6554 P2 4994, late sends 439, ring max 6, from ring 2283, replay max 8
+coverage: pipe conflicts 35, replay conflicts 1906, replay entries held 249188, replay credit stalls 34
+monitor errors: skid 0, order 0, replay 0, stage R cancel 0
+snoops: 6473 sent (3184 invalidate), 6473 answered (2258 present, 379 dirty, 4215 absent), 6 cancelled
+coverage bank 3: snoops issued 2930 (853 over a READY entry), refills 1754, booking cancels 3311, starve armed 0, snoop waits 604
+  ok: coverage: snoops were issued in the hot bank
+  ok: coverage: a snoop was issued while a READY tracker entry waited
+  ok: coverage: refill tokens were issued in the hot bank
+  ok: coverage: a snoop found its line present
+stats: 3000 requests (LD 2068, ST 800, LR 0, SC 0, AMO 132), 3000 answered; max latency per port: P0 740 P1 752 P2 860 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 113 18 16 14 82 300 1347 1110
+TEST PASSED: tb_s0_snoopstorm (3000 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 410us; walltime 17.909 s; speed 22.909 us/s
+- Verilator: cpu 17.892 s on 1 threads; allocated 15 MB

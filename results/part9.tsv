@@ -1,0 +1,21 @@
+PASS	0	tb_s0_skid -d SEED=5 -d TINY	ok
+PASS	1	tb_ports_stall -d SEED=4096	ok
+PASS	1	tb_s0_order -d NCYC=2800 -d SEED=3141 -d TINY	ok
+PASS	10	tb_l1d_coh -d L1D_SINGLE_PORT_TOP	ok
+PASS	11	tb_s0_distance -d NREP=2 -d SEED=101 -d TINY	ok
+PASS	13	tb_l1d_random -d NOPS=1500 -d SEED=31 -d SHARED=5 -d TINY	ok
+PASS	13	tb_s0_amochain -d BLEN=12 -d NBURST=200 -d SEED=999 -d TINY	ok
+PASS	2	tb_ports_order -d L1D_DEBUG -d NOPS=3000	ok
+PASS	2	tb_prefetch -d RLAT=4	ok
+PASS	2	tb_s0_replay -d NCYC=2500 -d SEED=777	ok
+PASS	2	tb_s0_replay -d SEED=6	ok
+PASS	20	tb_s0_stress -d NOPS=6000 -d SEED=128 -d TINY	ok
+PASS	3	tb_ports_vpu -d SEED=7 -d TBP_SHARED=30 -d TINY	ok
+PASS	3	tb_s0_allbanks -d NSEG=100 -d SEED=5 -d SEG=50 -d TINY	ok
+PASS	4	tb_l1d_random -d SEED=5 -d TINY	ok
+PASS	4	tb_s0_credit -d PHASE=1000 -d SEED=47	ok
+PASS	5	tb_ports_amo -d NLR=70 -d NOPS=600	ok
+PASS	5	tb_ports_coh -d MAINT -d NOPS=1400 -d SEED=27 -d TINY	ok
+PASS	5	tb_tracker -d NOPS=25000 -d SEED=60001	ok
+PASS	7	tb_l1d_coh -d MODEB -d NOPS=4000 -d SEED=71 -d TINY	ok
+PASS	7	tb_ports -d GAP=200 -d NOPS=300 -d SEED=4	ok

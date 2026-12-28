@@ -1,0 +1,20 @@
+case: line B 1 cycle(s) after line A, victim cache empty
+   => OK (0 error(s))
+case: line B 1 cycle(s) after line A, 7 of 8 slots in use (dirty)
+   line 9 waited 3 cycle(s) for a slot (held, as the fix wants)
+   => OK (0 error(s))
+case: line B 2 cycle(s) after line A, victim cache empty
+   => OK (0 error(s))
+case: line B 2 cycle(s) after line A, 7 of 8 slots in use (dirty)
+   line 9 waited 2 cycle(s) for a slot (held, as the fix wants)
+   => OK (0 error(s))
+case: line B 3 cycle(s) after line A, victim cache empty
+   => OK (0 error(s))
+case: line B 3 cycle(s) after line A, 7 of 8 slots in use (dirty)
+   line 9 waited 1 cycle(s) for a slot (held, as the fix wants)
+   => OK (0 error(s))
+TEST PASSED
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/05_miss_eviction_victim/tb_vc_insert_exclusion.v:288: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 2us; walltime 0.001 s; speed 2.540 ms/s
+- Verilator: cpu 0.001 s on 1 threads; allocated 4 MB

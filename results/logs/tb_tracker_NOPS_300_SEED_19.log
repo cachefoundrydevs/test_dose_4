@@ -1,0 +1,31 @@
+=== A: three ports, three sets of bank 1, one cycle ===
+  latencies: P0 4, P1 5, P2 (store) 6
+  ok: A: three requests to one bank in one cycle answer at 4, 5, 6 (port order)
+  ok: A: all three got a tracker entry in the arrival cycle (no skid push)
+=== B: three ports, ONE set of bank 1 (P0 load line X, P1 load line Y, P2 store line Z) ===
+  latencies: P0 4, P1 5, P2 (store) 10
+  ok: B: the store answers after both older loads of its set (deps at allocation)
+  ok: B: both loads hit and answer at 4 and 5 (port order)
+=== C: misses flood bank 2 from three ports until the tracker is full ===
+  skid pushes 11, cycles with bank 2's tracker full 102
+  ok: C: coverage: bank 2's tracker reached 8 entries
+  ok: C: coverage: requests spilled into the port skids and drained in order
+=== D: P2 store, then P0 and P1 load the same bytes one cycle later ===
+  store 4 cycles, loads 9 and 8 cycles (data checked by the reference model: deadbeef01234567)
+  ok: D: both loads return the stored value
+=== E: random traffic to two hot banks (300 requests) ===
+SLOW 11365000: port 2 idx 2 kind 1 @0000000000008000 took 413 cycles (sent at cycle 723)
+SLOW 11555000: port 1 idx 0 kind 0 @0000000000000108 took 437 cycles (sent at cycle 718)
+SLOW 11745000: port 1 idx 5 kind 0 @00000000000080d8 took 448 cycles (sent at cycle 726)
+SLOW 12115000: port 2 idx 4 kind 1 @00000000000081d8 took 484 cycles (sent at cycle 727)
+SLOW 12215000: port 2 idx 5 kind 1 @00000000000081e8 took 493 cycles (sent at cycle 728)
+SLOW 12265000: port 2 idx 7 kind 1 @00000000000081f0 took 496 cycles (sent at cycle 730)
+  ok: E: coverage: a tracker allocated 2 or more arrivals in one cycle
+memory matches the reference after  after the flush
+stats: 335 requests (LD 236, ST 99, LR 0, SC 0, AMO 0), 335 answered; max latency per port: P0 394 P1 448 P2 496 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 37 12 10 45 67 64 77 23
+TEST PASSED: tb_tracker (335 requests, seed 19)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 34us; walltime 1.377 s; speed 24.751 us/s
+- Verilator: cpu 1.376 s on 1 threads; allocated 15 MB

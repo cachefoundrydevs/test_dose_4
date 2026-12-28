@@ -1,0 +1,131 @@
+=== TC305: clean line, two wrong tag bits: the load is answered with the right data (cycle 25) ===
+  ok: the damaged line was read from L2 once
+  ok: after that the line hits again
+  ok: the damaged line was read from L2 once
+  ok: after that the line hits again
+  ok: the damaged line was read from L2 once
+  ok: after that the line hits again
+  ok: the damaged line was read from L2 once
+  ok: after that the line hits again
+  ok: the damaged line was read from L2 once
+  ok: after that the line hits again
+  ok: the damaged line was read from L2 once
+  ok: after that the line hits again
+  ok: the damaged line was read from L2 once
+  ok: after that the line hits again
+  ok: the damaged line was read from L2 once
+  ok: after that the line hits again
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC305 PASS
+=== TC306: every kind of request to a clean damaged line is answered (cycle 2329) ===
+  SC succeeded: SC after an LR that met the damage
+  ok: SC after an LR that met the damage
+  SC succeeded: SC after an LR that met the damage
+  ok: SC after an LR that met the damage
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+progress: TC306 cycle 5000, 74 sent, 74 answered, idle
+  ok: memory equals the reference: after the final flush
+CASE TC306 PASS
+=== TC307: a request to a healthy line of the set is answered from the cache (cycle 5049) ===
+  ok: the healthy dirty line still hits
+  ok: the healthy dirty line still hits
+  ok: the healthy dirty line still hits
+  ok: the healthy dirty line still hits
+  ok: the healthy dirty line still hits
+  ok: the healthy dirty line still hits
+  ok: the healthy dirty line still hits
+  ok: the healthy dirty line still hits
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC307 PASS
+=== TC308: y damaged line: its new data is lost, the request gets what memory holds (cycle 7597) ===
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+progress: TC308 cycle 10000, 142 sent, 142 answered, idle
+  ok: memory equals the reference: after the final flush
+CASE TC308 PASS
+=== TC309: every way of the set damaged at once (cycle 10179) ===
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC309 PASS
+=== TC310: one way with two wrong bits and one with a single wrong bit, dirty (cycle 13077) ===
+  ok: the line with the single wrong bit was repaired, not lost
+  ok: the line with the single wrong bit was repaired, not lost
+  ok: the line with the single wrong bit was repaired, not lost
+  ok: the line with the single wrong bit was repaired, not lost
+  ok: the line with the single wrong bit was repaired, not lost
+  ok: the line with the single wrong bit was repaired, not lost
+  ok: the line with the single wrong bit was repaired, not lost
+  ok: the line with the single wrong bit was repaired, not lost
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+progress: TC310 cycle 15000, 214 sent, 214 answered, idle
+  ok: memory equals the reference: after the final flush
+CASE TC310 PASS
+=== TC311: 120 pairs of tag and check bits (cycle 15778) ===
+progress: TC311 cycle 20000, 356 sent, 355 answered, requests outstanding
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC311 PASS
+=== TC312: damage between LR and SC (cycle 24401) ===
+  SC succeeded: SC on a line that was thrown away
+  SC succeeded: SC on a line that was thrown away
+  SC succeeded: SC on a line that was thrown away
+  SC succeeded: SC on a line that was thrown away
+  SC succeeded: SC on a line that was thrown away
+  SC succeeded: SC on a line that was thrown away
+progress: TC312 cycle 25000, 478 sent, 478 answered, idle
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC312 PASS
+=== TC313: loads of all ports back to back while ways of their sets are damaged (cycle 26400) ===
+SLOW 268125000: VPU idx 1  load @0000000000012c80 took 410 cycles
+SLOW 268385000: port 0 idx 4 kind 0 @0000000000006bf0 took 433 cycles (sent at cycle 26405)
+SLOW 268485000: port 1 idx 6 kind 0 @0000000000006bd0 took 440 cycles (sent at cycle 26408)
+SLOW 268495000: VPU idx 4  load @0000000000006bc0 took 441 cycles
+SLOW 268555000: port 1 idx 2 kind 0 @0000000000006b2d took 452 cycles (sent at cycle 26403)
+SLOW 268935000: port 1 idx 5 kind 0 @000000000000acfe took 402 cycles (sent at cycle 26491)
+SLOW 269205000: VPU idx 3  load @000000000000ec40 took 515 cycles
+SLOW 269215000: VPU idx 7  load @000000000000ec40 took 508 cycles
+SLOW 269315000: port 1 idx 3 kind 0 @000000000000ab90 took 527 cycles (sent at cycle 26404)
+SLOW 269785000: VPU idx 5  load @000000000000eb40 took 569 cycles
+SLOW 269795000: port 0 idx 2 kind 0 @000000000000eb70 took 427 cycles (sent at cycle 26552)
+progress: TC313 cycle 30000, 2728 sent, 2726 answered, requests outstanding
+progress: TC313 cycle 35000, 6510 sent, 6508 answered, requests outstanding
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC313 PASS
+=== TC314: a load burst from both load ports to the damaged line and its set (cycle 37891) ===
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+progress: TC314 cycle 40000, 7676 sent, 7676 answered, idle
+  ok: memory equals the reference: after the final flush
+CASE TC314 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 10 run, 10 passed, 0 failed
+stats: 7676 requests (LD 6359, ST 42, LR 8, SC 8, AMO 5), 7676 answered; max latency per port: P0 433 P1 527 P2 67 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 2965 1623 919 330 45 511 17 12
+VPU: 1252 vector loads, 2 vector stores, 1254 answered; latency max 569, mean 8, 546 answers in exactly 4 cycles
+TEST PASSED: tb_tag_two_bits (7676 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 410us; walltime 26.904 s; speed 15.233 us/s
+- Verilator: cpu 26.893 s on 1 threads; allocated 19 MB

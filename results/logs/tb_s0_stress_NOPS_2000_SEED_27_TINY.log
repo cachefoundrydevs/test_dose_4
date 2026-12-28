@@ -1,0 +1,47 @@
+=== scenario SKID: late stop, answers stalled, 200 cycles ===
+  skid full (port-cycles): P0 145 P1 152 P2 105; late sends 15
+=== scenario ORDER: three ports on bank 1, late stop, 200 cycles ===
+  largest order ring fill 6, 57 grants taken from a ring
+=== scenario REPLAY: miss flood on bank 2, 600 cycles ===
+  replay queue fill up to 8; held by a waiting entry 77; replay entry held 4983; no credit 7
+=== scenario SAME-SET: 24 directed pairs on bank 3 ===
+  port requests held against the pipeline 2 times
+=== scenario RANDOM: 2000 requests on two banks ===
+SLOW 25795000: port 2 idx 2 kind 1 @0000000000000c70 took 436 cycles (sent at cycle 2143)
+SLOW 26345000: port 0 idx 1 kind 0 @0000000000000450 took 418 cycles (sent at cycle 2216)
+SLOW 26535000: port 1 idx 6 kind 0 @0000000000001078 took 447 cycles (sent at cycle 2206)
+SLOW 31365000: port 1 idx 4 kind 0 @0000000000000488 took 430 cycles (sent at cycle 2706)
+SLOW 32925000: port 2 idx 5 kind 1 @0000000000001058 took 406 cycles (sent at cycle 2886)
+SLOW 33265000: port 0 idx 1 kind 0 @0000000000000478 took 408 cycles (sent at cycle 2918)
+SLOW 33495000: port 2 idx 2 kind 1 @0000000000001850 took 404 cycles (sent at cycle 2945)
+SLOW 35855000: port 2 idx 1 kind 4 @00000000000010b0 took 431 cycles (sent at cycle 3154)
+SLOW 35915000: port 0 idx 5 kind 0 @0000000000001490 took 416 cycles (sent at cycle 3175)
+SLOW 36325000: port 2 idx 4 kind 1 @00000000000000b8 took 422 cycles (sent at cycle 3210)
+SLOW 37775000: port 1 idx 7 kind 0 @00000000000004b8 took 526 cycles (sent at cycle 3251)
+SLOW 37965000: port 0 idx 1 kind 0 @0000000000000ca0 took 435 cycles (sent at cycle 3361)
+SLOW 38085000: port 2 idx 2 kind 1 @0000000000000cb0 took 408 cycles (sent at cycle 3400)
+SLOW 39065000: port 1 idx 5 kind 0 @0000000000000890 took 447 cycles (sent at cycle 3459)
+SLOW 40385000: port 2 idx 5 kind 1 @00000000000018a0 took 437 cycles (sent at cycle 3601)
+SLOW 45485000: port 0 idx 1 kind 0 @00000000000004b8 took 458 cycles (sent at cycle 4090)
+SLOW 57465000: port 0 idx 5 kind 0 @0000000000000d90 took 408 cycles (sent at cycle 5338)
+SLOW 61585000: port 1 idx 7 kind 0 @00000000000001a0 took 401 cycles (sent at cycle 5757)
+SLOW 70485000: port 0 idx 3 kind 0 @0000000000000d68 took 426 cycles (sent at cycle 6622)
+SLOW 78565000: port 0 idx 5 kind 0 @0000000000000078 took 401 cycles (sent at cycle 7455)
+memory matches the reference after flush
+coverage: skid full P0 2749 P1 2798 P2 1673, late sends 259, ring max 6, from ring 1387, replay max 8
+coverage: pipe conflicts 199, replay conflicts 1462, replay entries held 162469, replay credit stalls 394
+monitor errors: skid 0, order 0, replay 0, stage R cancel 0
+  ok: coverage: the skid of every scalar port held 2 requests
+  ok: coverage: requests were sent while their stop was 1 (late LSU)
+  ok: coverage: an order ring held 4 or more requests
+  ok: coverage: requests were granted from an order ring
+  ok: coverage: a request tracker held 2 or more entries (was the replay queue)
+  ok: a fresh request was cancelled in stage R by a same-set hazard (ghost, re-issued)
+  ok: overage: an arriving request got a dependency on an older same-set tracker entry
+stats: 2181 requests (LD 1499, ST 617, LR 0, SC 0, AMO 65), 2181 answered; max latency per port: P0 522 P1 538 P2 478 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 42 23 33 38 57 191 1242 555
+TEST PASSED: tb_s0_stress (2181 requests, seed 27)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 225us; walltime 7.328 s; speed 30.742 us/s
+- Verilator: cpu 7.325 s on 1 threads; allocated 13 MB

@@ -1,0 +1,21 @@
+=== phase 0: 32 directed same-set triples (P0 load, P1 load, P2 store / AMO in one cycle) ===
+  same-cycle dependencies so far 128
+=== phase 1: same-set storm, hits (2 tags) ===
+=== phase 2: same-set storm, misses (7 tags), answers 85 % ===
+=== phase 3: same-set storm, mixed, late stop, answers 60 % ===
+memory matches the reference after flush
+coverage: skid full P0 4502 P1 4627 P2 5144, late sends 229, ring max 6, from ring 1476, replay max 8
+coverage: pipe conflicts 0, replay conflicts 1438, replay entries held 103025, replay credit stalls 37
+monitor errors: skid 0, order 0, replay 0, stage R cancel 0
+coverage bank 1: most deps of one arrival 7, arrivals with 3+ deps 807, same-cycle deps 135, tracker full 14194 cycles, multi-alloc 72 cycles
+  ok: coverage: an arrival depended on 3 or more older entries at once
+  ok: coverage: an arrival depended on another arrival of the same cycle
+  ok: coverage: the hot bank's tracker was full
+  ok: stage R never saw a hazard on a BOOKED request
+stats: 1696 requests (LD 1098, ST 395, LR 41, SC 0, AMO 162), 1696 answered; max latency per port: P0 381 P1 353 P2 355 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 8 6 2 20 105 482 949 124
+TEST PASSED: tb_s0_depchain (1696 requests, seed 404)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 202us; walltime 7.679 s; speed 26.323 us/s
+- Verilator: cpu 7.673 s on 1 threads; allocated 13 MB

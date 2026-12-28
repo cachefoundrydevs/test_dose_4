@@ -1,0 +1,22 @@
+=== phase 1: P0 takes no answer for 300 cycles, P1 / P2 go on ===
+  INFO: while P0 was blocked: P1 got 30 answers, P2 got 29 (P0 outstanding 8)
+=== phase 2: every port takes an answer every other cycle ===
+=== phase 3: P1 / P2 take an answer one cycle in four, P0 always ===
+=== phase 4: no answers for 100 cycles (late LSU), then one-cycle pulses every 7 cycles ===
+=== phase 5: random 30 % answers per port, hits and misses ===
+memory matches the reference after flush
+coverage: skid full P0 409 P1 257 P2 336, late sends 45, ring max 6, from ring 476, replay max 8
+coverage: pipe conflicts 1, replay conflicts 409, replay entries held 8981, replay credit stalls 16
+monitor errors: skid 0, order 0, replay 0, stage R cancel 0
+coverage bank 0: oldest READY without credit 653 cycles, lowest arrival without credit 16 cycles; answers P0 168 P1 184 P2 175
+coverage bank 0 (B-3): oldest READY without credit while another READY entry had one 111 cycles, a READY entry booked then 56 cycles (0 without the B-3 fix); port decode mismatches 0
+  ok: coverage: the oldest READY entry of bank 0 had no response credit
+  ok: coverage: the lowest arrival of bank 0 had no response credit
+  ok: probe: the test's packet field positions agree with the RTL
+stats: 527 requests (LD 352, ST 164, LR 0, SC 0, AMO 11), 527 answered; max latency per port: P0 302 P1 231 P2 288 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 4 1 5 20 146 261 78 12
+TEST PASSED: tb_s0_credit (527 requests, seed 88)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 24us; walltime 0.843 s; speed 28.844 us/s
+- Verilator: cpu 0.841 s on 1 threads; allocated 13 MB

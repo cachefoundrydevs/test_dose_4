@@ -1,0 +1,38 @@
+=== D1 (CC-4): a store waits in its port line, a younger load of the same bytes on another port ===
+  ok: D1 the younger load (P1) returns the store data of P2
+=== D2 (CC-5): a load waits, a younger store to the same bytes on another port ===
+  ok: D2 the older load (P1) returns the OLD data, not the younger store's
+  ok: D2 a later load sees the store
+=== D3: byte stores of different sizes to one word from the store port P2, one after the other ===
+  ok: D3 the bytes are merged in send order (CCCCDDDD AAAA BB 44)
+SLOW 7905000: port 1 idx 5 kind 0 @0000000000034162 took 611 cycles (sent at cycle 179)
+SLOW 8475000: port 0 idx 6 kind 0 @00000000000201d0 took 432 cycles (sent at cycle 415)
+SLOW 8655000: port 2 idx 0 kind 1 @0000000000030037 took 412 cycles (sent at cycle 453)
+SLOW 8845000: port 1 idx 0 kind 0 @000000000002c020 took 478 cycles (sent at cycle 406)
+SLOW 9395000: port 2 idx 5 kind 1 @00000000000300e4 took 485 cycles (sent at cycle 454)
+SLOW 9585000: port 2 idx 1 kind 1 @0000000000018038 took 444 cycles (sent at cycle 514)
+SLOW 9765000: port 1 idx 4 kind 0 @0000000000018182 took 415 cycles (sent at cycle 561)
+SLOW 9945000: port 0 idx 0 kind 0 @00000000000101cc took 596 cycles (sent at cycle 398)
+SLOW 10915000: port 1 idx 3 kind 0 @0000000000020168 took 466 cycles (sent at cycle 625)
+SLOW 11245000: port 2 idx 6 kind 1 @00000000000101b8 took 577 cycles (sent at cycle 547)
+SLOW 12795000: port 1 idx 1 kind 0 @000000000001815c took 821 cycles (sent at cycle 458)
+SLOW 12895000: port 0 idx 5 kind 0 @000000000001817c took 602 cycles (sent at cycle 687)
+SLOW 12945000: port 2 idx 2 kind 1 @0000000000020164 took 544 cycles (sent at cycle 750)
+SLOW 12995000: port 0 idx 6 kind 0 @0000000000028144 took 446 cycles (sent at cycle 853)
+SLOW 13865000: port 0 idx 4 kind 0 @0000000000024144 took 475 cycles (sent at cycle 911)
+SLOW 15205000: port 1 idx 4 kind 0 @000000000002c160 took 429 cycles (sent at cycle 1091)
+SLOW 17585000: port 2 idx 5 kind 1 @00000000000240e4 took 441 cycles (sent at cycle 1317)
+SLOW 18835000: port 0 idx 3 kind 0 @0000000000018080 took 468 cycles (sent at cycle 1415)
+SLOW 19225000: port 0 idx 2 kind 0 @0000000000000188 took 419 cycles (sent at cycle 1503)
+SLOW 19995000: port 1 idx 4 kind 0 @00000000000301c9 took 451 cycles (sent at cycle 1548)
+random part done: 3014 requests
+memory matches the reference after clean
+memory matches the reference after flush
+coverage: read-after-write across ports 1460, write-after-read 1281, write-after-write 0, seated from a line 402
+stats: 4014 requests (LD 2789, ST 1225, LR 0, SC 0, AMO 0), 4014 answered; max latency per port: P0 930 P1 915 P2 1135 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 1000 337 209 483 631 522 451 381
+TEST PASSED: tb_ports_order (4014 requests, seed 5)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 166us; walltime 1.654 s; speed 100.182 us/s
+- Verilator: cpu 1.654 s on 1 threads; allocated 12 MB

@@ -1,0 +1,15 @@
+=== part 1: random AMOs and plain accesses ===
+AMOs sent per operation (SWAP ADD XOR AND OR MIN MAX MINU MAXU): 45 38 34 28 32 38 39 47 31
+=== part 2: counter race ===
+counter race: 300 adds sent, reference counter = 9223372036648921328
+=== part 3: LR / SC rounds ===
+SC results: 160 succeeded, 200 failed; must-succeed 120, must-fail 200, either 40
+memory matches the reference after clean
+memory matches the reference after flush
+stats: 4797 requests (LD 2772, ST 713, LR 320, SC 360, AMO 632), 4797 answered; max latency per port: P0 142 P1 143 P2 165 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 1450 282 167 397 348 2103 50 0
+TEST PASSED: tb_ports_amo (4797 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 151us; walltime 1.337 s; speed 112.800 us/s
+- Verilator: cpu 1.337 s on 1 threads; allocated 12 MB

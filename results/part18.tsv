@@ -1,0 +1,21 @@
+PASS	0	tb_f1_snoop_deadlock -d F1_CASE=2	ok
+PASS	0	tb_ports_stall -d SEED=2	ok
+PASS	1	tb_ecc	ok
+PASS	1	tb_l1d_soc -d NOPS=4000 -d SEED=42	ok
+PASS	1	tb_latency -d BLAT=3 -d RLAT=5	ok
+PASS	1	tb_s0_sameset -d NPAIRS=48 -d SEED=23 -d TINY	ok
+PASS	13	tb_s0_snoopstorm -d NOPS=2000 -d SEED=314 -d SNP=80 -d TINY	ok
+PASS	14	tb_l1d_random -d NOPS=8000 -d SEED=3	ok
+PASS	2	tb_s0_credit -d SEED=6	ok
+PASS	2	tb_s0_sameset -d NPAIRS=256 -d SEED=2718 -d TINY	ok
+PASS	3	tb_ports_amo -d NLR=40 -d NOPS=1200 -d SEED=9	ok
+PASS	3	tb_ports_vpu -d NOPS=3000 -d SEED=91 -d SNOOP -d TBP_SHARED=40 -d TINY	ok
+PASS	3	tb_s0_allbanks	ok
+PASS	4	tb_ports_order -d NOPS=10000 -d SEED=12 -d TINY	ok
+PASS	4	tb_ports_order -d NOPS=4000 -d ONEBANK -d SEED=47 -d STALL	ok
+PASS	4	tb_s0_allbanks -d SEED=73 -d SEG=400 -d TINY	ok
+PASS	5	tb_l1d_coh -d TINY	ok
+PASS	5	tb_ports -d L1D_DEBUG -d NOPS=100 -d SEED=17	ok
+PASS	6	tb_ports_coh -d NOPS=1200 -d SEED=5 -d TINY	ok
+PASS	6	tb_s0_distance -d SEED=9090 -d TBP_SHARED=50 -d TINY	ok
+PASS	6	tb_s0_stress -d NOPS=1500 -d SEED=3 -d TINY	ok

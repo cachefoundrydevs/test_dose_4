@@ -1,0 +1,17 @@
+=== scenario SKID: late stop, answers stalled, 1000 cycles ===
+  skid full (port-cycles): P0 840 P1 885 P2 288; late sends 64
+memory matches the reference after flush
+coverage: skid full P0 840 P1 885 P2 288, late sends 64, ring max 6, from ring 128, replay max 8
+coverage: pipe conflicts 0, replay conflicts 43, replay entries held 4474, replay credit stalls 2
+monitor errors: skid 0, order 0, replay 0, stage R cancel 0
+  ok: coverage: the skid of P0 held 2 requests
+  ok: coverage: the skid of P1 held 2 requests
+  ok: coverage: the skid of P2 held 2 requests
+  ok: coverage: requests were sent while their stop was 1 (late LSU)
+stats: 136 requests (LD 92, ST 44, LR 0, SC 0, AMO 0), 136 answered; max latency per port: P0 135 P1 145 P2 199 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 8 128 0
+TEST PASSED: tb_s0_skid (136 requests, seed 9)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 11us; walltime 0.527 s; speed 21.124 us/s
+- Verilator: cpu 0.527 s on 1 threads; allocated 13 MB
