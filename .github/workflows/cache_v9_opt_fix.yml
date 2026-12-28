@@ -25,13 +25,14 @@ jobs:
       - name: run
         shell: bash
         run: |
-          set -u
+          set -u; set +e +o pipefail   # a cut-off log pipe must not stop the job; missing results are counted in publish
           read -r KIND ARG <<< "${{ matrix.job }}"
           export V8=$PWD/cache_v8 DEBUG_RERUN=0 JOBS=4; unset NCF
           S=cache_v8_nc_free; mkdir -p /tmp/out
           for v in new old; do
             mkdir -p /tmp/$v && cp -r $S/cache_for_vivado $S/wrapper $S/L2_port_arbiter /tmp/$v/
-            cp cache_v9/tb/tests/*.v cache_v9_opt/tb/tests/*.v /tmp/$v/cache_for_vivado/tb/tests/
+            cp cache_v9/tb/tests/*.v /tmp/$v/cache_for_vivado/tb/tests/
+            cp cache_v9_opt/tb/tests/*.v /tmp/$v/cache_for_vivado/tb/tests/   # after it: same file name, version for the cache_v9_opt ports
           done
           cp -r cache_v9_opt_fix/rtl /tmp/new/rtl; cp -r cache_v9_opt/opt/rtl /tmp/old/rtl
           if [ $KIND != full ]; then
