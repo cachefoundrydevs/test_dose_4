@@ -94,13 +94,13 @@ A line is `<test module> [-d NAME[=VALUE]]...`. The bench is `tb/tests/<test mod
 | `tests_all.txt` | 72 | the cache_v6 CI list as ported by cache_v7_freeze, without the 5 compat-wrapper lines, plus 2 `tb_keep_bit` and 2 `tb_evict` lines |
 | `tests_long.txt` | 6 | the long random runs (6000 to 10000 operations): hours on xsim |
 | `tests_spec.txt` | 97 | the spec cases, one per line (the 100 of v6 without TC58..TC60, which are NC cases) |
-| `tests_hard.txt` | 200 | hard corner cases TC101 - TC300 (section 5b), needs the v9 RTL signal names |
+| `tests_hard.txt` | 204 | hard corner cases TC101 - TC304 (section 5b), needs the v9 RTL signal names |
 | `v8_trace_runs.list`, `v8_equiv_runs.list` | 4 (+2 commented), 11 | NOT test lists: run lists of `run_v8_suites.sh` (section 9) |
 
 The benches keep their lines unchanged. The NC share of the random benches is set to 0 inside the bench, so `SEED=` lines still
 work, but their random streams differ from v7 wherever an NC draw used to change the choice.
 
-## 5b. The 200 hard cases (`tb_hard_*`, TC101 - TC300)
+## 5b. The 204 hard cases (`tb_hard_*`, TC101 - TC304)
 
 | Bench | Cases | Aim |
 |---|---|---|
@@ -114,6 +114,7 @@ work, but their random streams differ from v7 wherever an NC draw used to change
 | `tb_hard_ecc` | 241 - 260 | flipped SRAM bits: hits, evict, flush, clean, snoop, wrong tag bits |
 | `tb_hard_buserr` | 261 - 280 | L2 answers with an error |
 | `tb_hard_storm` | 281 - 300 | long random mixes |
+| `tb_hard_ports` | 301 - 304 | one port takes no answers: hits and miss answers of the other ports of its bank go on |
 
 The shared part is `tb/common/tb_hard_common.vh`. On top of the data check of the other benches it looks into the arrays when the
 cache is quiet (no line twice, clean copies equal memory, no miss entry / tracker seat / vector-store slot left in use) and reports

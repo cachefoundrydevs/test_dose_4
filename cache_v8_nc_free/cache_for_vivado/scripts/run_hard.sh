@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# run_hard.sh: the 200 hard cases (TC101 - TC300) in Icarus Verilog. Each bench is compiled ONCE and its cases run with +TC=n, which is
+# run_hard.sh: the 204 hard cases (TC101 - TC304) in Icarus Verilog. Each bench is compiled ONCE and its cases run with +TC=n, which is
 # much faster than one compile per line of sim/tests_hard.txt (elaboration takes about 3 minutes, a case mostly 1 - 5 minutes).
-# Usage: bash scripts/run_hard.sh [BENCH ...] [-- FIRST LAST]      BENCH: evict snoop order lrsc amo vpu maint ecc buserr storm (default all)
+# Usage: bash scripts/run_hard.sh [BENCH ...] [-- FIRST LAST]      BENCH: evict snoop order lrsc amo vpu maint ecc buserr storm ports (default all)
 # Environment: JOBS (default: CPUs), TIMEOUT seconds per case (default 7200), OUT (default sim_out_hard), DEFS (extra iverilog -D...), NCF, V8
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")/.." && pwd); cd "$HERE" || exit 1
-ALL="evict snoop order lrsc amo vpu maint ecc buserr storm"; B=""; FIRST=101; LAST=300
+ALL="evict snoop order lrsc amo vpu maint ecc buserr storm ports"; B=""; FIRST=101; LAST=304
 while [ $# -gt 0 ]; do case "$1" in --) FIRST=$2; LAST=$3; shift 3;; *) B="$B $1"; shift;; esac; done
 B=${B:-$ALL}; export JOBS=${JOBS:-$(nproc)} TIMEOUT=${TIMEOUT:-7200} OUT=${OUT:-sim_out_hard}; DEFS=${DEFS:-}
 mkdir -p "$OUT"; export OUT=$(cd "$OUT" && pwd)
