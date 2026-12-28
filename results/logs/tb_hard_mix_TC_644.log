@@ -1,0 +1,38 @@
+case selected at run time: TC644
+=== TC644: random mix 5, seed 5099836 (cycle 25) ===
+SLOW 5705000: port 0 idx 6 kind 0 @000000000000cc72 took 408 cycles (sent at cycle 162)
+SLOW 5965000: VPU idx 6  load @0000000000010c00 took 427 cycles
+SLOW 6075000: port 0 idx 1 kind 0 @0000000000010e6b took 452 cycles (sent at cycle 155)
+SLOW 6275000: port 0 idx 7 kind 0 @0000000000004d60 took 464 cycles (sent at cycle 163)
+SLOW 6665000: port 2 idx 4 kind 1 @000000000000ceb8 took 508 cycles (sent at cycle 158)
+SLOW 6765000: port 0 idx 3 kind 0 @000000000000cea8 took 517 cycles (sent at cycle 159)
+SLOW 6775000: port 0 idx 4 kind 0 @000000000000ce93 took 517 cycles (sent at cycle 160)
+SLOW 6785000: port 1 idx 3 kind 0 @000000000000ceb6 took 517 cycles (sent at cycle 161)
+SLOW 6795000: port 1 idx 7 kind 0 @000000000000ce88 took 507 cycles (sent at cycle 172)
+SLOW 6835000: port 1 idx 4 kind 0 @0000000000014ef8 took 516 cycles (sent at cycle 167)
+SLOW 7015000: port 0 idx 2 kind 0 @0000000000008caf took 442 cycles (sent at cycle 259)
+SLOW 7215000: port 2 idx 5 kind 1 @0000000000014c78 took 562 cycles (sent at cycle 159)
+SLOW 7495000: VPU idx 3 store @0000000000010c40 took 586 cycles
+SLOW 7545000: VPU idx 5  load @0000000000008c40 took 586 cycles
+SLOW 7555000: VPU idx 7  load @000000000000cc40 took 585 cycles
+SLOW 12385000: port 2 idx 1 kind 1 @0000000000014d5c took 406 cycles (sent at cycle 832)
+SLOW 12575000: port 2 idx 6 kind 1 @0000000000004e89 took 420 cycles (sent at cycle 837)
+SLOW 12745000: port 0 idx 1 kind 0 @0000000000004df0 took 442 cycles (sent at cycle 832)
+SLOW 12915000: port 0 idx 4 kind 0 @000000000000cd1c took 453 cycles (sent at cycle 838)
+SLOW 13015000: port 1 idx 4 kind 0 @000000000000cd12 took 455 cycles (sent at cycle 846)
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+progress: TC644 cycle 5000, 1062 sent, 1062 answered, idle
+  ok: memory equals the reference: after the final flush
+CASE TC644 PASS
+  ok: the injected bus error set mem_err
+spec cases: 1 run, 1 passed, 0 failed
+stats: 1062 requests (LD 550, ST 205, LR 0, SC 0, AMO 69), 1062 answered; max latency per port: P0 517 P1 517 P2 562 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 38 48 82 141 229 107 110 69
+VPU: 139 vector loads, 99 vector stores, 238 answered; latency max 586, mean 61, 42 answers in exactly 4 cycles
+TEST PASSED: tb_hard_mix (1062 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 62us; walltime 5.025 s; speed 12.280 us/s
+- Verilator: cpu 4.845 s on 1 threads; allocated 16 MB

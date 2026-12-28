@@ -1,0 +1,15 @@
+case selected at run time: TC11
+=== TC11: hit stream on one bank: 1 per cycle, LAT-1 (cycle 25) ===
+  64 hits: 64 at 4 cycles, max 4, 67 cycles
+  ok: TC11: 64 answers on P0
+  ok: TC11: every hit of the stream within LAT-1 (6)
+  ok: TC11: 64 hits finish in 64 + 8 cycles (1 per cycle)
+CASE TC11 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 65 requests (LD 65, ST 0, LR 0, SC 0, AMO 0), 65 answered; max latency per port: P0 34 P1 0 P2 0 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 64 0 0 0 0 1 0 0
+TEST PASSED: tb_spec_basic (65 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 3us; walltime 0.269 s; speed 12.244 us/s
+- Verilator: cpu 0.268 s on 1 threads; allocated 15 MB

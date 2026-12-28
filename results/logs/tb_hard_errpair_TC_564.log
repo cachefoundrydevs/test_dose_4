@@ -1,0 +1,42 @@
+case selected at run time: TC564
+=== TC564: failed read of request 3, event 8 0 - 33 cycles later (cycle 25) ===
+  ok: setup: the line is not in the cache
+  ok: the failed line was not kept
+  ok: setup: the line is not in the cache
+  ok: the failed line was not kept
+  ok: setup: the line is not in the cache
+  ok: the failed line was not kept
+  ok: setup: the line is not in the cache
+  ok: the failed line was not kept
+  ok: setup: the line is not in the cache
+  ok: the failed line was not kept
+  ok: setup: the line is not in the cache
+  ok: the failed line was not kept
+  ok: setup: the line is not in the cache
+  ok: the failed line was not kept
+  ok: setup: the line is not in the cache
+  ok: the failed line was not kept
+progress: TC564 cycle 5000, 114 sent, 113 answered, requests outstanding
+  ok: setup: the line is not in the cache
+  ok: the failed line was not kept
+  ok: setup: the line is not in the cache
+  ok: the failed line was not kept
+  ok: setup: the line is not in the cache
+  ok: the failed line was not kept
+  ok: setup: the line is not in the cache
+  ok: the failed line was not kept
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC564 PASS
+  ok: the injected bus error set mem_err
+spec cases: 1 run, 1 passed, 0 failed
+stats: 168 requests (LD 72, ST 72, LR 0, SC 0, AMO 0), 168 answered; max latency per port: P0 41 P1 0 P2 68 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 60 6 75 3 0
+VPU: 24 vector loads, 0 vector stores, 24 answered; latency max 59, mean 21, 12 answers in exactly 4 cycles
+TEST PASSED: tb_hard_errpair (168 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 90us; walltime 8.464 s; speed 10.640 us/s
+- Verilator: cpu 8.356 s on 1 threads; allocated 16 MB

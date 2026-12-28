@@ -1,0 +1,14 @@
+case selected at run time: TC3
+=== TC3: isolated store hit: write ack in 4 cycles (cycle 25) ===
+  latency 4 (expected 4): TC3: store hit acknowledged in 4 cycles
+  ok: TC3: store hit acknowledged in 4 cycles
+  ok: TC3: the load after the store returns the stored value
+CASE TC3 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 3 requests (LD 2, ST 1, LR 0, SC 0, AMO 0), 3 answered; max latency per port: P0 34 P1 0 P2 4 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 2 0 0 0 0 1 0 0
+TEST PASSED: tb_spec_basic (3 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 3us; walltime 0.221 s; speed 12.267 us/s
+- Verilator: cpu 0.219 s on 1 threads; allocated 16 MB

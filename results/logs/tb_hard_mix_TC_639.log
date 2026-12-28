@@ -1,0 +1,30 @@
+case selected at run time: TC639
+=== TC639: random mix 0, seed 5060241 (cycle 25) ===
+SLOW 4565000: VPU idx 2  load @0000000000007dc0 took 424 cycles
+SLOW 4835000: port 0 idx 4 kind 0 @000000000000bdd8 took 452 cycles (sent at cycle 31)
+SLOW 6855000: port 2 idx 7 kind 1 @000000000000fddc took 650 cycles (sent at cycle 35)
+SLOW 6955000: port 0 idx 7 kind 0 @000000000000fdd4 took 658 cycles (sent at cycle 37)
+SLOW 6965000: port 1 idx 4 kind 0 @000000000000fdec took 618 cycles (sent at cycle 78)
+SLOW 7055000: port 0 idx 1 kind 0 @0000000000013dec took 679 cycles (sent at cycle 26)
+SLOW 7505000: VPU idx 5 store @0000000000007dc0 took 623 cycles
+SLOW 7575000: port 0 idx 5 kind 0 @000000000000fde8 took 522 cycles (sent at cycle 235)
+SLOW 7585000: VPU idx 4  load @0000000000013dc0 took 495 cycles
+SLOW 8185000: port 0 idx 6 kind 0 @000000000001fddc took 674 cycles (sent at cycle 144)
+SLOW 8915000: port 1 idx 1 kind 0 @0000000000023def took 667 cycles (sent at cycle 224)
+SLOW 9015000: port 1 idx 6 kind 0 @0000000000023de8 took 633 cycles (sent at cycle 268)
+SLOW 9465000: port 2 idx 5 kind 1 @000000000001bdf8 took 460 cycles (sent at cycle 486)
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC639 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 300 requests (LD 162, ST 61, LR 0, SC 0, AMO 17), 300 answered; max latency per port: P0 679 P1 667 P2 650 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 23 7 4 10 13 32 98 53
+VPU: 30 vector loads, 30 vector stores, 60 answered; latency max 623, mean 156, 3 answers in exactly 4 cycles
+TEST PASSED: tb_hard_mix (300 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 40us; walltime 3.116 s; speed 12.912 us/s
+- Verilator: cpu 3.097 s on 1 threads; allocated 16 MB

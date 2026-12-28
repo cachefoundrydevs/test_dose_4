@@ -1,0 +1,1578 @@
+tb_amo_stress: 2 loops, 5000 random requests per loop, first seed 200, 64 sets, chain 1000, tries 200, starve 100, shared 30 %, UD 10 %, snoops 1, prefetch 1, verbose 1
+[loop 1/2 seed 200] cycle 110 ---- phase PLACES
+[loop 1/2 seed 200] cycle 2000 PLACES: sent 112, answered 112, open 0, stop 0000 | now P2 STORE @008888888889c6e8 data 0000000000000000 MISS 19 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 4000 PLACES: sent 210, answered 210, open 0, stop 0000 | now P0 LOAD @00eeeeeeeeefb340 data 632329506222ddb9 MISS 18 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 1/1/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 6000 PLACES: sent 288, answered 288, open 0, stop 0000 | now P1 LOAD @00fffffffffebe00 data a2821db7a181d220 MISS 17 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 5/3/5/3 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 8000 PLACES: sent 350, answered 350, open 0, stop 0000 | now P2 STORE @00eeeeeeeeef8cf0 data 0000000000000000 MISS 18 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/5/4 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 10000 PLACES: sent 401, answered 401, open 0, stop 0000 | now P1 LOAD @0011111111107440 data 296bf324286ba78d MISS 14 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 7/8/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 12000 PLACES: sent 446, answered 445, open 1, stop 0000 | now P2 AMO @00bbbbbbbbbad6f8 data f2efbff8f1ef7461 MISS 76 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/1 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 13529 ---- phase GAPS
+[loop 1/2 seed 200] cycle 14000 GAPS: sent 558, answered 558, open 0, stop 0000 | now P2 STORE @0033333333324120 data 0000000000000000 MISS 22 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 16000 GAPS: sent 754, answered 752, open 2, stop 0000 | now P2 AMO @0044444444450950 data a1e17f6bf2c588b1 HIT 5 cycles
+    fill bank 0/1/2/3: tracker 0/2/0/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 18000 GAPS: sent 942, answered 942, open 0, stop 0000 | now P2 STORE @00111111111070e8 data 0000000000000000 MISS 18 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 19703 ---- phase CHAIN
+[loop 1/2 seed 200] cycle 20000 CHAIN: sent 1153, answered 1145, open 8, stop 0000 | now P2 AMO @00dddddddddcb3f8 data 0000000000000035 HIT 39 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/7 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 22000 CHAIN: sent 1553, answered 1545, open 8, stop 0000 | now P2 AMO @00dddddddddcb3f8 data 00000000000001c5 HIT 39 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/7 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 24000 CHAIN: sent 1953, answered 1945, open 8, stop 0000 | now P2 AMO @00dddddddddcb3f8 data 0000000000000355 HIT 39 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/7 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 24814 ---- phase CHAIN
+[loop 1/2 seed 200] cycle 26000 CHAIN: sent 2333, answered 2325, open 8, stop 0000 | now P2 AMO @008888888889dac4 data 00000000000000e7 HIT 39 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 28000 CHAIN: sent 2733, answered 2725, open 8, stop 0000 | now P2 AMO @008888888889dac4 data 0000000000000277 HIT 39 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 29923 ---- phase CHAIN
+[loop 1/2 seed 200] cycle 30000 CHAIN: sent 3113, answered 3105, open 8, stop 0000 | now P2 AMO @0066666666671100 data 0000000000000001 HIT 39 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 32000 CHAIN: sent 3513, answered 3505, open 8, stop 0000 | now P2 AMO @0066666666671100 data 0000000000000033 HIT 39 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 34000 CHAIN: sent 3913, answered 3905, open 8, stop 0000 | now P2 AMO @0066666666671100 data 0000000000000065 HIT 39 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 35045 ---- phase CHAIN
+[loop 1/2 seed 200] cycle 36000 CHAIN: sent 4859, answered 4851, open 8, stop 0000 | now P2 AMO @009999999998e990 data 00000000000000ba HIT 4 cycles
+    fill bank 0/1/2/3: tracker 3/2/0/2 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 36407 ---- phase CHAIN
+[loop 1/2 seed 200] cycle 38000 CHAIN: sent 5434, answered 5426, open 8, stop 0000 | now P2 AMO @00cccccccccd8578 data c7ca4562ee834524 HIT 39 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 40000 CHAIN: sent 5834, answered 5826, open 8, stop 0000 | now P2 AMO @00cccccccccd8578 data e0968614c4510c09 HIT 39 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 41516 ---- phase CHAIN
+[loop 1/2 seed 200] cycle 42000 CHAIN: sent 6215, answered 6207, open 8, stop 0000 | now P2 AMO @00dddddddddc8458 data 000000000000005b HIT 39 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 44000 CHAIN: sent 6615, answered 6607, open 8, stop 0000 | now P2 AMO @00dddddddddc8458 data 00000000000001eb HIT 39 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 46000 CHAIN: sent 7015, answered 7007, open 8, stop 0000 | now P2 AMO @00dddddddddc8458 data 000000000000037b HIT 39 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 46623 ---- phase CHAIN
+[loop 1/2 seed 200] cycle 48000 CHAIN: sent 7423, answered 7413, open 10, stop 0110 | now P2 AMO @009999999998f670 data 0000000000000083 HIT 45 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 50000 CHAIN: sent 7862, answered 7853, open 9, stop 0101 | now P1 LOAD @009999999998f670 data 0000000000000147 HIT 45 cycles
+    fill bank 0/1/2/3: tracker 0/7/0/0 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 52000 CHAIN: sent 8302, answered 8292, open 10, stop 0010 | now P1 LOAD @009999999998f670 data 000000000000020a HIT 50 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 54000 CHAIN: sent 8742, answered 8731, open 11, stop 1101 | now P3 VLOAD @009999999998f640 data 3dd952cc3cd90735 HIT 49 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 56000 CHAIN: sent 9181, answered 9169, open 12, stop 1111 | now P0 LOAD @009999999998f670 data 0000000000000390 HIT 45 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 56979 ---- phase CHAIN
+[loop 1/2 seed 200] cycle 58000 CHAIN: sent 9575, answered 9567, open 8, stop 0000 | now P2 AMO @00eeeeeeeeef81d8 data 00000000000000c5 HIT 37 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/7 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 60000 CHAIN: sent 9969, answered 9961, open 8, stop 0000 | now P2 AMO @00eeeeeeeeef81d8 data 000000000000024f HIT 40 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 62000 CHAIN: sent 10365, answered 10357, open 8, stop 0000 | now P2 AMO @00eeeeeeeeef81d8 data 00000000000003db HIT 48 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/4 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 62139 ---- phase FLUSH
+[loop 1/2 seed 200] cycle 63627 L2 image compared after flush: 4096 lines equal
+[loop 1/2 seed 200] cycle 63707 ---- phase LR SC RULES
+[loop 1/2 seed 200] cycle 64000 LR SC RULES: sent 10395, answered 10395, open 0, stop 0000 | now P1 LR @009999999998ff60 data 00000000a2d33561 MISS 18 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 66000 LR SC RULES: sent 10500, answered 10500, open 0, stop 0000 | now P0 LR @00aaaaaaaaabc480 data 81e8d01980e88482 MISS 14 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 1/1/1/1 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 68000 LR SC RULES: sent 10551, answered 10551, open 0, stop 0000 | now P0 LR @00bbbbbbbbbad220 data 5ee412ff5de3c768 MISS 13 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 70000 LR SC RULES: sent 10557, answered 10557, open 0, stop 0000 | now P0 LR @00fffffffffe8380 data bfb74c45beb700ae MISS 13 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 72000 LR SC RULES: sent 10560, answered 10560, open 0, stop 0000 | now P1 LR @00aaaaaaaaabefc0 data 000000003d5da4d3 MISS 16 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 73571 ---- phase SC RACE
+[loop 1/2 seed 200] cycle 74000 SC RACE: sent 10626, answered 10625, open 1, stop 0000 | now P3 VLOAD @009999999998e900 data 355dfcd7e7d9501d MISS 24 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 76000 SC RACE: sent 10695, answered 10695, open 0, stop 0000 | now P0 LR @0022222222236f08 data 873721798636d5e2 MISS 18 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 77769 ---- phase TWO CORES
+[loop 1/2 seed 200] cycle 78000 TWO CORES: sent 10766, answered 10758, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 0000000800000002 MISS 182 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 80000 TWO CORES: sent 10800, answered 10792, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 0000005900000024 MISS 447 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 82000 TWO CORES: sent 10830, answered 10822, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 000000a800000042 MISS 718 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 84000 TWO CORES: sent 10862, answered 10854, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 000000f700000062 MISS 740 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 86000 TWO CORES: sent 10895, answered 10887, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 0000014700000083 MISS 683 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 1/0/0/0 of 8
+[loop 1/2 seed 200] cycle 88000 TWO CORES: sent 10926, answered 10918, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 0000019b000000a2 MISS 595 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 90000 TWO CORES: sent 10957, answered 10949, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 000001e3000000c1 MISS 739 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 92000 TWO CORES: sent 10990, answered 10982, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 00000239000000e2 MISS 475 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 1/0/0/0 of 8
+[loop 1/2 seed 200] cycle 94000 TWO CORES: sent 11022, answered 11014, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 0000028a00000102 MISS 447 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 96000 TWO CORES: sent 11053, answered 11046, open 7, stop 0000 | now P2 AMO @0000000000017c30 data 000002dd00000122 MISS 484 cycles
+    fill bank 0/1/2/3: tracker 7/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 98000 TWO CORES: sent 11084, answered 11076, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 0000032800000140 MISS 740 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 1/0/0/0 of 8
+[loop 1/2 seed 200] cycle 100000 TWO CORES: sent 11117, answered 11109, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 0000037800000161 MISS 684 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 102000 TWO CORES: sent 11155, answered 11147, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 000003c800000187 MISS 595 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 104000 TWO CORES: sent 11188, answered 11180, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 00000418000001a8 MISS 486 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 1/0/0/0 of 8
+[loop 1/2 seed 200] cycle 106000 TWO CORES: sent 11221, answered 11213, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 0000046b000001c9 MISS 494 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 108000 TWO CORES: sent 11254, answered 11246, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 000004ba000001ea MISS 576 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 110000 TWO CORES: sent 11285, answered 11277, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 0000050c00000209 MISS 511 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 1/0/0/0 of 8
+[loop 1/2 seed 200] cycle 112000 TWO CORES: sent 11315, answered 11307, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 0000055900000227 MISS 314 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 114000 TWO CORES: sent 11348, answered 11340, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 000005a700000248 MISS 120 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 1/0/0/0 of 8
+[loop 1/2 seed 200] cycle 116000 TWO CORES: sent 11386, answered 11378, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 000006010000026e MISS 344 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 1/0/0/0 of 8
+[loop 1/2 seed 200] cycle 118000 TWO CORES: sent 11421, answered 11413, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 0000064d00000291 MISS 407 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 1/0/0/0 of 8
+[loop 1/2 seed 200] cycle 120000 TWO CORES: sent 11455, answered 11447, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 000006a4000002b3 MISS 407 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 1/0/0/0 of 8
+[loop 1/2 seed 200] cycle 122000 TWO CORES: sent 11487, answered 11479, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 000006f8000002d3 MISS 493 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 124000 TWO CORES: sent 11519, answered 11511, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 00000747000002f3 MISS 392 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 126000 TWO CORES: sent 11548, answered 11540, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 0000079200000310 MISS 740 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 128000 TWO CORES: sent 11581, answered 11573, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 000007e200000331 MISS 683 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 130000 TWO CORES: sent 11606, answered 11598, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 000008360000034a MISS 595 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 132000 TWO CORES: sent 11639, answered 11631, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 000008860000036b MISS 486 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 134000 TWO CORES: sent 11671, answered 11663, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 000008db0000038b MISS 407 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 1/0/0/0 of 8
+[loop 1/2 seed 200] cycle 136000 TWO CORES: sent 11703, answered 11695, open 8, stop 0000 | now P2 AMO @0000000000017c30 data 0000092f000003ab MISS 493 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 138000 TWO CORES: sent 11735, answered 11728, open 7, stop 0000 | now P2 AMO @0000000000017c30 data 00000982000003cc MISS 447 cycles
+    fill bank 0/1/2/3: tracker 7/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 1/0/0/0 of 8
+[loop 1/2 seed 200] cycle 139875 two-core counter, bank 0: 1000 own + 2499 foreign adds
+[loop 1/2 seed 200] cycle 139955 ---- phase TWO CORES
+[loop 1/2 seed 200] cycle 140000 TWO CORES: sent 11763, answered 11761, open 2, stop 0000 | now P2 AMO @00bbbbbbbbbacf78 data 0000000000000003 HIT 13 cycles
+    fill bank 0/1/2/3: tracker 0/2/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 142000 TWO CORES: sent 11885, answered 11877, open 8, stop 0000 | now P2 AMO @00bbbbbbbbbacf78 data 0000003900000077 MISS 284 cycles
+    fill bank 0/1/2/3: tracker 0/7/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/1/0/0 of 8
+[loop 1/2 seed 200] cycle 144000 TWO CORES: sent 11965, answered 11957, open 8, stop 0000 | now P2 AMO @00bbbbbbbbbacf78 data 00000081000000c7 MISS 130 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 146000 TWO CORES: sent 12046, answered 12038, open 8, stop 0000 | now P2 AMO @00bbbbbbbbbacf78 data 000000d200000118 MISS 97 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 148000 TWO CORES: sent 12121, answered 12113, open 8, stop 0000 | now P2 AMO @00bbbbbbbbbacf78 data 0000012000000163 MISS 144 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 150000 TWO CORES: sent 12221, answered 12214, open 7, stop 0000 | now P2 AMO @00bbbbbbbbbacf78 data 0000015e000001c8 MISS 76 cycles
+    fill bank 0/1/2/3: tracker 0/7/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/1/0/0 of 8
+[loop 1/2 seed 200] cycle 152000 TWO CORES: sent 12299, answered 12291, open 8, stop 0000 | now P2 AMO @00bbbbbbbbbacf78 data 000001ab00000215 MISS 205 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 154000 TWO CORES: sent 12379, answered 12371, open 8, stop 0000 | now P2 AMO @00bbbbbbbbbacf78 data 000001fa00000265 MISS 263 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 156000 TWO CORES: sent 12462, answered 12454, open 8, stop 0000 | now P2 AMO @00bbbbbbbbbacf78 data 00000243000002b8 MISS 63 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 158000 TWO CORES: sent 12539, answered 12532, open 7, stop 0000 | now P2 AMO @00bbbbbbbbbacf78 data 0000028200000306 MISS 204 cycles
+    fill bank 0/1/2/3: tracker 0/7/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 160000 TWO CORES: sent 12621, answered 12613, open 8, stop 0000 | now P2 AMO @00bbbbbbbbbacf78 data 000002d300000357 MISS 259 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 162000 TWO CORES: sent 12702, answered 12694, open 8, stop 0000 | now P2 AMO @00bbbbbbbbbacf78 data 0000031e000003a8 MISS 136 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 163264 two-core counter, bank 1: 1000 own + 831 foreign adds
+[loop 1/2 seed 200] cycle 163344 ---- phase TWO CORES
+[loop 1/2 seed 200] cycle 164000 TWO CORES: sent 12781, answered 12773, open 8, stop 0000 | now P2 AMO @0022222222235090 data 000000120000000d MISS 120 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 166000 TWO CORES: sent 12805, answered 12797, open 8, stop 0000 | now P2 AMO @0022222222235090 data 0000005e00000025 MISS 407 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 168000 TWO CORES: sent 12839, answered 12831, open 8, stop 0000 | now P2 AMO @0022222222235090 data 000000b500000047 MISS 407 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 170000 TWO CORES: sent 12871, answered 12863, open 8, stop 0000 | now P2 AMO @0022222222235090 data 0000010900000067 MISS 493 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 172000 TWO CORES: sent 12903, answered 12895, open 8, stop 0000 | now P2 AMO @0022222222235090 data 0000015800000087 MISS 392 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 174000 TWO CORES: sent 12934, answered 12926, open 8, stop 0000 | now P2 AMO @0022222222235090 data 000001ab000000a6 MISS 718 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 176000 TWO CORES: sent 12977, answered 12969, open 8, stop 0000 | now P2 AMO @0022222222235090 data 000001eb000000d1 MISS 120 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 178000 TWO CORES: sent 13010, answered 13002, open 8, stop 0000 | now P2 AMO @0022222222235090 data 00000242000000f2 MISS 105 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 180000 TWO CORES: sent 13047, answered 13039, open 8, stop 0000 | now P2 AMO @0022222222235090 data 0000028c00000117 MISS 486 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 182000 TWO CORES: sent 13080, answered 13072, open 8, stop 0000 | now P2 AMO @0022222222235090 data 000002df00000138 MISS 494 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 184000 TWO CORES: sent 13113, answered 13105, open 8, stop 0000 | now P2 AMO @0022222222235090 data 0000032e00000159 MISS 576 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 1/2 seed 200] cycle 186000 TWO CORES: sent 13145, answered 13137, open 8, stop 0000 | now P2 AMO @0022222222235090 data 0000038300000179 MISS 528 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 188000 TWO CORES: sent 13174, answered 13166, open 8, stop 0000 | now P2 AMO @0022222222235090 data 000003cd00000196 MISS 314 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 190000 TWO CORES: sent 13208, answered 13200, open 8, stop 0000 | now P2 AMO @0022222222235090 data 00000424000001b8 MISS 314 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 192000 TWO CORES: sent 13241, answered 13233, open 8, stop 0000 | now P2 AMO @0022222222235090 data 00000472000001d9 MISS 120 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 1/2 seed 200] cycle 194000 TWO CORES: sent 13269, answered 13261, open 8, stop 0000 | now P2 AMO @0022222222235090 data 000004c5000001f5 MISS 520 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 196000 TWO CORES: sent 13299, answered 13291, open 8, stop 0000 | now P2 AMO @0022222222235090 data 0000051500000213 MISS 407 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 1/2 seed 200] cycle 198000 TWO CORES: sent 13332, answered 13324, open 8, stop 0000 | now P2 AMO @0022222222235090 data 0000056b00000234 MISS 475 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 200000 TWO CORES: sent 13366, answered 13358, open 8, stop 0000 | now P2 AMO @0022222222235090 data 000005bd00000256 MISS 447 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 1/2 seed 200] cycle 202000 TWO CORES: sent 13396, answered 13388, open 8, stop 0000 | now P2 AMO @0022222222235090 data 0000060c00000274 MISS 718 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 1/2 seed 200] cycle 204000 TWO CORES: sent 13438, answered 13430, open 8, stop 0000 | now P2 AMO @0022222222235090 data 0000065b0000029e MISS 314 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 206000 TWO CORES: sent 13471, answered 13463, open 8, stop 0000 | now P2 AMO @0022222222235090 data 000006a9000002bf MISS 120 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 208000 TWO CORES: sent 13501, answered 13494, open 7, stop 0000 | now P2 AMO @0022222222235090 data 000006fe000002de MISS 344 cycles
+    fill bank 0/1/2/3: tracker 0/0/7/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 1/2 seed 200] cycle 210000 TWO CORES: sent 13529, answered 13521, open 8, stop 0000 | now P2 AMO @0022222222235090 data 0000074c000002f9 MISS 407 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 212000 TWO CORES: sent 13572, answered 13564, open 8, stop 0000 | now P2 AMO @0022222222235090 data 000007a300000324 MISS 494 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 214000 TWO CORES: sent 13604, answered 13596, open 8, stop 0000 | now P2 AMO @0022222222235090 data 000007f100000344 MISS 522 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 216000 TWO CORES: sent 13633, answered 13625, open 8, stop 0000 | now P2 AMO @0022222222235090 data 0000084000000361 MISS 475 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 218000 TWO CORES: sent 13660, answered 13652, open 8, stop 0000 | now P2 AMO @0022222222235090 data 000008910000037c MISS 766 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 220000 TWO CORES: sent 13693, answered 13685, open 8, stop 0000 | now P2 AMO @0022222222235090 data 000008df0000039d MISS 120 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 1/2 seed 200] cycle 222000 TWO CORES: sent 13724, answered 13716, open 8, stop 0000 | now P2 AMO @0022222222235090 data 00000934000003bc MISS 344 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 1/2 seed 200] cycle 224000 TWO CORES: sent 13751, answered 13743, open 8, stop 0000 | now P2 AMO @0022222222235090 data 00000982000003d7 MISS 407 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 1/2 seed 200] cycle 224809 two-core counter, bank 2: 1000 own + 2468 foreign adds
+[loop 1/2 seed 200] cycle 224889 ---- phase TWO CORES
+[loop 1/2 seed 200] cycle 226000 TWO CORES: sent 13777, answered 13769, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 0000003500000007 MISS 914 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 1: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 226816, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 225400 and saw 108 snoops on its line; 8 requests open on the line
+  last operations on this 8-byte word and on its whole line (newest first):
+      226811  B3 snoop invalidate @00aaaaaaaaabf9f0
+      226803  B3 L2 read answer  @00aaaaaaaaabf9f0 exclusive data 0000006e0000000b
+      226803  B3 snoop answer @00aaaaaaaaabf9f0 dirty 0 data c29a54c6c19a092f
+      226796  B3 snoop downgrade @00aaaaaaaaabf9f0
+      226793  B3 L2 read request @00aaaaaaaaabf9f0 unique 1
+      226791  B3 WRITE BY ANOTHER CORE @00aaaaaaaaabf9f0 data 0000006e0000000b, 8 open atomics come after it
+      226791  B3 snoop answer @00aaaaaaaaabf9f0 dirty 0 data 0000006d0000000b
+      226777  B3 snoop invalidate @00aaaaaaaaabf9f0
+      226774  B3 L2 read answer  @00aaaaaaaaabf9f0 exclusive data 0000006d0000000b
+      226774  B3 WRITE BY ANOTHER CORE @00aaaaaaaaabf9f0 data 0000006d0000000b, 8 open atomics come after it
+      226774  B3 snoop answer @00aaaaaaaaabf9f0 dirty 0 data c29a54c6c19a092f
+      226767  B3 snoop invalidate @00aaaaaaaaabf9f0
+      226764  B3 snoop answer @00aaaaaaaaabf9f0 dirty 0 data c29a54c6c19a092f
+      226757  B3 snoop downgrade @00aaaaaaaaabf9f0
+      226754  B3 WRITE BY ANOTHER CORE @00aaaaaaaaabf9f0 data 0000006c0000000b, 8 open atomics come after it
+      226754  B3 snoop answer @00aaaaaaaaabf9f0 dirty 0 data c29a54c6c19a092f
+      226747  B3 L2 read request @00aaaaaaaaabf9f0 unique 1
+      226747  B3 snoop invalidate @00aaaaaaaaabf9f0
+      226745  B3 WRITE BY ANOTHER CORE @00aaaaaaaaabf9f0 data 0000006b0000000b, 8 open atomics come after it
+      226745  B3 snoop answer @00aaaaaaaaabf9f0 dirty 1 data 0000006a0000000b
+      226739  P2 send   AMO ADD @00aaaaaaaaabf9f0 8 B operand 0000000000000001, old 0000006a00000012 -> new 0000006a00000013
+      226739  P2 answer AMO @00aaaaaaaaabf9f0 8 B data 0000006a0000000a
+      226734  B3 snoop invalidate @00aaaaaaaaabf9f0
+      226725  B3 L2 read answer  @00aaaaaaaaabf9f0 exclusive data 0000006a0000000a
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 55 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 228000 TWO CORES: sent 13791, answered 13783, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000000a900000015 MISS 1063 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 2: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 228864, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 227470 and saw 106 snoops on its line; 8 requests open on the line
+  last operations on this 8-byte word and on its whole line (newest first):
+      228863  B3 L2 read request @00aaaaaaaaabf9f0 unique 1
+      228861  B3 WRITE BY ANOTHER CORE @00aaaaaaaaabf9f0 data 000000e200000019, 8 open atomics come after it
+      228861  B3 snoop answer @00aaaaaaaaabf9f0 dirty 0 data 000000e100000019
+      228847  B3 snoop invalidate @00aaaaaaaaabf9f0
+      228844  B3 L2 read answer  @00aaaaaaaaabf9f0 exclusive data 000000e100000019
+      228844  B3 WRITE BY ANOTHER CORE @00aaaaaaaaabf9f0 data 000000e100000019, 8 open atomics come after it
+      228844  B3 snoop answer @00aaaaaaaaabf9f0 dirty 0 data c29a54c6c19a092f
+      228837  B3 snoop invalidate @00aaaaaaaaabf9f0
+      228834  B3 snoop answer @00aaaaaaaaabf9f0 dirty 0 data c29a54c6c19a092f
+      228827  B3 snoop downgrade @00aaaaaaaaabf9f0
+      228824  B3 WRITE BY ANOTHER CORE @00aaaaaaaaabf9f0 data 000000e000000019, 8 open atomics come after it
+      228824  B3 snoop answer @00aaaaaaaaabf9f0 dirty 0 data c29a54c6c19a092f
+      228817  B3 L2 read request @00aaaaaaaaabf9f0 unique 1
+      228817  B3 snoop invalidate @00aaaaaaaaabf9f0
+      228815  B3 WRITE BY ANOTHER CORE @00aaaaaaaaabf9f0 data 000000df00000019, 8 open atomics come after it
+      228815  B3 snoop answer @00aaaaaaaaabf9f0 dirty 1 data 000000de00000019
+      228809  P2 send   AMO ADD @00aaaaaaaaabf9f0 8 B operand 0000000000000001, old 000000de00000020 -> new 000000de00000021
+      228809  P2 answer AMO @00aaaaaaaaabf9f0 8 B data 000000de00000018
+      228804  B3 snoop invalidate @00aaaaaaaaabf9f0
+      228795  B3 L2 read answer  @00aaaaaaaaabf9f0 exclusive data 000000de00000018
+      228794  B3 WRITE BY ANOTHER CORE @00aaaaaaaaabf9f0 data 000000de00000018, 8 open atomics come after it
+      228794  B3 snoop answer @00aaaaaaaaabf9f0 dirty 0 data c29a54c6c19a092f
+      228787  B3 snoop invalidate @00aaaaaaaaabf9f0
+      228782  B3 L2 read request @00aaaaaaaaabf9f0 unique 1
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 23 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 230000 TWO CORES: sent 13803, answered 13795, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 0000010e00000021 MISS 929 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 3: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 230912, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 229530 and saw 106 snoops on its line; 8 requests open on the line
+  last operations on this 8-byte word and on its whole line (newest first):
+      230907  B3 snoop invalidate @00aaaaaaaaabf9f0
+      230904  B3 L2 read answer  @00aaaaaaaaabf9f0 exclusive data 0000015300000026
+      230904  B3 WRITE BY ANOTHER CORE @00aaaaaaaaabf9f0 data 0000015300000026, 8 open atomics come after it
+      230904  B3 snoop answer @00aaaaaaaaabf9f0 dirty 0 data c29a54c6c19a092f
+      230897  B3 snoop invalidate @00aaaaaaaaabf9f0
+      230894  B3 snoop answer @00aaaaaaaaabf9f0 dirty 0 data c29a54c6c19a092f
+      230887  B3 snoop downgrade @00aaaaaaaaabf9f0
+      230884  B3 WRITE BY ANOTHER CORE @00aaaaaaaaabf9f0 data 0000015200000026, 8 open atomics come after it
+      230884  B3 snoop answer @00aaaaaaaaabf9f0 dirty 0 data c29a54c6c19a092f
+      230877  B3 L2 read request @00aaaaaaaaabf9f0 unique 1
+      230877  B3 snoop invalidate @00aaaaaaaaabf9f0
+      230875  B3 WRITE BY ANOTHER CORE @00aaaaaaaaabf9f0 data 0000015100000026, 8 open atomics come after it
+      230875  B3 snoop answer @00aaaaaaaaabf9f0 dirty 1 data 0000015000000026
+      230869  P2 send   AMO ADD @00aaaaaaaaabf9f0 8 B operand 0000000000000001, old 000001500000002d -> new 000001500000002e
+      230869  P2 answer AMO @00aaaaaaaaabf9f0 8 B data 0000015000000025
+      230864  B3 snoop invalidate @00aaaaaaaaabf9f0
+      230855  B3 L2 read answer  @00aaaaaaaaabf9f0 exclusive data 0000015000000025
+      230854  B3 WRITE BY ANOTHER CORE @00aaaaaaaaabf9f0 data 0000015000000025, 8 open atomics come after it
+      230854  B3 snoop answer @00aaaaaaaaabf9f0 dirty 0 data c29a54c6c19a092f
+      230847  B3 snoop invalidate @00aaaaaaaaabf9f0
+      230842  B3 L2 read request @00aaaaaaaaabf9f0 unique 1
+      230840  B3 WRITE BY ANOTHER CORE @00aaaaaaaaabf9f0 data 0000014f00000025, 8 open atomics come after it
+      230840  B3 snoop answer @00aaaaaaaaabf9f0 dirty 0 data 0000014e00000025
+      230830  B3 snoop invalidate @00aaaaaaaaabf9f0
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 46 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 232000 TWO CORES: sent 13816, answered 13808, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000001840000002e MISS 926 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 4: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 232960, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 231598 and saw 104 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 21 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 234000 TWO CORES: sent 13831, answered 13823, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000001fc0000003d MISS 910 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 5: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 235008, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 233659 and saw 103 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 34 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 236000 TWO CORES: sent 13844, answered 13836, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000002600000004a MISS 687 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 6: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 237056, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 235664 and saw 106 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 8 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 238000 TWO CORES: sent 13856, answered 13848, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000002d700000056 MISS 1315 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 7: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 239104, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 237716 and saw 106 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 12 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 240000 TWO CORES: sent 13868, answered 13860, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 0000034e00000062 MISS 1316 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 8: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 241152, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 239769 and saw 106 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 17 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 242000 TWO CORES: sent 13881, answered 13873, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000003c60000006f MISS 1221 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 9: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 243200, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 241827 and saw 105 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 27 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 244000 TWO CORES: sent 13892, answered 13884, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000004370000007a MISS 1524 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 10: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 244736, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 243227 and saw 116 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 36 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 246000 TWO CORES: sent 13905, answered 13897, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000004a700000087 MISS 1166 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 11: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 247296, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 245951 and saw 103 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 41 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 248000 TWO CORES: sent 13919, answered 13911, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000004fd00000095 MISS 655 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 12: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 249344, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 248016 and saw 102 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 16 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 250000 TWO CORES: sent 13935, answered 13927, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00000593000000a5 MISS 1129 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 13: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 250880, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 249365 and saw 113 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 10 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 252000 TWO CORES: sent 13941, answered 13933, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000005f3000000ab MISS 2086 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 14: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 252416, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 250890 and saw 116 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 50 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 254000 TWO CORES: sent 13958, answered 13950, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 0000066f000000bc MISS 1265 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 15: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 254464, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 253172 and saw 100 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 29 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 256000 TWO CORES: sent 13970, answered 13962, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000006d4000000c8 MISS 1262 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 16: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 256768, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 255291 and saw 112 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 22 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 258000 TWO CORES: sent 13982, answered 13974, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00000748000000d4 MISS 1034 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 17: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 258816, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 257350 and saw 111 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 33 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 260000 TWO CORES: sent 13995, answered 13987, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000007bd000000e1 MISS 1033 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 18: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 260864, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 259413 and saw 110 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 48 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 262000 TWO CORES: sent 14010, answered 14002, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00000834000000f0 MISS 1031 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 19: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 262912, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 261484 and saw 109 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 17 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 264000 TWO CORES: sent 14018, answered 14010, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000008a9000000f8 MISS 1895 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 20: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 264448, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 262325 and saw 117 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 50 cycles after the snoops stopped
+
+FINDING 21: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 265728, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 263855 and saw 100 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 25 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 266000 TWO CORES: sent 14029, answered 14021, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 0000092100000103 MISS 1495 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/7 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+[loop 1/2 seed 200] cycle 268000 TWO CORES: sent 14041, answered 14033, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000009950000010f MISS 1399 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 22: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 268032, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 266641 and saw 106 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 52 cycles after the snoops stopped
+
+FINDING 23: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 269568, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 268128 and saw 105 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 39 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 270000 TWO CORES: sent 14055, answered 14047, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000009ee0000011d MISS 1404 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+[loop 1/2 seed 200] cycle 272000 TWO CORES: sent 14066, answered 14058, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00000a5700000128 MISS 906 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 24: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 272128, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 270775 and saw 103 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 30 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 274000 TWO CORES: sent 14079, answered 14071, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00000ace00000135 MISS 906 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 25: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 274176, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 272778 and saw 107 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 2 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 276000 TWO CORES: sent 14091, answered 14083, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00000b4600000141 MISS 906 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 26: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 276224, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 274831 and saw 106 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 7 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 278000 TWO CORES: sent 14104, answered 14096, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00000bbc0000014e MISS 906 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 27: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 278272, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 276883 and saw 106 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 11 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 280000 TWO CORES: sent 14116, answered 14108, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00000c310000015a MISS 906 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 28: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 280320, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 278936 and saw 106 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 16 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 282000 TWO CORES: sent 14129, answered 14121, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00000ca900000167 MISS 906 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 29: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 282368, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 280994 and saw 105 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 26 cycles after the snoops stopped
+
+FINDING 30: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 283904, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 281896 and saw 113 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 38 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 284000 TWO CORES: sent 14139, answered 14131, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00000d1a00000171 MISS 1552 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 31: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 285440, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 283947 and saw 112 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 20 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 286000 TWO CORES: sent 14152, answered 14144, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00000d740000017e MISS 464 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 32: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 287488, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 286156 and saw 102 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 12 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 288000 TWO CORES: sent 14165, answered 14157, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00000dff0000018b MISS 1485 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 33: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 289024, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 287058 and saw 115 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 28 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 290000 TWO CORES: sent 14173, answered 14165, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00000e6500000193 MISS 1828 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 34: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 290560, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 289057 and saw 112 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 59 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 292000 TWO CORES: sent 14187, answered 14179, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00000ed9000001a1 MISS 1263 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 35: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 292096, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 290630 and saw 111 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 38 cycles after the snoops stopped
+
+FINDING 36: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 293632, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 292134 and saw 113 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 50 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 294000 TWO CORES: sent 14198, answered 14190, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00000f46000001ac MISS 1226 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 37: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 295936, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 294487 and saw 110 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 53 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 296000 TWO CORES: sent 14210, answered 14202, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00000fb9000001b8 MISS 1501 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 38: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 297472, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 295328 and saw 114 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 41 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 298000 TWO CORES: sent 14218, answered 14210, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00001023000001c0 MISS 1888 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 39: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 299008, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 297513 and saw 117 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 59 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 300000 TWO CORES: sent 14232, answered 14224, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00001097000001ce MISS 881 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 40: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 301056, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 299667 and saw 106 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 50 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 302000 TWO CORES: sent 14242, answered 14234, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000010fe000001d8 MISS 1331 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 41: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 303104, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 301735 and saw 105 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 19 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 304000 TWO CORES: sent 14255, answered 14247, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00001176000001e5 MISS 1219 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 42: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 305152, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 303791 and saw 104 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 22 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 306000 TWO CORES: sent 14270, answered 14262, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000011ee000001f4 MISS 682 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 43: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 307200, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 305852 and saw 103 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 35 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 308000 TWO CORES: sent 14282, answered 14274, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 0000126400000200 MISS 1138 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 44: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 308736, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 307235 and saw 113 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 20 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 310000 TWO CORES: sent 14293, answered 14285, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000012d80000020b MISS 1224 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 45: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 311296, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 309915 and saw 106 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 19 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 312000 TWO CORES: sent 14304, answered 14296, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 0000134d00000216 MISS 1519 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 46: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 313344, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 311971 and saw 105 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 27 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 314000 TWO CORES: sent 14315, answered 14307, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000013ac00000221 MISS 1259 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 47: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 315392, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 314032 and saw 104 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 31 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 316000 TWO CORES: sent 14327, answered 14319, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 0000141b0000022d MISS 1463 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 48: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 317440, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 316094 and saw 103 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 20 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 318000 TWO CORES: sent 14341, answered 14333, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000014a60000023b MISS 1485 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 49: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 318976, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 317460 and saw 114 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 36 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 320000 TWO CORES: sent 14354, answered 14346, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 0000150800000248 MISS 744 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 50: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 321536, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 320220 and saw 101 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 25 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 322000 TWO CORES: sent 14367, answered 14359, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 0000157f00000255 MISS 1225 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 51: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 323072, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 321561 and saw 114 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 20 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 324000 TWO CORES: sent 14377, answered 14369, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000015f70000025f MISS 1724 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 52: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 324608, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 323126 and saw 110 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 26 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 326000 TWO CORES: sent 14393, answered 14385, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000016600000026f MISS 1257 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 53: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 326144, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 324764 and saw 104 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 29 cycles after the snoops stopped
+
+FINDING 54: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 327680, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 326227 and saw 110 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 48 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 328000 TWO CORES: sent 14408, answered 14400, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000016d00000027e MISS 990 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 55: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 329984, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 328535 and saw 110 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+[loop 1/2 seed 200] cycle 330000 TWO CORES: sent 14418, answered 14410, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 0000174000000288 MISS 1399 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+FINDING ends: the request on port 2 was answered 53 cycles after the snoops stopped
+
+FINDING 56: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 331520, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 329376 and saw 114 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 41 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 332000 TWO CORES: sent 14428, answered 14420, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000017b100000292 MISS 1888 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 57: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 333056, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 331561 and saw 117 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 59 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 334000 TWO CORES: sent 14441, answered 14433, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000018250000029f MISS 881 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 58: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 335104, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 333715 and saw 106 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 50 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 336000 TWO CORES: sent 14454, answered 14446, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 0000188b000002ac MISS 735 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 59: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 337152, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 335785 and saw 105 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 21 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 338000 TWO CORES: sent 14468, answered 14460, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00001901000002ba MISS 722 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 60: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 339200, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 337842 and saw 104 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 25 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 340000 TWO CORES: sent 14482, answered 14474, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00001978000002c8 MISS 729 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 61: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 341248, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 339936 and saw 101 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 46 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 342000 TWO CORES: sent 14496, answered 14488, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000019ef000002d6 MISS 1232 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 62: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 343296, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 341913 and saw 106 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 17 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 344000 TWO CORES: sent 14507, answered 14499, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00001a65000002e1 MISS 1521 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 63: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 345344, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 344032 and saw 101 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 26 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 346000 TWO CORES: sent 14520, answered 14512, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00001adc000002ee MISS 1607 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 64: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 346880, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 344872 and saw 113 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 38 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 348000 TWO CORES: sent 14527, answered 14519, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00001b37000002f5 MISS 1831 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 65: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 348416, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 346923 and saw 112 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 20 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 350000 TWO CORES: sent 14546, answered 14538, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00001bb600000308 MISS 1310 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 66: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 350464, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 349132 and saw 102 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 12 cycles after the snoops stopped
+
+FINDING 67: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 352000, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 350034 and saw 115 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+[loop 1/2 seed 200] cycle 352000 TWO CORES: sent 14554, answered 14546, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00001c2300000310 MISS 1817 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+FINDING ends: the request on port 2 was answered 28 cycles after the snoops stopped
+
+FINDING 68: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 353536, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 352033 and saw 112 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 59 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 354000 TWO CORES: sent 14569, answered 14561, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00001c900000031f MISS 558 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 69: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 355072, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 353608 and saw 111 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 38 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 356000 TWO CORES: sent 14577, answered 14569, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00001d0800000327 MISS 2096 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 70: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 356608, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 355110 and saw 113 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 50 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 358000 TWO CORES: sent 14591, answered 14583, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00001d7300000335 MISS 1274 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 71: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 358912, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 357463 and saw 110 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 53 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 360000 TWO CORES: sent 14599, answered 14591, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00001de50000033d MISS 1907 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 72: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 360448, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 358304 and saw 114 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 41 cycles after the snoops stopped
+
+FINDING 73: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 361984, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 360489 and saw 117 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+[loop 1/2 seed 200] cycle 362000 TWO CORES: sent 14608, answered 14600, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00001e5b00000346 MISS 1871 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+FINDING ends: the request on port 2 was answered 59 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 364000 TWO CORES: sent 14622, answered 14614, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00001ecf00000354 MISS 1399 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 74: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 364032, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 362643 and saw 106 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 50 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 366000 TWO CORES: sent 14635, answered 14627, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00001f2900000361 MISS 906 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 75: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 366080, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 364713 and saw 105 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 21 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 368000 TWO CORES: sent 14649, answered 14641, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00001f9f0000036f MISS 906 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 76: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 368128, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 366770 and saw 104 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 25 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 370000 TWO CORES: sent 14663, answered 14655, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000020160000037d MISS 906 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 77: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 370176, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 368834 and saw 102 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 56 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 372000 TWO CORES: sent 14678, answered 14670, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 0000208c0000038c MISS 906 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 78: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 372224, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 370846 and saw 106 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 22 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 374000 TWO CORES: sent 14691, answered 14683, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 0000210300000399 MISS 906 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 79: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 374272, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 372903 and saw 105 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 23 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 376000 TWO CORES: sent 14704, answered 14696, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 0000217b000003a6 MISS 906 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 80: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 376320, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 374962 and saw 104 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 13 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 378000 TWO CORES: sent 14718, answered 14710, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000021ef000003b4 MISS 906 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 81: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 378368, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 377015 and saw 104 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 18 cycles after the snoops stopped
+
+FINDING 82: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 379904, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 378411 and saw 112 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 30 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 380000 TWO CORES: sent 14731, answered 14723, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00002263000003c1 MISS 1574 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 83: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 381440, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 379939 and saw 112 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 36 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 382000 TWO CORES: sent 14743, answered 14735, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000022ce000003cd MISS 816 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 84: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 382976, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 381481 and saw 113 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 20 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 384000 TWO CORES: sent 14753, answered 14745, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 00002336000003d7 MISS 1195 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 85: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 384512, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 383001 and saw 117 snoops on its line; 8 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 46 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 386000 TWO CORES: sent 14761, answered 14754, open 7, stop 0000 | now P2 AMO @00aaaaaaaaabf9f0 data 000023b5000003e0 MISS 1832 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/7 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 86: no progress under snoops (no guarantee in the RTL, RVA23_SUPPORT.md)
+  loop 1 (loop seed 200), cycle 386048, phase TWO CORES: P2 AMO @00aaaaaaaaabf9f0 waits since cycle 384114 and saw 112 snoops on its line; 7 requests open on the line
+  random snoops stop until it is answered
+FINDING ends: the request on port 2 was answered 45 cycles after the snoops stopped
+[loop 1/2 seed 200] cycle 387437 two-core counter, bank 3: 1000 own + 9213 foreign adds
+[loop 1/2 seed 200] cycle 387517 ---- phase LR SC LOOP
+[loop 1/2 seed 200] cycle 387674 LR/SC counter, bank 0, snoop rate 0 %: 4 successes in 4 attempts, worst 1, 0 foreign adds
+[loop 1/2 seed 200] cycle 387754 ---- phase LR SC LOOP
+[loop 1/2 seed 200] cycle 387910 LR/SC counter, bank 1, snoop rate 0 %: 4 successes in 4 attempts, worst 1, 0 foreign adds
+[loop 1/2 seed 200] cycle 387990 ---- phase LR SC LOOP
+[loop 1/2 seed 200] cycle 388000 LR SC LOOP: sent 14783, answered 14782, open 1, stop 0000 | now P0 LOAD @00fffffffffe8b60 data 0000000000000004 HIT 4 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 388145 LR/SC counter, bank 2, snoop rate 0 %: 4 successes in 4 attempts, worst 1, 0 foreign adds
+[loop 1/2 seed 200] cycle 388225 ---- phase LR SC LOOP
+[loop 1/2 seed 200] cycle 388382 LR/SC counter, bank 3, snoop rate 0 %: 4 successes in 4 attempts, worst 1, 0 foreign adds
+[loop 1/2 seed 200] cycle 388462 ---- phase LR SC LOOP
+[loop 1/2 seed 200] cycle 388615 LR/SC counter, bank 0, snoop rate 1 %: 4 successes in 4 attempts, worst 1, 0 foreign adds
+[loop 1/2 seed 200] cycle 388695 ---- phase LR SC LOOP
+[loop 1/2 seed 200] cycle 388907 LR/SC counter, bank 1, snoop rate 1 %: 4 successes in 5 attempts, worst 2, 0 foreign adds
+[loop 1/2 seed 200] cycle 388987 ---- phase LR SC LOOP
+[loop 1/2 seed 200] cycle 389142 LR/SC counter, bank 2, snoop rate 1 %: 4 successes in 4 attempts, worst 1, 0 foreign adds
+[loop 1/2 seed 200] cycle 389222 ---- phase LR SC LOOP
+[loop 1/2 seed 200] cycle 389429 LR/SC counter, bank 3, snoop rate 1 %: 4 successes in 5 attempts, worst 2, 0 foreign adds
+[loop 1/2 seed 200] cycle 389509 ---- phase LR SC LOOP
+[loop 1/2 seed 200] cycle 389949 LR/SC counter, bank 0, snoop rate 5 %: 4 successes in 11 attempts, worst 7, 3 foreign adds
+[loop 1/2 seed 200] cycle 390000 LR SC LOOP: sent 14870, answered 14870, open 0, stop 0000 | now P1 LOAD @00bbbbbbbbbadb28 data 0000000300000004 HIT 4 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 390029 ---- phase LR SC LOOP
+[loop 1/2 seed 200] cycle 390243 LR/SC counter, bank 1, snoop rate 5 %: 4 successes in 5 attempts, worst 2, 0 foreign adds
+[loop 1/2 seed 200] cycle 390323 ---- phase LR SC LOOP
+[loop 1/2 seed 200] cycle 390512 LR/SC counter, bank 2, snoop rate 5 %: 4 successes in 5 attempts, worst 2, 0 foreign adds
+[loop 1/2 seed 200] cycle 390592 ---- phase LR SC LOOP
+[loop 1/2 seed 200] cycle 390897 LR/SC counter, bank 3, snoop rate 5 %: 4 successes in 8 attempts, worst 4, 1 foreign adds
+[loop 1/2 seed 200] cycle 390977 ---- phase LR SC LOOP
+[loop 1/2 seed 200] cycle 392000 LR SC LOOP: sent 14958, answered 14957, open 1, stop 0000 | now P2 SC @00bbbbbbbbbaff10 data 0000000000000001 HIT 4 cycles
+    fill bank 0/1/2/3: tracker 1/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 1/0/0/0 of 8
+[loop 1/2 seed 200] cycle 394000 LR SC LOOP: sent 15044, answered 15043, open 1, stop 0000 | now P2 SC @00bbbbbbbbbaff10 data 0000000000000001 HIT 4 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 396000 LR SC LOOP: sent 15129, answered 15129, open 0, stop 0000 | now P2 SC @00bbbbbbbbbaff10 data 0000000000000001 HIT 4 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 1/0/0/0 of 8
+[loop 1/2 seed 200] cycle 398000 LR SC LOOP: sent 15220, answered 15220, open 0, stop 0000 | now P0 LR @00bbbbbbbbbaff10 data 000000a800000000 MISS 22 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 1/0/0/0 of 8
+[loop 1/2 seed 200] cycle 400000 LR SC LOOP: sent 15310, answered 15309, open 1, stop 0000 | now P2 SC @00bbbbbbbbbaff10 data 0000000000000001 HIT 9 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 87: LR/SC loop without success in 200 attempts (no guarantee in the RTL, RVA23_SUPPORT.md, Ziccrse)
+  loop 1 (loop seed 200), cycle 400054, line @00bbbbbbbbbaff00, snoop rate 60 % of the cycles, 212 foreign writes, 0 successes before
+[loop 1/2 seed 200] cycle 400211 LR/SC counter, bank 0, snoop rate 60 %: 4 successes in 204 attempts, worst 201, 213 foreign adds
+[loop 1/2 seed 200] cycle 400291 ---- phase LR SC LOOP
+[loop 1/2 seed 200] cycle 402000 LR SC LOOP: sent 15399, answered 15398, open 1, stop 0000 | now P1 LR @0033333333326a58 data 0000002400000000 MISS 16 cycles
+    fill bank 0/1/2/3: tracker 0/1/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/1/0/0 of 8
+[loop 1/2 seed 200] cycle 404000 LR SC LOOP: sent 15486, answered 15486, open 0, stop 0000 | now P1 LR @0033333333326a58 data 0000005600000000 MISS 16 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 406000 LR SC LOOP: sent 15576, answered 15575, open 1, stop 0000 | now P2 SC @0033333333326a58 data 0000000000000001 HIT 7 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 408000 LR SC LOOP: sent 15664, answered 15663, open 1, stop 0000 | now P2 SC @0033333333326a58 data 0000000000000001 HIT 9 cycles
+    fill bank 0/1/2/3: tracker 0/1/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/1/0/0 of 8
+
+FINDING 88: LR/SC loop without success in 200 attempts (no guarantee in the RTL, RVA23_SUPPORT.md, Ziccrse)
+  loop 1 (loop seed 200), cycle 409378, line @0033333333326a40, snoop rate 60 % of the cycles, 229 foreign writes, 0 successes before
+[loop 1/2 seed 200] cycle 409532 LR/SC counter, bank 1, snoop rate 60 %: 4 successes in 204 attempts, worst 201, 229 foreign adds
+[loop 1/2 seed 200] cycle 409612 ---- phase LR SC LOOP
+[loop 1/2 seed 200] cycle 410000 LR SC LOOP: sent 15751, answered 15751, open 0, stop 0000 | now P2 SC @00222222222356a0 data 0000000000000001 HIT 4 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 412000 LR SC LOOP: sent 15836, answered 15835, open 1, stop 0000 | now P2 SC @00222222222356a0 data 0000000000000001 HIT 7 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 414000 LR SC LOOP: sent 15928, answered 15927, open 1, stop 0000 | now P2 SC @00222222222356a0 data 0000000000000001 HIT 7 cycles
+    fill bank 0/1/2/3: tracker 0/0/1/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 1/2 seed 200] cycle 416000 LR SC LOOP: sent 16016, answered 16016, open 0, stop 0000 | now P0 LR @00222222222356a0 data 0000009b00000000 MISS 14 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 1/2 seed 200] cycle 418000 LR SC LOOP: sent 16105, answered 16105, open 0, stop 0000 | now P2 SC @00222222222356a0 data 0000000000000001 HIT 4 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+
+FINDING 89: LR/SC loop without success in 200 attempts (no guarantee in the RTL, RVA23_SUPPORT.md, Ziccrse)
+  loop 1 (loop seed 200), cycle 418661, line @0022222222235680, snoop rate 60 % of the cycles, 218 foreign writes, 0 successes before
+[loop 1/2 seed 200] cycle 418827 LR/SC counter, bank 2, snoop rate 60 %: 4 successes in 204 attempts, worst 201, 218 foreign adds
+[loop 1/2 seed 200] cycle 418907 ---- phase LR SC LOOP
+[loop 1/2 seed 200] cycle 420000 LR SC LOOP: sent 16194, answered 16193, open 1, stop 0000 | now P2 SC @0044444444450cc0 data 0000000000000001 HIT 4 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 422000 LR SC LOOP: sent 16281, answered 16281, open 0, stop 0000 | now P2 SC @0044444444450cc0 data 0000000000000001 HIT 4 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+[loop 1/2 seed 200] cycle 424000 LR SC LOOP: sent 16370, answered 16369, open 1, stop 0000 | now P2 SC @0044444444450cc0 data 0000000000000001 HIT 7 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 426000 LR SC LOOP: sent 16460, answered 16460, open 0, stop 0000 | now P1 LR @0044444444450cc0 data 000000a500000000 MISS 20 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 90: LR/SC loop without success in 200 attempts (no guarantee in the RTL, RVA23_SUPPORT.md, Ziccrse)
+  loop 1 (loop seed 200), cycle 427864, line @0044444444450cc0, snoop rate 60 % of the cycles, 212 foreign writes, 0 successes before
+[loop 1/2 seed 200] cycle 428000 LR SC LOOP: sent 16551, answered 16551, open 0, stop 0000 | now P2 SC @0044444444450cc0 data 0000000000000000 HIT 4 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 428024 LR/SC counter, bank 3, snoop rate 60 %: 4 successes in 204 attempts, worst 201, 212 foreign adds
+[loop 1/2 seed 200] cycle 428104 ---- phase PREFETCH
+[loop 1/2 seed 200] cycle 429414 ---- phase AMO SNOOPS
+[loop 1/2 seed 200] cycle 430000 AMO SNOOPS: sent 17129, answered 17113, open 16, stop 1111 | now P0 LOAD @00dddddddddcba0b data 0000000000009542 MISS 23 cycles
+    fill bank 0/1/2/3: tracker 2/8/2/0 of 8, MSHR 1/0/1/0 of 8, victim 1/4/0/1 of 8, snoops 1/0/5/5 of 8
+[loop 1/2 seed 200] cycle 430975 ---- phase AMO RACE
+[loop 1/2 seed 200] cycle 432000 AMO RACE: sent 17622, answered 17614, open 8, stop 0000 | now P2 AMO @00bbbbbbbbbac698 data 451c94f5994d3d29 HIT 28 cycles
+    fill bank 0/1/2/3: tracker 2/0/6/0 of 8, MSHR 1/0/2/0 of 8, victim 3/6/2/2 of 8, snoops 3/4/4/1 of 8
+[loop 1/2 seed 200] cycle 434000 AMO RACE: sent 17916, answered 17907, open 9, stop 0010 | now P1 LOAD @0044444444451400 data 8ba9867300a98d41 MISS 20 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/2/0 of 8, victim 3/6/2/1 of 8, snoops 0/5/4/2 of 8
+[loop 1/2 seed 200] cycle 434432 ---- phase PRESSURE
+[loop 1/2 seed 200] cycle 436000 PRESSURE: sent 18316, answered 18291, open 25, stop 1101 | now P2 AMO @00333333333244b0 data 7249d2407921563a HIT 17 cycles
+    fill bank 0/1/2/3: tracker 8/8/0/3 of 8, MSHR 4/1/1/3 of 8, victim 8/8/8/8 of 8, snoops 0/1/0/0 of 8
+[loop 1/2 seed 200] cycle 436797 ---- phase FULL BANK
+[loop 1/2 seed 200] cycle 436954 ---- phase FULL VICTIM
+[loop 1/2 seed 200] cycle 437746 ---- phase FULL BANK
+[loop 1/2 seed 200] cycle 437922 ---- phase FULL VICTIM
+[loop 1/2 seed 200] cycle 438000 FULL VICTIM: sent 18517, answered 18504, open 13, stop 1111 | now P1 LOAD @0033333333327960 data 0e7bde000d7b9269 MISS 31 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 6/8/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 438659 ---- phase FULL BANK
+[loop 1/2 seed 200] cycle 438856 ---- phase FULL VICTIM
+[loop 1/2 seed 200] cycle 439585 ---- phase FULL BANK
+[loop 1/2 seed 200] cycle 439763 ---- phase FULL VICTIM
+[loop 1/2 seed 200] cycle 440000 FULL VICTIM: sent 18612, answered 18596, open 16, stop 1111 | now P0 LOAD @00fffffffffea8d8 data 98de512897de0591 MISS 31 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/5 of 8, victim 6/7/7/8 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 440583 ---- phase CHAOS
+[loop 1/2 seed 200] cycle 441545 ---- phase AMO HITS
+[loop 1/2 seed 200] cycle 441952 ---- phase FULL ANSWER
+[loop 1/2 seed 200] cycle 442000 FULL ANSWER: sent 19637, answered 19625, open 12, stop 1111 | now P1 LOAD @00eeeeeeeeef8610 data 00000000b13ef61c MISS 21 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 442328 ---- phase FULL ANSWER
+[loop 1/2 seed 200] cycle 442695 ---- phase FULL ANSWER
+[loop 1/2 seed 200] cycle 443065 ---- phase FULL ANSWER
+[loop 1/2 seed 200] cycle 443443 ---- phase AMO MISSES
+[loop 1/2 seed 200] cycle 444000 AMO MISSES: sent 20291, answered 20260, open 31, stop 0001 | now P2 AMO @0044444444451868 data 00000000c64b4b43 MISS 153 cycles
+    fill bank 0/1/2/3: tracker 7/7/4/2 of 8, MSHR 7/2/4/5 of 8, victim 7/6/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 445129 ---- phase FLUSH
+[loop 1/2 seed 200] cycle 446000 FLUSH: sent 20587, answered 20587, open 0, stop 0000 | now P1 LOAD @00aaaaaaaaabeba8 data 7872fa4b7772aeb4 MISS 201 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 3/4/2/3 of 8, snoops 0/0/1/1 of 8
+[loop 1/2 seed 200] cycle 446628 L2 image compared after flush: 4096 lines equal
+[loop 1/2 seed 200] cycle 446628 ---- phase CONFLICT
+[loop 1/2 seed 200] cycle 448000 CONFLICT: sent 21053, answered 21026, open 27, stop 0011 | now P0 LOAD @0011111111107f8b data 0000000000009e6d HIT 14 cycles
+    fill bank 0/1/2/3: tracker 4/8/2/8 of 8, MSHR 0/4/0/0 of 8, victim 5/8/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 448429 ---- phase CLEAN
+[loop 1/2 seed 200] cycle 450000 CLEAN: sent 21137, answered 21137, open 0, stop 0000 | now P2 AMO @00dddddddddc8b60 data 5a75d8e859758d51 MISS 32 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 5/7/4/7 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 452000 CLEAN: sent 21137, answered 21137, open 0, stop 0000 | now P2 AMO @00dddddddddc8b60 data 5a75d8e859758d51 MISS 32 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 5/7/4/7 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 454000 CLEAN: sent 21137, answered 21137, open 0, stop 0000 | now P2 AMO @00dddddddddc8b60 data 5a75d8e859758d51 MISS 32 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 5/7/4/7 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 456000 CLEAN: sent 21137, answered 21137, open 0, stop 0000 | now P2 AMO @00dddddddddc8b60 data 5a75d8e859758d51 MISS 32 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 3/1/0/5 of 8
+[loop 1/2 seed 200] cycle 456245 L2 image compared after clean: 4096 lines equal
+[loop 1/2 seed 200] cycle 456245 ---- phase AMO MIX
+[loop 1/2 seed 200] cycle 457164 ---- phase LR SC
+[loop 1/2 seed 200] cycle 457940 ---- phase CHAOS
+[loop 1/2 seed 200] cycle 458000 CHAOS: sent 22172, answered 22145, open 27, stop 1000 | now P1 LOAD @0011111111106190 data d4538279d35336e2 MISS 56 cycles
+    fill bank 0/1/2/3: tracker 6/6/3/2 of 8, MSHR 4/4/4/3 of 8, victim 3/1/1/1 of 8, snoops 1/1/0/1 of 8
+[loop 1/2 seed 200] cycle 459612 ---- phase FLUSH
+[loop 1/2 seed 200] cycle 460000 FLUSH: sent 22641, answered 22641, open 0, stop 0000 | now P1 LOAD @0011111111105d20 data cf06438b010fed5e MISS 238 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 1/3/0/1 of 8, snoops 0/0/0/0 of 8
+[loop 1/2 seed 200] cycle 461045 L2 image compared after flush: 4096 lines equal
+LOOP 1 of 2: PASS  seed 200, 22641 requests, 461045 cycles, 0 errors, 90 findings so far
+[loop 2/2 seed 201] cycle 110 ---- phase PLACES
+[loop 2/2 seed 201] cycle 2000 PLACES: sent 22756, answered 22755, open 1, stop 0000 | now P1 LOAD @00111111111075f0 data 0b12420403069101 HIT 4 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 4000 PLACES: sent 22853, answered 22852, open 1, stop 0000 | now P2 AMO @00fffffffffebc50 data 8d2155218c21098a HIT 14 cycles
+    fill bank 0/1/2/3: tracker 0/1/0/0 of 8, MSHR 0/0/0/0 of 8, victim 1/1/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 6000 PLACES: sent 22923, answered 22923, open 0, stop 0000 | now P0 LOAD @00bbbbbbbbbae6c0 data a86b4af7a76aff60 MISS 13 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 5/5/3/3 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 8000 PLACES: sent 22990, answered 22990, open 0, stop 0000 | now P0 LOAD @00eeeeeeeeefa118 data ce274d3e80000000 MISS 112 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/4/4 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 10000 PLACES: sent 23040, answered 23040, open 0, stop 0000 | now P0 LOAD @0022222222234290 data 00000000707c5337 MISS 51 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/8/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 12000 PLACES: sent 23084, answered 23084, open 0, stop 0000 | now P0 LOAD @00cccccccccdb740 data e40d6ca1e30d210a MISS 14 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 14000 PLACES: sent 23152, answered 23150, open 2, stop 0000 | now P1 LOAD @008888888889f288 data 6602d160ffffffff MISS 41 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/1 of 8, MSHR 0/0/0/1 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 14411 ---- phase GAPS
+[loop 2/2 seed 201] cycle 16000 GAPS: sent 23323, answered 23323, open 0, stop 0000 | now P2 STORE @00cccccccccdb4e0 data 0000000000000000 MISS 18 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 18000 GAPS: sent 23515, answered 23515, open 0, stop 0000 | now P2 STORE @0055555555540470 data 0000000000000000 MISS 22 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 20000 GAPS: sent 23701, answered 23701, open 0, stop 0000 | now P2 STORE @00777777777621b8 data 0000000000000000 HIT 9 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 6/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 20567 ---- phase CHAIN
+[loop 2/2 seed 201] cycle 22000 CHAIN: sent 24038, answered 24030, open 8, stop 0000 | now P2 AMO @0077777777760148 data 0000000000000119 HIT 39 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 24000 CHAIN: sent 24438, answered 24430, open 8, stop 0000 | now P2 AMO @0077777777760148 data 00000000000002a9 HIT 39 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 25672 ---- phase CHAIN
+[loop 2/2 seed 201] cycle 26000 CHAIN: sent 24818, answered 24810, open 8, stop 0000 | now P2 AMO @0000000000015794 data 000000000000003b HIT 39 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 28000 CHAIN: sent 25218, answered 25210, open 8, stop 0000 | now P2 AMO @0000000000015794 data 00000000000001cb HIT 39 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 30000 CHAIN: sent 25618, answered 25610, open 8, stop 0000 | now P2 AMO @0000000000015794 data 000000000000035b HIT 39 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 30783 ---- phase CHAIN
+[loop 2/2 seed 201] cycle 32000 CHAIN: sent 25999, answered 25991, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf228 data 000000000000001d HIT 39 cycles
+    fill bank 0/1/2/3: tracker 7/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 34000 CHAIN: sent 26399, answered 26391, open 8, stop 0000 | now P2 AMO @00aaaaaaaaabf228 data 000000000000004f HIT 39 cycles
+    fill bank 0/1/2/3: tracker 7/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 35901 ---- phase CHAIN
+[loop 2/2 seed 201] cycle 36000 CHAIN: sent 26827, answered 26820, open 7, stop 0000 | now P2 AMO @00bbbbbbbbbae980 data 000000000000000e HIT 4 cycles
+    fill bank 0/1/2/3: tracker 2/2/0/1 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 37266 ---- phase CHAIN
+[loop 2/2 seed 201] cycle 38000 CHAIN: sent 27919, answered 27911, open 8, stop 0000 | now P2 AMO @0000000000015984 data 00000000ddd1255f HIT 39 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 40000 CHAIN: sent 28319, answered 28311, open 8, stop 0000 | now P2 AMO @0000000000015980 data 5af57f1a481814dd HIT 39 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 42000 CHAIN: sent 28719, answered 28711, open 8, stop 0000 | now P2 AMO @0000000000015984 data 0000000047b4ba04 HIT 39 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 42377 ---- phase CHAIN
+[loop 2/2 seed 201] cycle 44000 CHAIN: sent 29099, answered 29091, open 8, stop 0000 | now P2 AMO @00dddddddddca8e0 data 000000000000013e HIT 39 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 46000 CHAIN: sent 29499, answered 29491, open 8, stop 0000 | now P2 AMO @00dddddddddca8e0 data 00000000000002ce HIT 39 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 47488 ---- phase CHAIN
+[loop 2/2 seed 201] cycle 48000 CHAIN: sent 29891, answered 29881, open 10, stop 0101 | now P2 AMO @0011111111105bc0 data 000000000000002f HIT 45 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 50000 CHAIN: sent 30330, answered 30321, open 9, stop 0101 | now P0 LOAD @0011111111105bc0 data 00000000000000f3 HIT 49 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/7 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 52000 CHAIN: sent 30770, answered 30760, open 10, stop 0010 | now P0 LOAD @0011111111105bc0 data 00000000000001b6 HIT 50 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 54000 CHAIN: sent 31210, answered 31199, open 11, stop 1110 | now P3 VLOAD @0011111111105bc0 data 0000000000000279 HIT 45 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 56000 CHAIN: sent 31649, answered 31637, open 12, stop 1111 | now P1 LOAD @0011111111105bc0 data 000000000000033c HIT 49 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 57840 ---- phase CHAIN
+[loop 2/2 seed 201] cycle 58000 CHAIN: sent 32038, answered 32030, open 8, stop 0000 | now P2 AMO @0044444444453bf0 data 0000000000000003 MISS 150 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 60000 CHAIN: sent 32438, answered 32430, open 8, stop 0000 | now P2 AMO @0044444444453bf0 data 0000000000000193 HIT 40 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/7 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 62000 CHAIN: sent 32835, answered 32827, open 8, stop 0000 | now P2 AMO @0044444444453bf0 data 0000000000000320 HIT 36 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/7 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 63102 ---- phase FLUSH
+[loop 2/2 seed 201] cycle 64000 FLUSH: sent 33027, answered 33027, open 0, stop 0000 | now P1 LOAD @0044444444453bf0 data 00000000000003e8 HIT 54 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/3 of 8, snoops 0/0/1/0 of 8
+[loop 2/2 seed 201] cycle 64612 L2 image compared after flush: 4096 lines equal
+[loop 2/2 seed 201] cycle 64692 ---- phase LR SC RULES
+[loop 2/2 seed 201] cycle 66000 LR SC RULES: sent 33111, answered 33110, open 1, stop 0000 | now P3 VLOAD @00dddddddddca600 data 8d4cf1d88c4ca641 HIT 4 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/1/0/0 of 8, victim 1/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 68000 LR SC RULES: sent 33208, answered 33208, open 0, stop 0000 | now P0 LR @00bbbbbbbbbace24 data 000000006e0427b0 MISS 13 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 1/1/1/1 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 70000 LR SC RULES: sent 33211, answered 33211, open 0, stop 0000 | now P1 LR @00cccccccccd8e70 data 0b19cbc10a19802a MISS 18 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 72000 LR SC RULES: sent 33214, answered 33214, open 0, stop 0000 | now P0 LR @00dddddddddcab98 data 00000000bd824f59 MISS 15 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 74000 LR SC RULES: sent 33224, answered 33223, open 1, stop 0000 | now P3 VLOAD @0011111111105000 data 2430a1d728d6f304 HIT 4 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 74583 ---- phase SC RACE
+[loop 2/2 seed 201] cycle 76000 SC RACE: sent 33317, answered 33317, open 0, stop 0000 | now P2 SC @0000000000017a08 data 0000000000000000 HIT 4 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 78000 SC RACE: sent 33388, answered 33388, open 0, stop 0000 | now P0 LR @009999999998e508 data 211443322013f79b MISS 14 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 78745 ---- phase TWO CORES
+[loop 2/2 seed 201] cycle 80000 TWO CORES: sent 33518, answered 33510, open 8, stop 0000 | now P2 AMO @00fffffffffea430 data 0000001300000061 MISS 98 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 82000 TWO CORES: sent 33640, answered 33632, open 8, stop 0000 | now P2 AMO @00fffffffffea430 data 0000003b000000db HIT 39 cycles
+    fill bank 0/1/2/3: tracker 7/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 84000 TWO CORES: sent 33796, answered 33788, open 8, stop 0000 | now P2 AMO @00fffffffffea430 data 0000006300000177 HIT 39 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 86000 TWO CORES: sent 33915, answered 33907, open 8, stop 0000 | now P2 AMO @00fffffffffea430 data 00000094000001ee MISS 99 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 88000 TWO CORES: sent 34092, answered 34084, open 8, stop 0000 | now P2 AMO @00fffffffffea430 data 000000b70000029f MISS 175 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 90000 TWO CORES: sent 34222, answered 34214, open 8, stop 0000 | now P2 AMO @00fffffffffea430 data 000000e600000321 HIT 39 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 92000 TWO CORES: sent 34377, answered 34369, open 8, stop 0000 | now P2 AMO @00fffffffffea430 data 00000110000003bc HIT 39 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 92897 two-core counter, bank 0: 1000 own + 294 foreign adds
+[loop 2/2 seed 201] cycle 92977 ---- phase TWO CORES
+[loop 2/2 seed 201] cycle 94000 TWO CORES: sent 34452, answered 34444, open 8, stop 0000 | now P2 AMO @008888888889c568 data 000000280000001d MISS 441 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/1/0/0 of 8
+[loop 2/2 seed 201] cycle 96000 TWO CORES: sent 34503, answered 34495, open 8, stop 0000 | now P2 AMO @008888888889c568 data 0000008800000050 MISS 263 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/1/0/0 of 8
+[loop 2/2 seed 201] cycle 98000 TWO CORES: sent 34550, answered 34542, open 8, stop 0000 | now P2 AMO @008888888889c568 data 000000e10000007f MISS 451 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 100000 TWO CORES: sent 34600, answered 34592, open 8, stop 0000 | now P2 AMO @008888888889c568 data 0000013a000000b1 MISS 209 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/1/0/0 of 8
+[loop 2/2 seed 201] cycle 102000 TWO CORES: sent 34643, answered 34635, open 8, stop 0000 | now P2 AMO @008888888889c568 data 00000192000000dc MISS 165 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 104000 TWO CORES: sent 34684, answered 34676, open 8, stop 0000 | now P2 AMO @008888888889c568 data 000001eb00000105 MISS 439 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 106000 TWO CORES: sent 34734, answered 34726, open 8, stop 0000 | now P2 AMO @008888888889c568 data 0000023f00000137 MISS 619 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 108000 TWO CORES: sent 34786, answered 34778, open 8, stop 0000 | now P2 AMO @008888888889c568 data 0000029c0000016b MISS 448 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 110000 TWO CORES: sent 34830, answered 34822, open 8, stop 0000 | now P2 AMO @008888888889c568 data 000002f500000197 MISS 435 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 112000 TWO CORES: sent 34873, answered 34865, open 8, stop 0000 | now P2 AMO @008888888889c568 data 0000034c000001c2 MISS 154 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/1/0/0 of 8
+[loop 2/2 seed 201] cycle 114000 TWO CORES: sent 34915, answered 34907, open 8, stop 0000 | now P2 AMO @008888888889c568 data 000003a1000001ec MISS 278 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 116000 TWO CORES: sent 34965, answered 34957, open 8, stop 0000 | now P2 AMO @008888888889c568 data 000004010000021e MISS 619 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 118000 TWO CORES: sent 35013, answered 35005, open 8, stop 0000 | now P2 AMO @008888888889c568 data 000004540000024e MISS 275 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/1/0/0 of 8
+[loop 2/2 seed 201] cycle 120000 TWO CORES: sent 35057, answered 35049, open 8, stop 0000 | now P2 AMO @008888888889c568 data 000004af0000027a MISS 192 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 122000 TWO CORES: sent 35100, answered 35092, open 8, stop 0000 | now P2 AMO @008888888889c568 data 00000509000002a5 MISS 217 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/1/0/0 of 8
+[loop 2/2 seed 201] cycle 124000 TWO CORES: sent 35147, answered 35139, open 8, stop 0000 | now P2 AMO @008888888889c568 data 0000055f000002d4 MISS 263 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 126000 TWO CORES: sent 35196, answered 35188, open 8, stop 0000 | now P2 AMO @008888888889c568 data 000005bc00000305 MISS 547 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 128000 TWO CORES: sent 35248, answered 35240, open 8, stop 0000 | now P2 AMO @008888888889c568 data 0000061300000339 MISS 222 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 130000 TWO CORES: sent 35293, answered 35285, open 8, stop 0000 | now P2 AMO @008888888889c568 data 0000067300000366 MISS 192 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/1/0/0 of 8
+[loop 2/2 seed 201] cycle 132000 TWO CORES: sent 35332, answered 35324, open 8, stop 0000 | now P2 AMO @008888888889c568 data 000006c30000038d MISS 474 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/1/0/0 of 8
+[loop 2/2 seed 201] cycle 134000 TWO CORES: sent 35383, answered 35375, open 8, stop 0000 | now P2 AMO @008888888889c568 data 00000723000003c0 MISS 263 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 135608 two-core counter, bank 1: 1000 own + 1894 foreign adds
+[loop 2/2 seed 201] cycle 135688 ---- phase TWO CORES
+[loop 2/2 seed 201] cycle 136000 TWO CORES: sent 35424, answered 35416, open 8, stop 0000 | now P2 STORE @00dddddddddc9798 data 0000000000000000 MISS 18 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 138000 TWO CORES: sent 35450, answered 35442, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 0000007800000019 MISS 520 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 140000 TWO CORES: sent 35476, answered 35468, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 000000d400000033 MISS 553 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 142000 TWO CORES: sent 35505, answered 35497, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 0000013900000050 MISS 313 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 144000 TWO CORES: sent 35527, answered 35519, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 0000018e00000066 MISS 553 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 2/2 seed 201] cycle 146000 TWO CORES: sent 35557, answered 35549, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 000001f900000084 MISS 331 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 148000 TWO CORES: sent 35585, answered 35577, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 00000267000000a0 MISS 621 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 2/2 seed 201] cycle 150000 TWO CORES: sent 35612, answered 35604, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 000002c4000000bb MISS 553 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 2/2 seed 201] cycle 152000 TWO CORES: sent 35641, answered 35633, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 00000329000000d8 MISS 313 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 154000 TWO CORES: sent 35654, answered 35646, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 00000382000000e5 MISS 799 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 156000 TWO CORES: sent 35683, answered 35675, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 000003ed00000102 MISS 331 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 158000 TWO CORES: sent 35708, answered 35700, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 000004570000011b MISS 837 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 160000 TWO CORES: sent 35738, answered 35730, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 000004b800000139 MISS 553 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 162000 TWO CORES: sent 35766, answered 35758, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 0000051b00000155 MISS 303 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 2/2 seed 201] cycle 164000 TWO CORES: sent 35795, answered 35787, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 0000058000000172 MISS 871 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 2/2 seed 201] cycle 166000 TWO CORES: sent 35819, answered 35811, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 000005e20000018a MISS 331 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 168000 TWO CORES: sent 35844, answered 35836, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 0000064c000001a3 MISS 837 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 170000 TWO CORES: sent 35874, answered 35866, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 000006ad000001c1 MISS 553 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 172000 TWO CORES: sent 35901, answered 35893, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 0000070e000001dc MISS 314 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 174000 TWO CORES: sent 35925, answered 35917, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 00000767000001f4 MISS 553 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 2/2 seed 201] cycle 176000 TWO CORES: sent 35952, answered 35944, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 000007d90000020f MISS 331 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 178000 TWO CORES: sent 35976, answered 35968, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 0000084200000227 MISS 907 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 180000 TWO CORES: sent 36007, answered 35999, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 000008a400000246 MISS 553 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 182000 TWO CORES: sent 36033, answered 36025, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 0000090400000260 MISS 265 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 2/2 seed 201] cycle 184000 TWO CORES: sent 36058, answered 36050, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 0000095e00000279 MISS 553 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 186000 TWO CORES: sent 36088, answered 36080, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 000009c900000297 MISS 331 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 2/2 seed 201] cycle 188000 TWO CORES: sent 36111, answered 36103, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 00000a30000002ae MISS 901 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 190000 TWO CORES: sent 36140, answered 36133, open 7, stop 0000 | now P2 AMO @00dddddddddc9798 data 00000a92000002cc MISS 603 cycles
+    fill bank 0/1/2/3: tracker 0/0/7/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 2/2 seed 201] cycle 192000 TWO CORES: sent 36169, answered 36161, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 00000af4000002e8 MISS 265 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 2/2 seed 201] cycle 194000 TWO CORES: sent 36193, answered 36185, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 00000b4e00000300 MISS 553 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 2/2 seed 201] cycle 196000 TWO CORES: sent 36223, answered 36215, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 00000bb80000031e MISS 331 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 198000 TWO CORES: sent 36245, answered 36237, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 00000c1f00000334 MISS 934 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 2/2 seed 201] cycle 200000 TWO CORES: sent 36274, answered 36266, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 00000c7200000351 MISS 331 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 202000 TWO CORES: sent 36303, answered 36295, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 00000ce10000036e MISS 650 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 204000 TWO CORES: sent 36329, answered 36321, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 00000d3d00000388 MISS 553 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 2/2 seed 201] cycle 206000 TWO CORES: sent 36358, answered 36350, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 00000da2000003a5 MISS 313 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 208000 TWO CORES: sent 36380, answered 36372, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 00000df6000003bb MISS 553 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 210000 TWO CORES: sent 36410, answered 36402, open 8, stop 0000 | now P2 AMO @00dddddddddc9798 data 00000e61000003d9 MISS 331 cycles
+    fill bank 0/1/2/3: tracker 0/0/8/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 2/2 seed 201] cycle 211004 two-core counter, bank 2: 1000 own + 3734 foreign adds
+[loop 2/2 seed 201] cycle 211084 ---- phase TWO CORES
+[loop 2/2 seed 201] cycle 212000 TWO CORES: sent 36452, answered 36444, open 8, stop 0000 | now P2 AMO @00333333333260e8 data 0000002100000019 MISS 212 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 214000 TWO CORES: sent 36509, answered 36501, open 8, stop 0000 | now P2 AMO @00333333333260e8 data 0000007700000052 MISS 279 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 216000 TWO CORES: sent 36556, answered 36548, open 8, stop 0000 | now P2 AMO @00333333333260e8 data 000000d100000081 MISS 315 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 218000 TWO CORES: sent 36614, answered 36606, open 8, stop 0000 | now P2 AMO @00333333333260e8 data 0000012c000000bb MISS 270 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 220000 TWO CORES: sent 36664, answered 36656, open 8, stop 0000 | now P2 AMO @00333333333260e8 data 00000180000000ed MISS 413 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 222000 TWO CORES: sent 36719, answered 36711, open 8, stop 0000 | now P2 AMO @00333333333260e8 data 000001db00000124 MISS 282 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 224000 TWO CORES: sent 36772, answered 36764, open 8, stop 0000 | now P2 AMO @00333333333260e8 data 0000022f00000159 MISS 131 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+[loop 2/2 seed 201] cycle 226000 TWO CORES: sent 36824, answered 36816, open 8, stop 0000 | now P2 AMO @00333333333260e8 data 000002890000018d MISS 309 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 228000 TWO CORES: sent 36878, answered 36870, open 8, stop 0000 | now P2 AMO @00333333333260e8 data 000002e2000001c3 MISS 260 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+[loop 2/2 seed 201] cycle 230000 TWO CORES: sent 36928, answered 36920, open 8, stop 0000 | now P2 AMO @00333333333260e8 data 00000333000001f5 MISS 212 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 232000 TWO CORES: sent 36984, answered 36976, open 8, stop 0000 | now P2 AMO @00333333333260e8 data 000003920000022d MISS 359 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 234000 TWO CORES: sent 37033, answered 37025, open 8, stop 0000 | now P2 AMO @00333333333260e8 data 000003e20000025e MISS 296 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 236000 TWO CORES: sent 37089, answered 37081, open 8, stop 0000 | now P2 AMO @00333333333260e8 data 0000043900000296 MISS 163 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 238000 TWO CORES: sent 37134, answered 37128, open 6, stop 0000 | now P2 AMO @00333333333260e8 data 00000492000002c5 MISS 238 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/6 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 240000 TWO CORES: sent 37194, answered 37186, open 8, stop 0000 | now P2 AMO @00333333333260e8 data 000004f2000002ff MISS 371 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/7 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 242000 TWO CORES: sent 37248, answered 37240, open 8, stop 0000 | now P2 AMO @00333333333260e8 data 0000054100000335 MISS 131 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+[loop 2/2 seed 201] cycle 244000 TWO CORES: sent 37302, answered 37294, open 8, stop 0000 | now P2 AMO @00333333333260e8 data 0000059d0000036b MISS 212 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 246000 TWO CORES: sent 37354, answered 37346, open 8, stop 0000 | now P2 AMO @00333333333260e8 data 000005f40000039f MISS 279 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 248000 TWO CORES: sent 37407, answered 37399, open 8, stop 0000 | now P2 AMO @00333333333260e8 data 0000064c000003d4 MISS 296 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 248748 two-core counter, bank 3: 1000 own + 1645 foreign adds
+[loop 2/2 seed 201] cycle 248828 ---- phase LR SC LOOP
+[loop 2/2 seed 201] cycle 248983 LR/SC counter, bank 0, snoop rate 0 %: 4 successes in 4 attempts, worst 1, 0 foreign adds
+[loop 2/2 seed 201] cycle 249063 ---- phase LR SC LOOP
+[loop 2/2 seed 201] cycle 249222 LR/SC counter, bank 1, snoop rate 0 %: 4 successes in 4 attempts, worst 1, 0 foreign adds
+[loop 2/2 seed 201] cycle 249302 ---- phase LR SC LOOP
+[loop 2/2 seed 201] cycle 249459 LR/SC counter, bank 2, snoop rate 0 %: 4 successes in 4 attempts, worst 1, 0 foreign adds
+[loop 2/2 seed 201] cycle 249539 ---- phase LR SC LOOP
+[loop 2/2 seed 201] cycle 249697 LR/SC counter, bank 3, snoop rate 0 %: 4 successes in 4 attempts, worst 1, 0 foreign adds
+[loop 2/2 seed 201] cycle 249777 ---- phase LR SC LOOP
+[loop 2/2 seed 201] cycle 249935 LR/SC counter, bank 0, snoop rate 1 %: 4 successes in 4 attempts, worst 1, 0 foreign adds
+[loop 2/2 seed 201] cycle 250000 LR SC LOOP: sent 37469, answered 37469, open 0, stop 0000 | now P1 LOAD @00dddddddddcb320 data 0000000000000004 HIT 4 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 250015 ---- phase LR SC LOOP
+[loop 2/2 seed 201] cycle 250171 LR/SC counter, bank 1, snoop rate 1 %: 4 successes in 4 attempts, worst 1, 0 foreign adds
+[loop 2/2 seed 201] cycle 250251 ---- phase LR SC LOOP
+[loop 2/2 seed 201] cycle 250404 LR/SC counter, bank 2, snoop rate 1 %: 4 successes in 4 attempts, worst 1, 0 foreign adds
+[loop 2/2 seed 201] cycle 250484 ---- phase LR SC LOOP
+[loop 2/2 seed 201] cycle 250641 LR/SC counter, bank 3, snoop rate 1 %: 4 successes in 4 attempts, worst 1, 0 foreign adds
+[loop 2/2 seed 201] cycle 250721 ---- phase LR SC LOOP
+[loop 2/2 seed 201] cycle 250949 LR/SC counter, bank 0, snoop rate 5 %: 4 successes in 5 attempts, worst 2, 1 foreign adds
+[loop 2/2 seed 201] cycle 251029 ---- phase LR SC LOOP
+[loop 2/2 seed 201] cycle 251302 LR/SC counter, bank 1, snoop rate 5 %: 4 successes in 6 attempts, worst 2, 2 foreign adds
+[loop 2/2 seed 201] cycle 251382 ---- phase LR SC LOOP
+[loop 2/2 seed 201] cycle 251559 LR/SC counter, bank 2, snoop rate 5 %: 4 successes in 4 attempts, worst 1, 0 foreign adds
+[loop 2/2 seed 201] cycle 251639 ---- phase LR SC LOOP
+[loop 2/2 seed 201] cycle 251890 LR/SC counter, bank 3, snoop rate 5 %: 4 successes in 6 attempts, worst 3, 1 foreign adds
+[loop 2/2 seed 201] cycle 251970 ---- phase LR SC LOOP
+[loop 2/2 seed 201] cycle 252000 LR SC LOOP: sent 37551, answered 37550, open 1, stop 0000 | now P2 STORE @008888888889df30 data 0000000000000000 MISS 15 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 1/0/0/0 of 8
+[loop 2/2 seed 201] cycle 254000 LR SC LOOP: sent 37643, answered 37642, open 1, stop 0000 | now P2 SC @008888888889df30 data 0000000000000001 HIT 4 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 256000 LR SC LOOP: sent 37731, answered 37730, open 1, stop 0000 | now P2 SC @008888888889df30 data 0000000000000001 HIT 4 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 258000 LR SC LOOP: sent 37819, answered 37819, open 0, stop 0000 | now P0 LR @008888888889df30 data 0000009500000000 MISS 22 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 260000 LR SC LOOP: sent 37907, answered 37906, open 1, stop 0000 | now P2 SC @008888888889df30 data 0000000000000001 HIT 9 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 1/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 1/0/0/0 of 8
+
+FINDING 91: LR/SC loop without success in 200 attempts (no guarantee in the RTL, RVA23_SUPPORT.md, Ziccrse)
+  loop 2 (loop seed 201), cycle 260965, line @008888888889df00, snoop rate 60 % of the cycles, 235 foreign writes, 0 successes before
+[loop 2/2 seed 201] cycle 261116 LR/SC counter, bank 0, snoop rate 60 %: 4 successes in 204 attempts, worst 201, 235 foreign adds
+[loop 2/2 seed 201] cycle 261196 ---- phase LR SC LOOP
+[loop 2/2 seed 201] cycle 262000 LR SC LOOP: sent 37995, answered 37995, open 0, stop 0000 | now P1 LR @00aaaaaaaaabc078 data 0000001500000000 MISS 17 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/1/0/0 of 8
+[loop 2/2 seed 201] cycle 264000 LR SC LOOP: sent 38082, answered 38082, open 0, stop 0000 | now P2 SC @00aaaaaaaaabc078 data 0000000000000001 HIT 4 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 266000 LR SC LOOP: sent 38165, answered 38164, open 1, stop 0000 | now P2 SC @00aaaaaaaaabc078 data 0000000000000001 HIT 8 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/1/0/0 of 8
+[loop 2/2 seed 201] cycle 268000 LR SC LOOP: sent 38255, answered 38254, open 1, stop 0000 | now P2 SC @00aaaaaaaaabc078 data 0000000000000001 HIT 8 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/1/0/0 of 8
+[loop 2/2 seed 201] cycle 270000 LR SC LOOP: sent 38347, answered 38346, open 1, stop 0000 | now P2 SC @00aaaaaaaaabc078 data 0000000000000001 HIT 7 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/1/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 92: LR/SC loop without success in 200 attempts (no guarantee in the RTL, RVA23_SUPPORT.md, Ziccrse)
+  loop 2 (loop seed 201), cycle 270280, line @00aaaaaaaaabc040, snoop rate 60 % of the cycles, 209 foreign writes, 0 successes before
+[loop 2/2 seed 201] cycle 270434 LR/SC counter, bank 1, snoop rate 60 %: 4 successes in 204 attempts, worst 201, 209 foreign adds
+[loop 2/2 seed 201] cycle 270514 ---- phase LR SC LOOP
+[loop 2/2 seed 201] cycle 272000 LR SC LOOP: sent 38436, answered 38435, open 1, stop 0000 | now P0 LR @00777777777619a0 data 0000002500000000 MISS 16 cycles
+    fill bank 0/1/2/3: tracker 0/0/1/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 2/2 seed 201] cycle 274000 LR SC LOOP: sent 38524, answered 38524, open 0, stop 0000 | now P2 SC @00777777777619a0 data 0000000000000001 HIT 4 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 2/2 seed 201] cycle 276000 LR SC LOOP: sent 38614, answered 38614, open 0, stop 0000 | now P2 SC @00777777777619a0 data 0000000000000001 HIT 4 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/1/0 of 8
+[loop 2/2 seed 201] cycle 278000 LR SC LOOP: sent 38697, answered 38696, open 1, stop 0000 | now P2 SC @00777777777619a0 data 0000000000000001 HIT 8 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/1/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+
+FINDING 93: LR/SC loop without success in 200 attempts (no guarantee in the RTL, RVA23_SUPPORT.md, Ziccrse)
+  loop 2 (loop seed 201), cycle 279667, line @0077777777761980, snoop rate 60 % of the cycles, 238 foreign writes, 0 successes before
+[loop 2/2 seed 201] cycle 279815 LR/SC counter, bank 2, snoop rate 60 %: 4 successes in 204 attempts, worst 201, 238 foreign adds
+[loop 2/2 seed 201] cycle 279895 ---- phase LR SC LOOP
+[loop 2/2 seed 201] cycle 280000 LR SC LOOP: sent 38783, answered 38783, open 0, stop 0000 | now P1 LR @00dddddddddc90d0 data 0000000200000000 MISS 14 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+[loop 2/2 seed 201] cycle 282000 LR SC LOOP: sent 38870, answered 38870, open 0, stop 0000 | now P2 SC @00dddddddddc90d0 data 0000000000000001 HIT 4 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 284000 LR SC LOOP: sent 38961, answered 38960, open 1, stop 0000 | now P2 SC @00dddddddddc90d0 data 0000000000000001 HIT 7 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/1 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 286000 LR SC LOOP: sent 39050, answered 39049, open 1, stop 0000 | now P1 LR @00dddddddddc90d0 data 0000008e00000000 MISS 23 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/1 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+[loop 2/2 seed 201] cycle 288000 LR SC LOOP: sent 39135, answered 39135, open 0, stop 0000 | now P1 LR @00dddddddddc90d0 data 000000bf00000000 MISS 16 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/1 of 8
+
+FINDING 94: LR/SC loop without success in 200 attempts (no guarantee in the RTL, RVA23_SUPPORT.md, Ziccrse)
+  loop 2 (loop seed 201), cycle 289049, line @00dddddddddc90c0, snoop rate 60 % of the cycles, 215 foreign writes, 0 successes before
+[loop 2/2 seed 201] cycle 289209 LR/SC counter, bank 3, snoop rate 60 %: 4 successes in 204 attempts, worst 201, 215 foreign adds
+[loop 2/2 seed 201] cycle 289289 ---- phase PREFETCH
+[loop 2/2 seed 201] cycle 290000 PREFETCH: sent 39399, answered 39387, open 12, stop 0000 | now P0 LOAD @00eeeeeeeeef93c0 data 9a3fcc3b993f80a4 MISS 18 cycles
+    fill bank 0/1/2/3: tracker 3/2/3/1 of 8, MSHR 1/2/2/2 of 8, victim 0/0/0/0 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 290610 ---- phase AMO HITS
+[loop 2/2 seed 201] cycle 291087 ---- phase AMO MISSES
+[loop 2/2 seed 201] cycle 292000 AMO MISSES: sent 40418, answered 40387, open 31, stop 1000 | now P3 VSTOR @00666666666706c0 data 2f6aa5772e6a59e0 MISS 167 cycles
+    fill bank 0/1/2/3: tracker 1/1/8/6 of 8, MSHR 8/2/7/7 of 8, victim 2/2/7/4 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 292557 ---- phase CONFLICT
+[loop 2/2 seed 201] cycle 294000 CONFLICT: sent 40941, answered 40929, open 12, stop 1111 | now P0 LOAD @00eeeeeeeeef91d0 data 249ebcf5f09878dc MISS 41 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 8/6/6/7 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 294544 ---- phase FULL BANK
+[loop 2/2 seed 201] cycle 294710 ---- phase FULL VICTIM
+[loop 2/2 seed 201] cycle 295457 ---- phase FULL BANK
+[loop 2/2 seed 201] cycle 295595 ---- phase FULL VICTIM
+[loop 2/2 seed 201] cycle 296000 FULL VICTIM: sent 41131, answered 41118, open 13, stop 1111 | now P1 LOAD @008888888889c778 data b5913c23b490f08c MISS 20 cycles
+    fill bank 0/1/2/3: tracker 0/8/0/0 of 8, MSHR 0/1/0/0 of 8, victim 7/8/6/6 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 296341 ---- phase FULL BANK
+[loop 2/2 seed 201] cycle 296519 ---- phase FULL VICTIM
+[loop 2/2 seed 201] cycle 297233 ---- phase FULL BANK
+[loop 2/2 seed 201] cycle 297407 ---- phase FULL VICTIM
+[loop 2/2 seed 201] cycle 298000 FULL VICTIM: sent 41205, answered 41189, open 16, stop 1111 | now P1 LOAD @00222222222373f3 data 4448661f43fccf1e MISS 155 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/8 of 8, MSHR 0/0/0/1 of 8, victim 7/7/7/8 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 298166 ---- phase AMO MIX
+[loop 2/2 seed 201] cycle 299079 ---- phase LR SC
+[loop 2/2 seed 201] cycle 299695 ---- phase FULL ANSWER
+[loop 2/2 seed 201] cycle 300000 FULL ANSWER: sent 42296, answered 42284, open 12, stop 1111 | now P0 LOAD @0022222222234537 data 1845145c4a7732dd HIT 9 cycles
+    fill bank 0/1/2/3: tracker 8/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 7/7/7/6 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 300065 ---- phase FULL ANSWER
+[loop 2/2 seed 201] cycle 300435 ---- phase FULL ANSWER
+[loop 2/2 seed 201] cycle 300806 ---- phase FULL ANSWER
+[loop 2/2 seed 201] cycle 301173 ---- phase AMO SNOOPS
+[loop 2/2 seed 201] cycle 302000 AMO SNOOPS: sent 42943, answered 42922, open 21, stop 1001 | now P2 AMO @0011111111106790 data 00000000bc0617db HIT 53 cycles
+    fill bank 0/1/2/3: tracker 0/8/6/3 of 8, MSHR 0/0/1/1 of 8, victim 6/7/6/6 of 8, snoops 7/3/0/0 of 8
+[loop 2/2 seed 201] cycle 302840 ---- phase FLUSH
+[loop 2/2 seed 201] cycle 304000 FLUSH: sent 43173, answered 43173, open 0, stop 0000 | now P1 LOAD @0055555555542760 data 00000000db241769 HIT 175 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 4/3/4/4 of 8, snoops 0/0/1/1 of 8
+[loop 2/2 seed 201] cycle 304334 L2 image compared after flush: 4096 lines equal
+[loop 2/2 seed 201] cycle 304334 ---- phase AMO RACE
+[loop 2/2 seed 201] cycle 306000 AMO RACE: sent 43431, answered 43422, open 9, stop 0000 | now P2 SC @0066666666671668 data 0000000000000001 HIT 7 cycles
+    fill bank 0/1/2/3: tracker 0/7/2/0 of 8, MSHR 0/0/0/0 of 8, victim 0/0/0/0 of 8, snoops 2/6/0/2 of 8
+[loop 2/2 seed 201] cycle 307682 ---- phase CLEAN
+[loop 2/2 seed 201] cycle 308000 CLEAN: sent 43722, answered 43722, open 0, stop 0000 | now P2 AMO @0066666666670be8 data a6857f81a58533ea MISS 28 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 2/2/2/2 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 309479 L2 image compared after clean: 4096 lines equal
+[loop 2/2 seed 201] cycle 309479 ---- phase PRESSURE
+[loop 2/2 seed 201] cycle 310000 PRESSURE: sent 43944, answered 43915, open 29, stop 0100 | now P0 LOAD @009999999998c258 data 087c2547077bd9b0 MISS 34 cycles
+    fill bank 0/1/2/3: tracker 4/0/4/7 of 8, MSHR 0/4/1/1 of 8, victim 4/6/3/1 of 8, snoops 1/0/0/0 of 8
+[loop 2/2 seed 201] cycle 311346 ---- phase CHAOS
+[loop 2/2 seed 201] cycle 312000 CHAOS: sent 44457, answered 44433, open 24, stop 0101 | now P1 LOAD @0055555555543d48 data 000000007a655b30 MISS 54 cycles
+    fill bank 0/1/2/3: tracker 7/8/0/3 of 8, MSHR 3/4/0/1 of 8, victim 7/6/7/8 of 8, snoops 5/0/2/2 of 8
+[loop 2/2 seed 201] cycle 312701 ---- phase CHAOS
+[loop 2/2 seed 201] cycle 314000 CHAOS: sent 45081, answered 45058, open 23, stop 1111 | now P2 SC @0000000000014698 data 0000000000000001 MISS 122 cycles
+    fill bank 0/1/2/3: tracker 8/0/6/3 of 8, MSHR 2/1/3/1 of 8, victim 6/6/7/6 of 8, snoops 2/1/0/0 of 8
+[loop 2/2 seed 201] cycle 314858 ---- phase FLUSH
+[loop 2/2 seed 201] cycle 316000 FLUSH: sent 45227, answered 45227, open 0, stop 0000 | now P3 VLOAD @0011111111107c80 data 879051357908ed19 MISS 220 cycles
+    fill bank 0/1/2/3: tracker 0/0/0/0 of 8, MSHR 0/0/0/0 of 8, victim 7/2/3/4 of 8, snoops 0/0/0/0 of 8
+[loop 2/2 seed 201] cycle 316422 L2 image compared after flush: 4096 lines equal
+LOOP 2 of 2: PASS  seed 201, 22586 requests, 316422 cycles, 0 errors, 94 findings so far
+
+==== numbers ====
+cycles 777467, requests sent 45227, answered 45227
+answers: load 9092, store 1318, LR 2133, SC 2081, AMO 27596, vector load 2127, vector store 880
+SC: 255 written, 1826 failed (707 of them with no snoop seen while the SC was open and no known reason)
+foreign writes 30219, of them between open atomics 22851
+AMOs sent with the line not in L1D: 1101
+AMOs sent with the line clean, own: 121
+AMOs sent with the line dirty: 1022
+AMOs sent with the line shared: 103
+AMOs sent with the line victim cache: 75
+AMOs sent with the line write-back in flight: 40
+AMOs sent with the line being fetched: 602
+most open AMOs on one line 8 of 8; longest AMO 2283 cycles
+longest latency per port 721 / 727 / 2283 / 743
+highest fill, bank 0..3: tracker 8 8 8 8 of 8; MSHR 8 8 8 8 of 8
+highest fill, bank 0..3: victim cache 8 8 8 8 of 8; snoop buffer 8 8 8 8 of 8
+==== coverage (seen / needed) ====
+COVER  ok           18 / 18  AMO: operation x size
+COVER  ok           18 / 18  32-bit AMO: operation x word half
+COVER  ok           36 / 36  AMO: operation x bank
+COVER  off          0  AMO corner value cases
+COVER  ok           18 / 18  AMO op x size: line absent
+COVER  ok           18 / 18  AMO op x size: clean, own
+COVER  ok           18 / 18  AMO op x size: dirty
+COVER  ok           18 / 18  AMO op x size: shared, needs upgrade
+COVER  ok           18 / 18  AMO op x size: in the victim cache
+COVER  ok           18 / 18  AMO op x size: write-back in flight
+COVER  ok           18 / 18  AMO op x size: line being fetched
+COVER  ok           8 / 8  MIN/MAX op x size: old stays
+COVER  ok           8 / 8  MIN/MAX op x size: operand wins
+COVER  NOT COVERED  7 / 8  MIN/MAX op x size: both equal
+COVER  ok           218 / 1  64-bit ADD: carry from bit 31 to 32
+COVER  ok           123 / 1  32-bit ADD in the low half wraps
+COVER  ok           21027 / 100  AMO sent, older AMO open, same word
+COVER  ok           4 / 4  8 open AMOs on one line, per bank
+COVER  ok           8 / 8  directed chain kinds
+COVER  ok           96 / 96  AMO, 1..8 cycles, next: kind x line
+COVER  ok           23042 / 1  invalidate, AMO open
+COVER  ok           7618 / 1  downgrade, AMO open
+COVER  ok           22851 / 1  foreign write while atomics are open
+COVER  ok           3106 / 1  ... after some of them, before others
+COVER  ok           35 / 1  foreign write just before an open SC
+COVER  NOT COVERED  0 / 1  foreign write just after an open SC
+COVER  ok           4 / 4  two-core counter right, per bank
+COVER  ok           4 / 4  LR/SC counter loop alone, bank
+COVER  ok           16 / 1  LR/SC counter loop under snoops succeeds
+COVER  ok           2133 / 1  LR answered
+COVER  ok           67 / 1  LR while a reservation is held
+COVER  ok           255 / 1  SC success
+COVER  ok           1826 / 1  SC fail
+COVER  ok           1029 / 1  SC sent, reservation was ended
+COVER  ok           16 / 1  SC without LR
+COVER  ok           14 / 1  SC to another word of the line
+COVER  ok           60 / 60  LR, something, SC: scenario x bank
+COVER  ok           3709 / 1  load sent, AMO open on the line
+COVER  ok           176 / 1  store sent, AMO open on line
+COVER  ok           789 / 1  vector load sent, AMO open
+COVER  ok           171 / 1  vector store sent, AMO open
+COVER  ok           4 / 4  AMO in S2: hit, answered, bank
+COVER  ok           4 / 4  AMO in S2: waits for an MSHR, bank
+COVER  ok           88 / 1  AMO in S2: waits for any MSHR
+COVER  ok           40 / 1  AMO in S2: waits for a write-back
+COVER  ok           4 / 4  tracker full with an AMO open, per bank
+COVER  ok           16 / 16  port and bank pairs answered
+COVER  ok           2127 / 1  vector load
+COVER  ok           880 / 1  vector store
+COVER  ok           883 / 1  AMO answered in 4 cycles
+COVER  ok           9720 / 1  AMO that needed an L2 read
+COVER  ok           3398 / 1  L2 read, plain
+COVER  ok           15144 / 1  L2 read, unique
+COVER  ok           971 / 1  line granted shared
+COVER  ok           1192 / 1  line granted dirty (UD)
+COVER  ok           2223 / 1  dirty write-back
+COVER  ok           2498 / 1  evict of a clean line
+COVER  ok           125 / 1  write-back of a clean walk (Keep)
+COVER  ok           6 / 1  clean walk
+COVER  ok           10 / 1  flush walk
+COVER  ok           4158 / 1  invalidate, dirty data
+COVER  ok           1613 / 1  downgrade, dirty data
+COVER  ok           43798 / 1  snoop answer, not dirty
+COVER  ok           65 / 1  snoop on a write-back in flight
+COVER  ok           3740 / 1  snoop during a walk
+COVER  ok           30219 / 1  write by another core
+COVER  ok           4 / 4  8 snoops open, per bank
+COVER  NOT COVERED  0 / 1  L2 read made by a prefetcher
+COVER  ok           4 / 4  stop seen, per port
+COVER  ok           4 / 4  late request in a stop cycle, port
+COVER  ok           4 / 4  L2 request held, per bank
+COVER  ok           4 / 4  snoop answer held, per bank
+COVER  ok           4 / 4  LSU answer held, per port
+COVER  ok           4 / 4  8 open requests, per port
+COVER  ok           4 / 4  request tracker full, per bank
+COVER  ok           4 / 4  all MSHRs busy, per bank
+COVER  ok           4 / 4  victim cache full, per bank
+COVER  ok           4 / 4  snoop buffer full, per bank
+
+COVERAGE INCOMPLETE: 3 goals NOT COVERED
+FINDINGS: 94 times no progress under snoops, see the lines FINDING above
+TEST PASSED: tb_amo_stress, 2 loops, first seed 200, 45227 requests, 27596 AMOs, 94 findings, 3 goals not covered
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/14_stress/tb_amo_stress.v:3747: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 8ms; walltime 143.109 s; speed 54.328 us/s
+- Verilator: cpu 141.918 s on 1 threads; allocated 30 MB

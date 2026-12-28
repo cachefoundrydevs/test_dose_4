@@ -1,0 +1,17 @@
+case selected at run time: TC459
+=== TC459: wrong tag bit, event 7 then event 2, 0 - 9 cycles apart (cycle 25) ===
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC459 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 100 requests (LD 70, ST 10, LR 0, SC 0, AMO 10), 100 answered; max latency per port: P0 109 P1 101 P2 38 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 5 0 0 5 5 54 21 0
+VPU: 10 vector loads, 0 vector stores, 10 answered; latency max 13, mean 6, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_eccpair (100 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 44us; walltime 3.211 s; speed 13.614 us/s
+- Verilator: cpu 3.194 s on 1 threads; allocated 16 MB

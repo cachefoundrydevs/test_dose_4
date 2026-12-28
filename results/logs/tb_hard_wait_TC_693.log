@@ -1,0 +1,36 @@
+case selected at run time: TC693
+=== TC693: AMO under invalidate snoops, 5 cycles between them (cycle 25) ===
+progress: TC693 cycle 5000, 3 sent, 2 answered, requests outstanding
+SLOW 81155000: port 2 idx 0 kind 4 @0000000000005f40 took 8046 cycles (sent at cycle 69)
+progress: TC693 cycle 10000, 6 sent, 5 answered, requests outstanding
+progress: TC693 cycle 15000, 6 sent, 5 answered, requests outstanding
+SLOW 161825000: port 2 idx 0 kind 4 @0000000000005f40 took 8056 cycles (sent at cycle 8126)
+progress: TC693 cycle 20000, 9 sent, 8 answered, requests outstanding
+SLOW 242305000: port 2 idx 0 kind 4 @0000000000005f40 took 8037 cycles (sent at cycle 16193)
+progress: TC693 cycle 25000, 12 sent, 11 answered, requests outstanding
+progress: TC693 cycle 30000, 12 sent, 11 answered, requests outstanding
+SLOW 323025000: port 2 idx 0 kind 4 @0000000000005f40 took 8061 cycles (sent at cycle 24241)
+progress: TC693 cycle 35000, 15 sent, 14 answered, requests outstanding
+progress: TC693 cycle 40000, 15 sent, 14 answered, requests outstanding
+SLOW 403775000: port 2 idx 0 kind 4 @0000000000005f40 took 8064 cycles (sent at cycle 32313)
+progress: TC693 cycle 45000, 18 sent, 17 answered, requests outstanding
+SLOW 484285000: port 2 idx 0 kind 4 @0000000000005f40 took 8040 cycles (sent at cycle 40388)
+progress: TC693 cycle 50000, 21 sent, 20 answered, requests outstanding
+progress: TC693 cycle 55000, 21 sent, 20 answered, requests outstanding
+SLOW 565035000: port 2 idx 0 kind 4 @0000000000005f40 took 8064 cycles (sent at cycle 48439)
+  WAIT gap 5: 13 of 20 done, longest 8065 cycles
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC693 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 22 requests (LD 1, ST 1, LR 0, SC 0, AMO 20), 22 answered; max latency per port: P0 4 P1 0 P2 8064 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 13 0 0 1 0 1 0 7
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_wait (22 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 580us; walltime 31.616 s; speed 18.349 us/s
+- Verilator: cpu 31.407 s on 1 threads; allocated 16 MB
