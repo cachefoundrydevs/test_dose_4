@@ -1,0 +1,60 @@
+name: cache_v9_opt_fix_stress
+# The 12 stress tests (cache_v9_opt_fix/stress/tests_stress.txt) on cache_v9_opt_fix/rtl with Icarus, full settings of each line. A loop depends only
+# on its seed (loop n = SEED + n - 1), so every loop runs as its own simulation. A loop that fails runs again on cache_v9_opt/opt/rtl ("old").
+# Results: branch results-cache-v9-opt-fix-stress.
+on:
+  push:
+    branches: [claude/fix-v9-tests]
+    paths: ['.github/workflows/cache_v9_opt_fix_stress.yml']
+permissions:
+  contents: write
+jobs:
+  sim:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        line: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq iverilog > /dev/null
+      - name: run
+        shell: bash
+        run: |
+          set -u; set +e +o pipefail
+          N=${{ matrix.line }}; L=$(sed -n ${N}p cache_v9_opt_fix/stress/tests_stress.txt); export B=${L%% *} OUT=/tmp/out N; mkdir -p $OUT
+          LOOPS=$(sed -E 's/.*-d LOOPS=([0-9]+).*/\1/' <<< "$L"); SEED=$(sed -E 's/.*-d SEED=([0-9]+).*/\1/' <<< "$L")
+          DEFS=$(sed -E "s/^$B//; s/ -d / -D/g" <<< "$L")
+          comp() { iverilog -g2012 $DEFS -I $2/include -s $B -o /tmp/$1.vvp $(grep -vE '^(//|-)' cache_v9_opt/base/rtl/files.f | grep '\.v$' | sed "s#^rtl/#$2/#") cache_v9_opt_fix/stress/$B.v > $OUT/compile_$1_$N.log 2>&1 || echo "FAIL line $N $1 compile" | tee $OUT/line${N}_$1_compile.res; }
+          one() { local o=$OUT/line${N}_$1_seed$2 s=$(date +%s) v=FAIL rc; timeout $3 vvp -n /tmp/$1.vvp +LOOPS=1 +SEED=$2 > $o.log 2>&1; rc=$?
+            [ $rc = 0 ] && grep -q "TEST PASSED" $o.log && ! grep -qE 'L1D.*ERROR|TEST FAILED|FATAL_ERROR|Fatal:' $o.log && v=PASS
+            echo "$v line $N $B seed=$2 rtl=$1 rc=$rc $(( $(date +%s) - s )) s | $(grep -m1 -E 'ERROR|FAILED|Fatal' $o.log | cut -c1-200)" | tee $o.res
+            { head -n 40 $o.log; echo ...; grep -nE 'ERROR|FINDING|NOT COVERED' $o.log | head -n 60; echo ...; tail -n 150 $o.log; } | cut -c1-300 > $o.txt; rm -f $o.log; }
+          export -f one
+          comp new cache_v9_opt_fix/rtl
+          [ -s /tmp/new.vvp ] && seq $SEED $((SEED + LOOPS - 1)) | xargs -P 4 -I{} bash -c 'one new {} 14400'
+          F=$(grep -hoE '^FAIL.* seed=[0-9]+' $OUT/*_new_seed*.res | sed 's/.*seed=//')
+          if [ -n "$F" ]; then comp old cache_v9_opt/opt/rtl; echo "$F" | xargs -P 4 -I{} bash -c 'one old {} 5400'; fi
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: line-${{ matrix.line }}
+          path: /tmp/out
+  publish:
+    needs: sim
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/art
+      - run: |
+          mkdir -p /tmp/res; cp /tmp/art/line-*/* /tmp/res/ || true; cd /tmp/res; cat *.res | sort -t' ' -k3n > summary.txt || true
+          { echo "run=${{ github.run_id }} commit=${{ github.sha }}"; echo "fixed RTL, loops: $(grep -c 'rtl=new' summary.txt) of 36, passed $(grep 'rtl=new' summary.txt | grep -c ^PASS)"; cat summary.txt; } | tee verdict.txt >> $GITHUB_STEP_SUMMARY || true
+          cd $GITHUB_WORKSPACE; git config user.name tester && git config user.email tester@users.noreply.github.com
+          B=results-cache-v9-opt-fix-stress; git checkout --orphan $B && git rm -rf . > /dev/null 2>&1 || true
+          mkdir -p results && cp -r /tmp/res/. results/ && git add -f results && git commit -q -m "stress run ${{ github.run_id }} [skip ci]" && git push -f origin $B
