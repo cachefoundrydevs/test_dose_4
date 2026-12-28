@@ -1,0 +1,21 @@
+-i common/tb
+common/models/l2_doc_axi_bridge.v
+common/models/l2_doc_resp_latency.v
+common/models/l2_doc_perf_counters.v
+common/models/l2_doc_line_memory.v
+common/models/l2_doc_perf_print.v
+common/models/l2_doc_uart_print.v
+common/models/l2_doc_bank.v
+common/models/l2_axi_id_retag.v
+common/models/l2_bank_axi_merge.v
+common/models/l1d_top_single_port.v
+common/models/l2_port_arbiter.v
+common/models/l1d_top_single_l2.v
+common/tb/axi_mem_model.v
+common/tb/snoop_gen.v
+common/tb/tb_l2_doc_adapter.v
+common/tb/tb_l2_doc_hub.v
+common/test_tops/l1d_top_axi_ports.v
+common/test_tops/l1d_top_axi.v
+common/test_tops/l1d_top_soc.v
+common/test_tops/l1d_top_single_port_axi.v

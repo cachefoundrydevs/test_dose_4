@@ -1,0 +1,61 @@
+name: cache_v9_test_suite
+on:
+  push:
+    branches: [claude/fix-v9-tests]
+    paths: ['.github/workflows/cache_v9_test_suite.yml']
+permissions:
+  contents: write
+jobs:
+  sim:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            cache_v9_test_suite
+            cache_v9_opt_fix2
+      - run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources; sudo apt-get update -qq && sudo apt-get install -y -qq ccache > /dev/null
+      - name: Verilator 5.054
+        run: |
+          python3 -m venv $RUNNER_TEMP/v && $RUNNER_TEMP/v/bin/pip -q install verilator==5.54.0
+          R=$(dirname $($RUNNER_TEMP/v/bin/python -c 'import verilator; print(verilator.__file__)')); mkdir -p $RUNNER_TEMP/vb
+          printf '#!/bin/bash\nexport VERILATOR_ROOT=%s\n[ "$1" = --version ] && exec $VERILATOR_ROOT/bin/verilator_bin --version\nexec $VERILATOR_ROOT/bin/verilator_bin -CFLAGS -fcoroutines "$@"\n' $R > $RUNNER_TEMP/vb/verilator
+          chmod +x $RUNNER_TEMP/vb/verilator; echo $RUNNER_TEMP/vb >> $GITHUB_PATH; $RUNNER_TEMP/vb/verilator --version
+      - name: run
+        run: |
+          cd cache_v9_test_suite
+          RTL=$PWD/../cache_v9_opt_fix2/rtl SIM=verilator JOBS=2 TIMEOUT=7200 OUT=$RUNNER_TEMP/out OBJCACHE=ccache bash scripts/run_tests.sh lists/part${{ matrix.part }}.txt || true
+          test $(wc -l < $RUNNER_TEMP/out/results.tsv) = $(grep -c . lists/part${{ matrix.part }}.txt)
+      - if: always()
+        run: |
+          mkdir -p up; cp $RUNNER_TEMP/out/results.tsv up/part${{ matrix.part }}.tsv
+          grep ^FAIL up/*.tsv || true
+          cd $RUNNER_TEMP/out; for d in */; do tail -c 200000 "$d/run.log" > "$GITHUB_WORKSPACE/up/${d%/}.log" 2>/dev/null || true; done
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'part-${{ matrix.part }}', path: up }
+  publish:
+    needs: sim
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: cache_v9_test_suite/lists
+      - uses: actions/download-artifact@v4
+        with: { path: art }
+      - name: results to a new branch
+        run: |
+          mkdir -p $RUNNER_TEMP/res/logs; cp art/part-*/part*.tsv $RUNNER_TEMP/res/ || true
+          cat $RUNNER_TEMP/res/part*.tsv | sort > $RUNNER_TEMP/res/results.tsv; cat cache_v9_test_suite/lists/part*.txt | sort > $RUNNER_TEMP/res/tests.txt
+          cp -r art/part-*/*.log $RUNNER_TEMP/res/logs/ || true
+          { echo "run=${{ github.run_id }} commit=${{ github.sha }}"; echo "tests $(wc -l < $RUNNER_TEMP/res/tests.txt) pass $(grep -c ^PASS $RUNNER_TEMP/res/results.tsv) fail $(grep -c ^FAIL $RUNNER_TEMP/res/results.tsv)"
+            grep ^FAIL $RUNNER_TEMP/res/results.tsv; } | tee $RUNNER_TEMP/res/summary.txt >> $GITHUB_STEP_SUMMARY || true
+          git config user.name tester; git config user.email tester@users.noreply.github.com
+          B=results-cache-v9-test-suite-${{ github.run_id }}-${{ github.run_attempt }}; git checkout -q --orphan $B; git rm -rfq --sparse . || true; rm -rf art results; mkdir results
+          cp -r $RUNNER_TEMP/res/. results/; git add -f --sparse results; git commit -q -m "cache_v9_test_suite run ${{ github.run_id }} [skip ci]"; git push origin $B

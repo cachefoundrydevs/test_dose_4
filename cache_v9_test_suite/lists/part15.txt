@@ -1,0 +1,21 @@
+tb_unaligned
+tb_latency
+tb_ports -d L1D_DEBUG -d NOPS=3000 -d TINY
+tb_ports -d NOPS=9000 -d SEED=123 -d TINY
+tb_tracker
+tb_ports_order -d NOPS=2000 -d SEED=3 -d TINY
+tb_s0_sameset -d NPAIRS=128 -d SEED=111
+tb_tracker -d NOPS=4000 -d SEED=101
+tb_s0_replay -d NCYC=900 -d SEED=2 -d TINY
+tb_s0_allbanks -d SEED=3
+tb_s0_credit -d PHASE=900 -d SEED=7 -d TINY
+tb_s0_distance -d SEED=4242 -d TINY
+tb_vc_lookup_flags -d L1D_DEBUG -d SEED=7
+tb_l1d_coh -d NOPS=500 -d TINY
+tb_ports_coh -d MAINT -d MODEB -d NOPS=1000 -d SEED=23 -d TINY
+tb_ports_coh -d NOPS=2000 -d SEED=19 -d TBP_SHARED=40 -d TINY
+tb_ports_amo -d NLR=100 -d NOPS=1500 -d SEED=17 -d TINY
+tb_s0_amochain -d SEED=12 -d TBP_SHARED=70 -d TINY
+tb_ports_vpu -d NOPS=2000 -d SEED=12 -d SNOOP -d SNP=15 -d TINY
+tb_l1d_soc -d NOPS=2000 -d SEED=3
+tb_s0_stress -d NOPS=5500 -d SEED=77 -d TBP_SHARED=60

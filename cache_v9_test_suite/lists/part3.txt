@@ -1,0 +1,22 @@
+tb_l1d_random -d L1D_SINGLE_PORT_TOP
+tb_l1d_random -d NOPS=12000 -d SEED=37 -d TINY
+tb_ports -d NOPS=800 -d TINY
+tb_ports -d NOPS=2000 -d SEED=2 -d TINY
+tb_ports_stall -d SEED=99
+tb_s0_depchain
+tb_s0_order -d NCYC=2500 -d SEED=4242 -d TINY
+tb_s0_skid -d NCYC=200 -d SEED=77 -d TINY
+tb_ports_order -d NOPS=3500 -d SEED=22 -d STALL -d TINY
+tb_s0_skid -d NCYC=2200 -d SEED=4000 -d TINY
+tb_s0_boundary -d NOPS=8000 -d ROUNDS=24 -d SEED=303 -d TINY
+tb_s0_depchain -d NOPS=6000 -d SEED=3 -d TINY
+tb_s0_replay -d NCYC=8000 -d SEED=2468 -d TINY
+tb_f1_snoop_deadlock -d F1_CASE=7
+tb_l1d_coh -d MODEB -d SEED=33 -d TINY
+tb_l1d_coh -d MODEB -d NOATOM -d NOPS=2500 -d SEED=6 -d TINY
+tb_s0_snoopstorm -d SEED=4
+tb_ports_amo -d NLR=250 -d NOPS=2000 -d SEED=11
+tb_tag_two_bits
+tb_ports_vpu -d NOPS=2000 -d SEED=43 -d SNOOP -d TINY -d VPU=70
+tb_s0_stress -d NOPS=1000 -d SEED=420
+tb_s0_stress -d NOPS=9000 -d SEED=271 -d TBP_SHARED=90 -d TINY
