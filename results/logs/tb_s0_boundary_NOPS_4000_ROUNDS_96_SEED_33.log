@@ -1,0 +1,39 @@
+=== phase A: 96 directed rounds, room 1 / 2 / 3 then three arrivals in one cycle ===
+  partial allocations 53, room 1 with 2+ arrivals 44, room 2 with 3 arrivals 9
+=== phase B: random traffic to bank 2 (2000 requests) ===
+SLOW 66025000: port 0 idx 2 kind 0 @0000000000018080 took 431 cycles (sent at cycle 6171)
+SLOW 88745000: port 1 idx 0 kind 0 @00000000000081a8 took 427 cycles (sent at cycle 8447)
+SLOW 93095000: port 1 idx 0 kind 0 @000000000001c188 took 412 cycles (sent at cycle 8897)
+SLOW 113755000: port 2 idx 2 kind 1 @00000000000180b0 took 401 cycles (sent at cycle 10974)
+SLOW 148395000: port 2 idx 5 kind 1 @000000000002c0b8 took 444 cycles (sent at cycle 14395)
+SLOW 167295000: port 2 idx 2 kind 1 @00000000000381a0 took 416 cycles (sent at cycle 16313)
+SLOW 246575000: port 0 idx 0 kind 0 @0000000000034088 took 458 cycles (sent at cycle 24199)
+=== phase C: late stop, answers stalled in bursts (2000 requests) ===
+SLOW 264175000: port 2 idx 0 kind 1 @00000000000180a0 took 439 cycles (sent at cycle 25978)
+SLOW 267385000: port 2 idx 1 kind 1 @00000000000301b0 took 471 cycles (sent at cycle 26267)
+SLOW 281385000: port 0 idx 3 kind 0 @0000000000024188 took 459 cycles (sent at cycle 27679)
+SLOW 284165000: port 2 idx 0 kind 1 @00000000000001a0 took 498 cycles (sent at cycle 27918)
+SLOW 307375000: port 0 idx 2 kind 0 @00000000000000a0 took 414 cycles (sent at cycle 30323)
+SLOW 321795000: port 0 idx 2 kind 0 @0000000000024190 took 401 cycles (sent at cycle 31778)
+SLOW 327775000: port 1 idx 1 kind 0 @00000000000240b8 took 426 cycles (sent at cycle 32351)
+SLOW 330565000: port 2 idx 3 kind 1 @000000000000c190 took 528 cycles (sent at cycle 32528)
+SLOW 333455000: port 2 idx 0 kind 1 @00000000000340a8 took 527 cycles (sent at cycle 32818)
+SLOW 353365000: port 2 idx 3 kind 1 @000000000000c1a0 took 471 cycles (sent at cycle 34865)
+SLOW 373765000: port 1 idx 3 kind 0 @00000000000301a0 took 424 cycles (sent at cycle 36952)
+SLOW 373765000: port 2 idx 2 kind 1 @000000000000c180 took 440 cycles (sent at cycle 36936)
+SLOW 398575000: port 1 idx 4 kind 0 @00000000000180b0 took 603 cycles (sent at cycle 39254)
+memory matches the reference after flush
+coverage: skid full P0 12344 P1 13010 P2 11595, late sends 902, ring max 6, from ring 4229, replay max 8
+coverage: pipe conflicts 9, replay conflicts 3343, replay entries held 241741, replay credit stalls 43
+monitor errors: skid 0, order 0, replay 0, stage R cancel 0
+coverage bank 2: partial 54, none 43, room1+multi 44, room2+triple 10, drained 4229, drain waits 36788
+  ok: coverage: some arrivals of one cycle got an entry and the others were skidded
+  ok: coverage: two or more arrivals met a tracker with exactly 1 free entry
+  ok: coverage: a skidded request was drained into the tracker
+stats: 4486 requests (LD 3073, ST 1222, LR 0, SC 0, AMO 191), 4486 answered; max latency per port: P0 459 P1 603 P2 528 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 4 5 4 55 129 701 3130 458
+TEST PASSED: tb_s0_boundary (4486 requests, seed 33)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 468us; walltime 25.860 s; speed 18.110 us/s
+- Verilator: cpu 25.842 s on 1 threads; allocated 15 MB

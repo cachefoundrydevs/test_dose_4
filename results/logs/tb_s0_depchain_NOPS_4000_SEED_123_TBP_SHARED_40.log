@@ -1,0 +1,41 @@
+=== phase 0: 32 directed same-set triples (P0 load, P1 load, P2 store / AMO in one cycle) ===
+  same-cycle dependencies so far 128
+=== phase 1: same-set storm, hits (4 tags) ===
+=== phase 2: same-set storm, misses (15 tags), answers 85 % ===
+SLOW 94965000: port 2 idx 3 kind 1 @000000000001806a took 429 cycles (sent at cycle 9067)
+SLOW 133935000: port 2 idx 3 kind 4 @0000000000034050 took 431 cycles (sent at cycle 12962)
+SLOW 134265000: port 0 idx 5 kind 0 @000000000002404c took 463 cycles (sent at cycle 12963)
+SLOW 134995000: port 1 idx 0 kind 0 @000000000000804b took 485 cycles (sent at cycle 13014)
+SLOW 135275000: port 2 idx 1 kind 4 @0000000000024078 took 415 cycles (sent at cycle 13112)
+SLOW 135595000: port 0 idx 0 kind 0 @0000000000010065 took 441 cycles (sent at cycle 13118)
+SLOW 135765000: port 1 idx 2 kind 0 @000000000003807a took 403 cycles (sent at cycle 13173)
+=== phase 3: same-set storm, mixed, late stop, answers 60 % ===
+SLOW 305295000: port 0 idx 5 kind 0 @0000000000010069 took 430 cycles (sent at cycle 30099)
+SLOW 305565000: port 2 idx 4 kind 4 @0000000000018078 took 404 cycles (sent at cycle 30152)
+SLOW 305605000: port 0 idx 7 kind 0 @0000000000020040 took 407 cycles (sent at cycle 30153)
+SLOW 311155000: port 1 idx 3 kind 0 @0000000000008050 took 413 cycles (sent at cycle 30702)
+SLOW 326705000: port 0 idx 6 kind 0 @000000000003407c took 406 cycles (sent at cycle 32264)
+SLOW 326895000: port 1 idx 2 kind 0 @0000000000020065 took 414 cycles (sent at cycle 32275)
+SLOW 327795000: port 2 idx 4 kind 1 @0000000000030058 took 411 cycles (sent at cycle 32368)
+SLOW 336035000: port 2 idx 2 kind 1 @000000000001007e took 423 cycles (sent at cycle 33180)
+SLOW 350515000: port 2 idx 5 kind 1 @0000000000004060 took 430 cycles (sent at cycle 34621)
+SLOW 358645000: port 2 idx 6 kind 4 @0000000000010058 took 419 cycles (sent at cycle 35445)
+SLOW 359025000: port 1 idx 1 kind 0 @000000000003406e took 449 cycles (sent at cycle 35453)
+SLOW 359125000: port 0 idx 4 kind 0 @0000000000034063 took 458 cycles (sent at cycle 35454)
+SLOW 359395000: port 0 idx 6 kind 0 @000000000002c050 took 484 cycles (sent at cycle 35455)
+memory matches the reference after flush
+coverage: skid full P0 12017 P1 11757 P2 12258, late sends 601, ring max 6, from ring 3974, replay max 8
+coverage: pipe conflicts 3, replay conflicts 3655, replay entries held 270431, replay credit stalls 3
+monitor errors: skid 0, order 0, replay 0, stage R cancel 0
+coverage bank 1: most deps of one arrival 7, arrivals with 3+ deps 2127, same-cycle deps 134, tracker full 36969 cycles, multi-alloc 72 cycles
+  ok: coverage: an arrival depended on 3 or more older entries at once
+  ok: coverage: an arrival depended on another arrival of the same cycle
+  ok: coverage: the hot bank's tracker was full
+  ok: stage R never saw a hazard on a BOOKED request
+stats: 4200 requests (LD 2681, ST 947, LR 149, SC 0, AMO 423), 4200 answered; max latency per port: P0 484 P1 485 P2 431 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 14 16 5 35 240 1263 2063 564
+TEST PASSED: tb_s0_depchain (4200 requests, seed 123)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 465us; walltime 21.555 s; speed 21.569 us/s
+- Verilator: cpu 21.542 s on 1 threads; allocated 15 MB

@@ -1,0 +1,21 @@
+PASS	0	tb_smoke	ok
+PASS	1	tb_l1d_soc -d L1D_DEBUG -d NOPS=200	ok
+PASS	1	tb_s0_replay -d SEED=3	ok
+PASS	1	tb_s0_skid	ok
+PASS	1	tb_tracker -d NOPS=2000 -d SEED=31337	ok
+PASS	10	tb_ports -d GAP=60 -d NOPS=300 -d SEED=4	ok
+PASS	12	tb_s0_distance -d SEED=2	ok
+PASS	16	tb_l1d_random -d NOPS=9000 -d SEED=4 -d TINY	ok
+PASS	2	tb_keep_bit -d L1D_SINGLE_PORT_TOP	ok
+PASS	2	tb_s0_credit -d PHASE=300 -d SEED=88 -d TINY	ok
+PASS	2	tb_s0_replay -d NCYC=2200 -d SEED=888	ok
+PASS	3	tb_ports_amo	ok
+PASS	3	tb_ports_coh -d MODEB -d NOPS=3000 -d SEED=17 -d SNP=3 -d TINY	ok
+PASS	3	tb_ports_vpu -d NOPS=2500 -d SEED=17 -d SNOOP -d SNP=20 -d TBP_SHARED=60 -d TINY	ok
+PASS	45	tb_s0_stress -d NOPS=11000 -d SEED=2048 -d TBP_SHARED=30 -d TINY	ok
+PASS	5	tb_ports -d NOPS=3500 -d SEED=6 -d TINY	ok
+PASS	5	tb_s0_allbanks -d NSEG=60 -d SEED=11 -d TINY	ok
+PASS	7	tb_s0_distance -d TINY	ok
+PASS	8	tb_l1d_coh -d NOPS=6000 -d SEED=57 -d TINY	ok
+PASS	9	tb_l1d_coh -d MODEB -d SEED=3 -d TINY	ok
+PASS	9	tb_s0_amochain -d NBURST=120 -d SEED=17 -d TINY	ok

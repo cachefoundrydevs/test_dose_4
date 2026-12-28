@@ -1,0 +1,16 @@
+memory matches the reference after flush
+coverage: skid full P0 0 P1 0 P2 0, late sends 0, ring max 3, from ring 330, replay max 8
+coverage: pipe conflicts 5, replay conflicts 490, replay entries held 29334, replay credit stalls 88
+monitor errors: skid 0, order 0, replay 0, stage R cancel 0
+coverage: AMOs 152, AMO issue cycles (bubbles) 186, amo_hit cycles in R 87
+  ok: coverage: enough AMOs were sent (2 or more per burst on average)
+  ok: coverage: AMOs entered stage R (AMO bubbles)
+  ok: coverage: a fresh request was cancelled in stage R (ghost, re-issued)
+  ok: stage R never saw a hazard on a BOOKED request
+stats: 640 requests (LD 459, ST 29, LR 0, SC 0, AMO 152), 640 answered; max latency per port: P0 275 P1 246 P2 276 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 16 6 3 18 18 248 329 2
+TEST PASSED: tb_s0_amochain (640 requests, seed 314)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 67us; walltime 2.559 s; speed 26.107 us/s
+- Verilator: cpu 2.559 s on 1 threads; allocated 13 MB

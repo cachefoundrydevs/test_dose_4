@@ -1,0 +1,15 @@
+=== scenario REPLAY: miss flood on bank 2, 5000 cycles ===
+  replay queue fill up to 8; held by a waiting entry 294; replay entry held 27420; no credit 3
+memory matches the reference after flush
+coverage: skid full P0 0 P1 0 P2 0, late sends 0, ring max 3, from ring 343, replay max 8
+coverage: pipe conflicts 0, replay conflicts 294, replay entries held 27420, replay credit stalls 3
+monitor errors: skid 0, order 0, replay 0, stage R cancel 0
+  ok: coverage: a request tracker held 2 or more entries (was the replay queue)
+  ok: overage: an arriving request got a dependency on an older same-set tracker entry
+stats: 351 requests (LD 242, ST 98, LR 0, SC 0, AMO 11), 351 answered; max latency per port: P0 326 P1 323 P2 367 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 6 27 273 45
+TEST PASSED: tb_s0_replay (351 requests, seed 31)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 53us; walltime 2.889 s; speed 18.453 us/s
+- Verilator: cpu 2.886 s on 1 threads; allocated 13 MB

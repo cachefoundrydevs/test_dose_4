@@ -1,0 +1,15 @@
+=== LR / SC across ports (one global reservation) ===
+  ok: LR on P0, SC on P2 to the same line: success
+  ok: CC-9: LR A (bank 1, P0), LR B (bank 2, P1), SC A (P2) fails
+  ok: the failed SC ended the reservation: SC B fails too
+  ok: LR on P1 to bank 2, SC on P2: success
+  ok: LR on P0, store on P2 to the line, SC on P2: fail
+random part: 2014 requests in all (1399 loads, 601 stores, 0 NC in the random part), 2014 answered
+memory matches the reference after clean
+memory matches the reference after flush
+events: cycles with 2+ banks seating 112, seated from a waiting line 396, cycles with 2+ ports answering 53, stop cycles 14601
+TEST PASSED: tb_ports (2814 requests, seed 2)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/03_ports/tb_ports.v:566: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 299us; walltime 1.450 s; speed 206.034 us/s
+- Verilator: cpu 1.449 s on 1 threads; allocated 11 MB

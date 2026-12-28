@@ -1,0 +1,30 @@
+=== phase 1: P0 takes no answer for 600 cycles, P1 / P2 go on ===
+  INFO: while P0 was blocked: P1 got 56 answers, P2 got 56 (P0 outstanding 8)
+SLOW 7265000: port 0 idx 0 kind 0 @0000000000000008 took 599 cycles (sent at cycle 127)
+SLOW 7275000: port 0 idx 1 kind 0 @0000000000000010 took 599 cycles (sent at cycle 128)
+SLOW 7345000: port 0 idx 2 kind 0 @0000000000000028 took 605 cycles (sent at cycle 129)
+SLOW 7375000: port 0 idx 3 kind 0 @0000000000000418 took 607 cycles (sent at cycle 130)
+SLOW 7405000: port 0 idx 4 kind 0 @0000000000000020 took 604 cycles (sent at cycle 136)
+SLOW 7435000: port 0 idx 5 kind 0 @0000000000000438 took 596 cycles (sent at cycle 147)
+SLOW 7465000: port 0 idx 6 kind 0 @0000000000000408 took 585 cycles (sent at cycle 161)
+SLOW 7495000: port 0 idx 7 kind 0 @0000000000000400 took 537 cycles (sent at cycle 212)
+=== phase 2: every port takes an answer every other cycle ===
+=== phase 3: P1 / P2 take an answer one cycle in four, P0 always ===
+=== phase 4: no answers for 200 cycles (late LSU), then one-cycle pulses every 7 cycles ===
+=== phase 5: random 30 % answers per port, hits and misses ===
+memory matches the reference after flush
+coverage: skid full P0 496 P1 710 P2 819, late sends 86, ring max 6, from ring 898, replay max 8
+coverage: pipe conflicts 1, replay conflicts 787, replay entries held 15253, replay credit stalls 17
+monitor errors: skid 0, order 0, replay 0, stage R cancel 0
+coverage bank 0: oldest READY without credit 1265 cycles, lowest arrival without credit 17 cycles; answers P0 296 P1 327 P2 326
+coverage bank 0 (B-3): oldest READY without credit while another READY entry had one 249 cycles, a READY entry booked then 117 cycles (0 without the B-3 fix); port decode mismatches 0
+  ok: coverage: the oldest READY entry of bank 0 had no response credit
+  ok: coverage: the lowest arrival of bank 0 had no response credit
+  ok: probe: the test's packet field positions agree with the RTL
+stats: 949 requests (LD 623, ST 294, LR 0, SC 0, AMO 32), 949 answered; max latency per port: P0 607 P1 337 P2 358 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 1 2 3 24 394 404 91 30
+TEST PASSED: tb_s0_credit (949 requests, seed 21)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 42us; walltime 1.937 s; speed 21.444 us/s
+- Verilator: cpu 1.936 s on 1 threads; allocated 13 MB

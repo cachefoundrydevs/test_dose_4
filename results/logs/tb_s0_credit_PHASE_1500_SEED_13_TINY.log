@@ -1,0 +1,42 @@
+=== phase 1: P0 takes no answer for 1500 cycles, P1 / P2 go on ===
+  INFO: while P0 was blocked: P1 got 151 answers, P2 got 148 (P0 outstanding 8)
+SLOW 16155000: port 0 idx 0 kind 0 @0000000000000018 took 1499 cycles (sent at cycle 116)
+SLOW 16165000: port 0 idx 1 kind 0 @0000000000000408 took 1499 cycles (sent at cycle 117)
+SLOW 16235000: port 0 idx 2 kind 0 @0000000000000000 took 1505 cycles (sent at cycle 118)
+SLOW 16265000: port 0 idx 3 kind 0 @0000000000000438 took 1506 cycles (sent at cycle 120)
+SLOW 16295000: port 0 idx 4 kind 0 @0000000000000000 took 1504 cycles (sent at cycle 125)
+SLOW 16325000: port 0 idx 5 kind 0 @0000000000000010 took 1497 cycles (sent at cycle 135)
+SLOW 16355000: port 0 idx 6 kind 0 @0000000000000018 took 1487 cycles (sent at cycle 148)
+SLOW 16385000: port 0 idx 7 kind 0 @0000000000000018 took 1475 cycles (sent at cycle 163)
+=== phase 2: every port takes an answer every other cycle ===
+=== phase 3: P1 / P2 take an answer one cycle in four, P0 always ===
+=== phase 4: no answers for 500 cycles (late LSU), then one-cycle pulses every 7 cycles ===
+SLOW 52035000: port 0 idx 0 kind 0 @0000000000000008 took 504 cycles (sent at cycle 4699)
+SLOW 52035000: port 1 idx 0 kind 0 @0000000000000130 took 504 cycles (sent at cycle 4699)
+SLOW 52035000: port 2 idx 0 kind 1 @0000000000000528 took 501 cycles (sent at cycle 4702)
+SLOW 52105000: port 0 idx 1 kind 0 @0000000000000130 took 510 cycles (sent at cycle 4700)
+SLOW 52105000: port 1 idx 2 kind 0 @0000000000000430 took 507 cycles (sent at cycle 4703)
+SLOW 52175000: port 0 idx 2 kind 0 @0000000000000520 took 516 cycles (sent at cycle 4701)
+SLOW 52175000: port 1 idx 1 kind 0 @0000000000000130 took 516 cycles (sent at cycle 4701)
+SLOW 52245000: port 0 idx 3 kind 0 @0000000000000420 took 522 cycles (sent at cycle 4702)
+SLOW 52245000: port 1 idx 3 kind 0 @0000000000000030 took 520 cycles (sent at cycle 4704)
+SLOW 52315000: port 0 idx 4 kind 0 @0000000000000110 took 526 cycles (sent at cycle 4705)
+SLOW 52315000: port 1 idx 4 kind 0 @0000000000000530 took 526 cycles (sent at cycle 4705)
+SLOW 52315000: port 2 idx 1 kind 1 @0000000000000030 took 525 cycles (sent at cycle 4706)
+=== phase 5: random 30 % answers per port, hits and misses ===
+memory matches the reference after flush
+coverage: skid full P0 2130 P1 1760 P2 1682, late sends 213, ring max 6, from ring 2266, replay max 8
+coverage: pipe conflicts 2, replay conflicts 1947, replay entries held 36999, replay credit stalls 12
+monitor errors: skid 0, order 0, replay 0, stage R cancel 0
+coverage bank 0: oldest READY without credit 3178 cycles, lowest arrival without credit 12 cycles; answers P0 705 P1 817 P2 793
+coverage bank 0 (B-3): oldest READY without credit while another READY entry had one 630 cycles, a READY entry booked then 315 cycles (0 without the B-3 fix); port decode mismatches 0
+  ok: coverage: the oldest READY entry of bank 0 had no response credit
+  ok: coverage: the lowest arrival of bank 0 had no response credit
+  ok: probe: the test's packet field positions agree with the RTL
+stats: 2315 requests (LD 1522, ST 728, LR 0, SC 0, AMO 65), 2315 answered; max latency per port: P0 1506 P1 540 P2 537 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 1 2 3 49 944 1056 210 50
+TEST PASSED: tb_s0_credit (2315 requests, seed 13)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 95us; walltime 3.864 s; speed 24.558 us/s
+- Verilator: cpu 3.861 s on 1 threads; allocated 14 MB
