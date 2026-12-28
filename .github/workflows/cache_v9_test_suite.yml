@@ -18,7 +18,7 @@ jobs:
         with:
           sparse-checkout: |
             cache_v9_test_suite
-            cache_v9_opt_fix2
+            cache_v9_opt_fix3
       - run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources; sudo apt-get update -qq && sudo apt-get install -y -qq ccache > /dev/null
       - name: Verilator 5.054
         run: |
@@ -29,7 +29,7 @@ jobs:
       - name: run
         run: |
           cd cache_v9_test_suite
-          RTL=$PWD/../cache_v9_opt_fix2/rtl SIM=verilator JOBS=2 TIMEOUT=7200 OUT=$RUNNER_TEMP/out OBJCACHE=ccache bash scripts/run_tests.sh lists/part${{ matrix.part }}.txt || true
+          RTL=$PWD/../cache_v9_opt_fix3/rtl SIM=verilator JOBS=2 TIMEOUT=7200 OUT=$RUNNER_TEMP/out OBJCACHE=ccache bash scripts/run_tests.sh lists/part${{ matrix.part }}.txt || true
           test $(wc -l < $RUNNER_TEMP/out/results.tsv) = $(grep -c . lists/part${{ matrix.part }}.txt)
       - if: always()
         run: |

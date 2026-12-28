@@ -57,6 +57,7 @@ module axi_mem_model #(
     localparam MEM_BYTES = (1 << MEM_BITS);
     localparam STRB      = DATA_W / 8;
     localparam QD        = 16;
+    localparam BQD       = 64;
     reg [7:0] mem [0:MEM_BYTES-1];
     integer   seed;
     integer   i;
@@ -204,9 +205,9 @@ module axi_mem_model #(
     reg [4:0]        wq_head, wq_tail;
     reg [5:0]        wq_cnt;
     reg [7:0]        w_beat;
-    reg [ID_W-1:0]   bq_id  [0:QD-1];
-    reg [4:0]        bq_head, bq_tail;
-    reg [5:0]        bq_cnt;
+    reg [ID_W-1:0]   bq_id  [0:BQD-1];
+    reg [5:0]        bq_head, bq_tail;
+    reg [6:0]        bq_cnt;
     reg [MEM_BITS-1:0] wbase;
     integer            s;
     reg                b_push;
@@ -240,7 +241,7 @@ module axi_mem_model #(
                     w_beat         <= 0;
                     wq_head        <= (wq_head + 1) % QD;
                     bq_id[bq_tail] <= wq_id[wq_head];
-                    bq_tail        <= (bq_tail + 1) % QD;
+                    bq_tail        <= (bq_tail + 1) % BQD;
                     b_push = 1'b1;
                 end else begin
                     w_beat <= w_beat + 1;
@@ -252,7 +253,7 @@ module axi_mem_model #(
             wready  <= (wq_next > 0) && rnd_pct(0);
             if (bvalid && bready) begin
                 bvalid  <= 1'b0;
-                bq_head <= (bq_head + 1) % QD;
+                bq_head <= (bq_head + 1) % BQD;
             end
             bq_cnt <= bq_cnt + (b_push ? 1 : 0) - ((bvalid && bready) ? 1 : 0);
             if (!(bvalid && bready) && !bvalid && (bq_cnt != 0) && rnd_pct(0)) begin
