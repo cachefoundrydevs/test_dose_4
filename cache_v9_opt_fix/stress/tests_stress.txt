@@ -1,0 +1,12 @@
+tb_stress -d LOOPS=5 -d SEED=1
+tb_stress -d LOOPS=5 -d SEED=100 -d STRESS_SETS=16
+tb_stress -d LOOPS=2 -d SEED=200 -d SHARED_PCT=0
+tb_stress -d LOOPS=2 -d SEED=300 -d SHARED_PCT=60 -d UD_PCT=0
+tb_stress -d LOOPS=2 -d SEED=400 -d PREFETCH=0
+tb_stress -d LOOPS=2 -d SEED=500 -d SNOOPS=0 -d PREFETCH=0 -d SHARED_PCT=0 -d UD_PCT=0
+tb_amo_stress -d LOOPS=5 -d SEED=1
+tb_amo_stress -d LOOPS=5 -d SEED=100 -d STRESS_SETS=16
+tb_amo_stress -d LOOPS=2 -d SEED=200 -d CHAIN=1000 -d OPS=5000 -d CORNERS=0
+tb_amo_stress -d LOOPS=2 -d SEED=300 -d SHARED_PCT=0
+tb_amo_stress -d LOOPS=2 -d SEED=400 -d SHARED_PCT=70 -d UD_PCT=0
+tb_amo_stress -d LOOPS=2 -d SEED=500 -d SNOOPS=0 -d PREFETCH=0 -d SHARED_PCT=0 -d UD_PCT=0
