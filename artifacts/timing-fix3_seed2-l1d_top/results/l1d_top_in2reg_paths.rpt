@@ -1,0 +1,276 @@
+Startpoint: cpu_request_addr_1[11] (input port clocked by clk)
+Endpoint: g_bank[1].u_bank.u_bank_s0.u_book.book_valid_q$_SDFF_PP0_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     1    0.577    0.000    0.000    0.000 ^ cpu_request_addr_1[11] (in)
+     8    8.082   26.758   20.837   20.837 ^ _0855556_/Y (BUFx2_ASAP7_75t_R)
+    10    9.841   32.182   30.290   51.127 ^ _0855619_/Y (BUFx2_ASAP7_75t_R)
+    10   10.043   32.875   31.608   82.735 ^ _0855620_/Y (BUFx2_ASAP7_75t_R)
+    10   10.150   33.197   31.886  114.622 ^ _0855621_/Y (BUFx2_ASAP7_75t_R)
+     1    0.601    6.922   23.358  137.980 v _1115556_/Y (XOR2x2_ASAP7_75t_R)
+     3    1.734   11.090   14.870  152.850 v _1115563_/Y (AND4x1_ASAP7_75t_R)
+     1    0.612    9.347   25.668  178.518 v _1124100_/Y (OR4x1_ASAP7_75t_R)
+     6    4.489   28.283   37.795  216.312 v _1124102_/Y (OR4x1_ASAP7_75t_R)
+     1    0.633   14.075   13.710  230.022 ^ _1124171_/Y (NAND2x1_ASAP7_75t_R)
+     1    0.577    7.083   12.939  242.961 ^ _1124172_/Y (OR3x1_ASAP7_75t_R)
+     9    9.877   32.029   25.434  268.395 ^ _1124173_/Y (BUFx2_ASAP7_75t_R)
+    10    5.813   36.503   27.597  295.992 v _1125908_/Y (NOR2x1_ASAP7_75t_R)
+     1    1.102   13.742   37.603  333.595 v _1125911_/Y (OR5x1_ASAP7_75t_R)
+     2    1.134   12.487    9.358  342.953 ^ _1125912_/Y (NOR2x1_ASAP7_75t_R)
+     3    1.856   16.497   23.101  366.054 ^ _1125913_/Y (AO32x1_ASAP7_75t_R)
+     7    4.764   18.180   23.081  389.136 ^ _1125914_/Y (AND2x2_ASAP7_75t_R)
+     1    0.621    7.410   23.210  412.346 ^ _1522353_/Y (OA31x2_ASAP7_75t_R)
+                   7.410    0.000  412.346 ^ g_bank[1].u_bank.u_bank_s0.u_book.book_valid_q$_SDFF_PP0_/D (DFFHQNx1_ASAP7_75t_R)
+                                   412.346   data arrival time
+
+                   0.000  240.000  240.000   clock clk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                                   228.000 ^ g_bank[1].u_bank.u_bank_s0.u_book.book_valid_q$_SDFF_PP0_/CLK (DFFHQNx1_ASAP7_75t_R)
+                          -15.149  212.851   library setup time
+                                   212.851   data required time
+---------------------------------------------------------------------------------
+                                   212.851   data required time
+                                  -412.346   data arrival time
+---------------------------------------------------------------------------------
+                                  -199.495   slack (VIOLATED)
+
+
+Startpoint: cpu_request_addr_1[11] (input port clocked by clk)
+Endpoint: g_bank[1].u_bank.u_bank_s0.book_set_q[0]$_DFF_P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     1    0.577    0.000    0.000    0.000 ^ cpu_request_addr_1[11] (in)
+     8    8.082   26.758   20.837   20.837 ^ _0855556_/Y (BUFx2_ASAP7_75t_R)
+    10    9.841   32.182   30.290   51.127 ^ _0855619_/Y (BUFx2_ASAP7_75t_R)
+    10   10.043   32.875   31.608   82.735 ^ _0855620_/Y (BUFx2_ASAP7_75t_R)
+    10   10.150   33.197   31.886  114.622 ^ _0855621_/Y (BUFx2_ASAP7_75t_R)
+     1    0.601    6.922   23.358  137.980 v _1115556_/Y (XOR2x2_ASAP7_75t_R)
+     3    1.734   11.090   14.870  152.850 v _1115563_/Y (AND4x1_ASAP7_75t_R)
+     1    0.612    9.347   25.668  178.518 v _1124100_/Y (OR4x1_ASAP7_75t_R)
+     6    4.489   28.283   37.795  216.312 v _1124102_/Y (OR4x1_ASAP7_75t_R)
+     1    0.633   14.075   13.710  230.022 ^ _1124171_/Y (NAND2x1_ASAP7_75t_R)
+     1    0.577    7.083   12.939  242.961 ^ _1124172_/Y (OR3x1_ASAP7_75t_R)
+     9    9.877   32.029   25.434  268.395 ^ _1124173_/Y (BUFx2_ASAP7_75t_R)
+    10    5.813   36.503   27.597  295.992 v _1125908_/Y (NOR2x1_ASAP7_75t_R)
+     1    1.102   13.742   37.603  333.595 v _1125911_/Y (OR5x1_ASAP7_75t_R)
+     2    1.134   12.487    9.358  342.953 ^ _1125912_/Y (NOR2x1_ASAP7_75t_R)
+     3    1.856   16.497   23.101  366.054 ^ _1125913_/Y (AO32x1_ASAP7_75t_R)
+     7    4.764   18.180   23.081  389.136 ^ _1125914_/Y (AND2x2_ASAP7_75t_R)
+     1    0.621    7.522   15.231  404.367 ^ _1126138_/Y (AO21x1_ASAP7_75t_R)
+                   7.522    0.000  404.367 ^ g_bank[1].u_bank.u_bank_s0.book_set_q[0]$_DFF_P_/D (DFFHQNx1_ASAP7_75t_R)
+                                   404.367   data arrival time
+
+                   0.000  240.000  240.000   clock clk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                                   228.000 ^ g_bank[1].u_bank.u_bank_s0.book_set_q[0]$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+                          -15.161  212.839   library setup time
+                                   212.839   data required time
+---------------------------------------------------------------------------------
+                                   212.839   data required time
+                                  -404.367   data arrival time
+---------------------------------------------------------------------------------
+                                  -191.528   slack (VIOLATED)
+
+
+Startpoint: cpu_request_addr_1[11] (input port clocked by clk)
+Endpoint: g_bank[1].u_bank.u_bank_s0.book_set_q[1]$_DFF_P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     1    0.577    0.000    0.000    0.000 ^ cpu_request_addr_1[11] (in)
+     8    8.082   26.758   20.837   20.837 ^ _0855556_/Y (BUFx2_ASAP7_75t_R)
+    10    9.841   32.182   30.290   51.127 ^ _0855619_/Y (BUFx2_ASAP7_75t_R)
+    10   10.043   32.875   31.608   82.735 ^ _0855620_/Y (BUFx2_ASAP7_75t_R)
+    10   10.150   33.197   31.886  114.622 ^ _0855621_/Y (BUFx2_ASAP7_75t_R)
+     1    0.601    6.922   23.358  137.980 v _1115556_/Y (XOR2x2_ASAP7_75t_R)
+     3    1.734   11.090   14.870  152.850 v _1115563_/Y (AND4x1_ASAP7_75t_R)
+     1    0.612    9.347   25.668  178.518 v _1124100_/Y (OR4x1_ASAP7_75t_R)
+     6    4.489   28.283   37.795  216.312 v _1124102_/Y (OR4x1_ASAP7_75t_R)
+     1    0.633   14.075   13.710  230.022 ^ _1124171_/Y (NAND2x1_ASAP7_75t_R)
+     1    0.577    7.083   12.939  242.961 ^ _1124172_/Y (OR3x1_ASAP7_75t_R)
+     9    9.877   32.029   25.434  268.395 ^ _1124173_/Y (BUFx2_ASAP7_75t_R)
+    10    5.813   36.503   27.597  295.992 v _1125908_/Y (NOR2x1_ASAP7_75t_R)
+     1    1.102   13.742   37.603  333.595 v _1125911_/Y (OR5x1_ASAP7_75t_R)
+     2    1.134   12.487    9.358  342.953 ^ _1125912_/Y (NOR2x1_ASAP7_75t_R)
+     3    1.856   16.497   23.101  366.054 ^ _1125913_/Y (AO32x1_ASAP7_75t_R)
+     7    4.764   18.180   23.081  389.136 ^ _1125914_/Y (AND2x2_ASAP7_75t_R)
+     1    0.621    7.522   15.231  404.367 ^ _1126107_/Y (AO21x1_ASAP7_75t_R)
+                   7.522    0.000  404.367 ^ g_bank[1].u_bank.u_bank_s0.book_set_q[1]$_DFF_P_/D (DFFHQNx1_ASAP7_75t_R)
+                                   404.367   data arrival time
+
+                   0.000  240.000  240.000   clock clk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                                   228.000 ^ g_bank[1].u_bank.u_bank_s0.book_set_q[1]$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+                          -15.161  212.839   library setup time
+                                   212.839   data required time
+---------------------------------------------------------------------------------
+                                   212.839   data required time
+                                  -404.367   data arrival time
+---------------------------------------------------------------------------------
+                                  -191.528   slack (VIOLATED)
+
+
+Startpoint: cpu_request_addr_1[11] (input port clocked by clk)
+Endpoint: g_bank[1].u_bank.u_bank_s0.book_set_q[2]$_DFF_P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     1    0.577    0.000    0.000    0.000 ^ cpu_request_addr_1[11] (in)
+     8    8.082   26.758   20.837   20.837 ^ _0855556_/Y (BUFx2_ASAP7_75t_R)
+    10    9.841   32.182   30.290   51.127 ^ _0855619_/Y (BUFx2_ASAP7_75t_R)
+    10   10.043   32.875   31.608   82.735 ^ _0855620_/Y (BUFx2_ASAP7_75t_R)
+    10   10.150   33.197   31.886  114.622 ^ _0855621_/Y (BUFx2_ASAP7_75t_R)
+     1    0.601    6.922   23.358  137.980 v _1115556_/Y (XOR2x2_ASAP7_75t_R)
+     3    1.734   11.090   14.870  152.850 v _1115563_/Y (AND4x1_ASAP7_75t_R)
+     1    0.612    9.347   25.668  178.518 v _1124100_/Y (OR4x1_ASAP7_75t_R)
+     6    4.489   28.283   37.795  216.312 v _1124102_/Y (OR4x1_ASAP7_75t_R)
+     1    0.633   14.075   13.710  230.022 ^ _1124171_/Y (NAND2x1_ASAP7_75t_R)
+     1    0.577    7.083   12.939  242.961 ^ _1124172_/Y (OR3x1_ASAP7_75t_R)
+     9    9.877   32.029   25.434  268.395 ^ _1124173_/Y (BUFx2_ASAP7_75t_R)
+    10    5.813   36.503   27.597  295.992 v _1125908_/Y (NOR2x1_ASAP7_75t_R)
+     1    1.102   13.742   37.603  333.595 v _1125911_/Y (OR5x1_ASAP7_75t_R)
+     2    1.134   12.487    9.358  342.953 ^ _1125912_/Y (NOR2x1_ASAP7_75t_R)
+     3    1.856   16.497   23.101  366.054 ^ _1125913_/Y (AO32x1_ASAP7_75t_R)
+     7    4.764   18.180   23.081  389.136 ^ _1125914_/Y (AND2x2_ASAP7_75t_R)
+     1    0.621    7.522   15.231  404.367 ^ _1126075_/Y (AO21x1_ASAP7_75t_R)
+                   7.522    0.000  404.367 ^ g_bank[1].u_bank.u_bank_s0.book_set_q[2]$_DFF_P_/D (DFFHQNx1_ASAP7_75t_R)
+                                   404.367   data arrival time
+
+                   0.000  240.000  240.000   clock clk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                                   228.000 ^ g_bank[1].u_bank.u_bank_s0.book_set_q[2]$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+                          -15.161  212.839   library setup time
+                                   212.839   data required time
+---------------------------------------------------------------------------------
+                                   212.839   data required time
+                                  -404.367   data arrival time
+---------------------------------------------------------------------------------
+                                  -191.528   slack (VIOLATED)
+
+
+Startpoint: cpu_request_addr_1[11] (input port clocked by clk)
+Endpoint: g_bank[1].u_bank.u_bank_s0.book_set_q[3]$_DFF_P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     1    0.577    0.000    0.000    0.000 ^ cpu_request_addr_1[11] (in)
+     8    8.082   26.758   20.837   20.837 ^ _0855556_/Y (BUFx2_ASAP7_75t_R)
+    10    9.841   32.182   30.290   51.127 ^ _0855619_/Y (BUFx2_ASAP7_75t_R)
+    10   10.043   32.875   31.608   82.735 ^ _0855620_/Y (BUFx2_ASAP7_75t_R)
+    10   10.150   33.197   31.886  114.622 ^ _0855621_/Y (BUFx2_ASAP7_75t_R)
+     1    0.601    6.922   23.358  137.980 v _1115556_/Y (XOR2x2_ASAP7_75t_R)
+     3    1.734   11.090   14.870  152.850 v _1115563_/Y (AND4x1_ASAP7_75t_R)
+     1    0.612    9.347   25.668  178.518 v _1124100_/Y (OR4x1_ASAP7_75t_R)
+     6    4.489   28.283   37.795  216.312 v _1124102_/Y (OR4x1_ASAP7_75t_R)
+     1    0.633   14.075   13.710  230.022 ^ _1124171_/Y (NAND2x1_ASAP7_75t_R)
+     1    0.577    7.083   12.939  242.961 ^ _1124172_/Y (OR3x1_ASAP7_75t_R)
+     9    9.877   32.029   25.434  268.395 ^ _1124173_/Y (BUFx2_ASAP7_75t_R)
+    10    5.813   36.503   27.597  295.992 v _1125908_/Y (NOR2x1_ASAP7_75t_R)
+     1    1.102   13.742   37.603  333.595 v _1125911_/Y (OR5x1_ASAP7_75t_R)
+     2    1.134   12.487    9.358  342.953 ^ _1125912_/Y (NOR2x1_ASAP7_75t_R)
+     3    1.856   16.497   23.101  366.054 ^ _1125913_/Y (AO32x1_ASAP7_75t_R)
+     7    4.764   18.180   23.081  389.136 ^ _1125914_/Y (AND2x2_ASAP7_75t_R)
+     1    0.621    7.522   15.231  404.367 ^ _1126036_/Y (AO21x1_ASAP7_75t_R)
+                   7.522    0.000  404.367 ^ g_bank[1].u_bank.u_bank_s0.book_set_q[3]$_DFF_P_/D (DFFHQNx1_ASAP7_75t_R)
+                                   404.367   data arrival time
+
+                   0.000  240.000  240.000   clock clk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                                   228.000 ^ g_bank[1].u_bank.u_bank_s0.book_set_q[3]$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+                          -15.161  212.839   library setup time
+                                   212.839   data required time
+---------------------------------------------------------------------------------
+                                   212.839   data required time
+                                  -404.367   data arrival time
+---------------------------------------------------------------------------------
+                                  -191.528   slack (VIOLATED)
+
+
+Startpoint: cpu_request_addr_1[11] (input port clocked by clk)
+Endpoint: g_bank[1].u_bank.u_bank_s0.book_set_q[4]$_DFF_P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                            0.000    0.000 ^ input external delay
+     1    0.577    0.000    0.000    0.000 ^ cpu_request_addr_1[11] (in)
+     8    8.082   26.758   20.837   20.837 ^ _0855556_/Y (BUFx2_ASAP7_75t_R)
+    10    9.841   32.182   30.290   51.127 ^ _0855619_/Y (BUFx2_ASAP7_75t_R)
+    10   10.043   32.875   31.608   82.735 ^ _0855620_/Y (BUFx2_ASAP7_75t_R)
+    10   10.150   33.197   31.886  114.622 ^ _0855621_/Y (BUFx2_ASAP7_75t_R)
+     1    0.601    6.922   23.358  137.980 v _1115556_/Y (XOR2x2_ASAP7_75t_R)
+     3    1.734   11.090   14.870  152.850 v _1115563_/Y (AND4x1_ASAP7_75t_R)
+     1    0.612    9.347   25.668  178.518 v _1124100_/Y (OR4x1_ASAP7_75t_R)
+     6    4.489   28.283   37.795  216.312 v _1124102_/Y (OR4x1_ASAP7_75t_R)
+     1    0.633   14.075   13.710  230.022 ^ _1124171_/Y (NAND2x1_ASAP7_75t_R)
+     1    0.577    7.083   12.939  242.961 ^ _1124172_/Y (OR3x1_ASAP7_75t_R)
+     9    9.877   32.029   25.434  268.395 ^ _1124173_/Y (BUFx2_ASAP7_75t_R)
+    10    5.813   36.503   27.597  295.992 v _1125908_/Y (NOR2x1_ASAP7_75t_R)
+     1    1.102   13.742   37.603  333.595 v _1125911_/Y (OR5x1_ASAP7_75t_R)
+     2    1.134   12.487    9.358  342.953 ^ _1125912_/Y (NOR2x1_ASAP7_75t_R)
+     3    1.856   16.497   23.101  366.054 ^ _1125913_/Y (AO32x1_ASAP7_75t_R)
+     7    4.764   18.180   23.081  389.136 ^ _1125914_/Y (AND2x2_ASAP7_75t_R)
+     1    0.621    7.522   15.231  404.367 ^ _1126002_/Y (AO21x1_ASAP7_75t_R)
+                   7.522    0.000  404.367 ^ g_bank[1].u_bank.u_bank_s0.book_set_q[4]$_DFF_P_/D (DFFHQNx1_ASAP7_75t_R)
+                                   404.367   data arrival time
+
+                   0.000  240.000  240.000   clock clk (rise edge)
+                            0.000  240.000   clock network delay (ideal)
+                          -12.000  228.000   clock uncertainty
+                            0.000  228.000   clock reconvergence pessimism
+                                   228.000 ^ g_bank[1].u_bank.u_bank_s0.book_set_q[4]$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+                          -15.161  212.839   library setup time
+                                   212.839   data required time
+---------------------------------------------------------------------------------
+                                   212.839   data required time
+                                  -404.367   data arrival time
+---------------------------------------------------------------------------------
+                                  -191.528   slack (VIOLATED)
+
+
