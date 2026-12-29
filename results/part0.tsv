@@ -1,0 +1,11 @@
+PASS	0	tb_vc_insert_exclusion	ok
+PASS	1	tb_ports_amo -d NLR=150 -d NOPS=3000 -d SEED=303 -d TINY	ok
+PASS	1	tb_s0_sameset -d NPAIRS=16 -d SEED=44	ok
+PASS	1	tb_s0_sameset -d NPAIRS=160 -d SEED=909 -d TINY	ok
+PASS	11	tb_ports_coh -d MAINT -d NOPS=1200 -d SEED=10	ok
+PASS	2	tb_ports_vpu -d NOPS=2500 -d SEED=8 -d TINY -d VPU=60	ok
+PASS	2	tb_s0_credit -d SEED=21 -d TBP_SHARED=50 -d TINY	ok
+PASS	2	tb_tracker -d CB7_COUNT -d NOPS=300	ok
+PASS	23	tb_s0_stress -d NOPS=7000 -d SEED=16 -d TINY	ok
+PASS	28	tb_stress +LOOPS=2 +SEED=200 +SHARED_PCT=0	ok
+PASS	51	tb_stress +LOOPS=5 +SEED=1	ok

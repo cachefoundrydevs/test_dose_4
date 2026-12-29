@@ -1,0 +1,19 @@
+case selected at run time: TC146
+=== TC146: every port ready 1 cycle in 6 - 11 at its own phase, misses and hits (cycle 25) ===
+SLOW 4325000: port 0 idx 0 kind 0 @000000000001f828 took 405 cycles (sent at cycle 27)
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+progress: TC146 cycle 5000, 510 sent, 510 answered, idle
+  ok: memory equals the reference: after the final flush
+CASE TC146 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 510 requests (LD 285, ST 116, LR 0, SC 0, AMO 21), 510 answered; max latency per port: P0 405 P1 249 P2 321 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 1 0 6 36 116 253 10
+VPU: 52 vector loads, 36 vector stores, 88 answered; latency max 321, mean 101, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_order (510 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 53us; walltime 4.084 s; speed 12.933 us/s
+- Verilator: cpu 4.076 s on 1 threads; allocated 17 MB

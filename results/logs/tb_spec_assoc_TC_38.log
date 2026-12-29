@@ -1,0 +1,32 @@
+case selected at run time: TC38
+=== TC38: random traffic, random answer back-pressure (cycle 25) ===
+SLOW 4595000: port 0 idx 4 kind 0 @0000000000027568 took 429 cycles (sent at cycle 30)
+SLOW 4955000: port 1 idx 5 kind 0 @000000000001724e took 463 cycles (sent at cycle 32)
+SLOW 5055000: port 0 idx 5 kind 0 @000000000001724d took 472 cycles (sent at cycle 33)
+SLOW 5705000: port 0 idx 3 kind 0 @0000000000037518 took 541 cycles (sent at cycle 29)
+SLOW 5895000: port 0 idx 6 kind 0 @000000000001752c took 555 cycles (sent at cycle 34)
+SLOW 7005000: port 1 idx 7 kind 0 @00000000000374f8 took 460 cycles (sent at cycle 240)
+SLOW 7165000: port 1 idx 6 kind 0 @00000000000172b4 took 683 cycles (sent at cycle 33)
+SLOW 7355000: port 0 idx 1 kind 0 @000000000002721a took 543 cycles (sent at cycle 192)
+SLOW 7745000: port 0 idx 7 kind 0 @0000000000017346 took 412 cycles (sent at cycle 362)
+SLOW 7915000: port 0 idx 2 kind 0 @00000000000075a8 took 502 cycles (sent at cycle 289)
+SLOW 8465000: port 2 idx 3 kind 1 @0000000000027270 took 500 cycles (sent at cycle 346)
+SLOW 9605000: port 2 idx 1 kind 1 @00000000000133a0 took 490 cycles (sent at cycle 470)
+SLOW 11305000: port 0 idx 4 kind 0 @00000000000135e4 took 670 cycles (sent at cycle 460)
+SLOW 11675000: port 1 idx 2 kind 0 @00000000000133e8 took 1140 cycles (sent at cycle 27)
+SLOW 12025000: port 1 idx 0 kind 0 @000000000000b3b0 took 579 cycles (sent at cycle 623)
+SLOW 12225000: port 2 idx 2 kind 1 @00000000000073e4 took 780 cycles (sent at cycle 442)
+SLOW 12315000: port 1 idx 1 kind 0 @00000000000073de took 511 cycles (sent at cycle 720)
+SLOW 14445000: port 1 idx 3 kind 0 @00000000000074a8 took 1415 cycles (sent at cycle 29)
+SLOW 14555000: port 0 idx 7 kind 0 @00000000000074a4 took 680 cycles (sent at cycle 775)
+SLOW 14565000: port 0 idx 5 kind 0 @0000000000007482 took 644 cycles (sent at cycle 812)
+  ok: memory equals the reference: TC38: after the flush
+CASE TC38 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 800 requests (LD 547, ST 253, LR 0, SC 0, AMO 0), 800 answered; max latency per port: P0 680 P1 1415 P2 780 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 108 74 71 103 143 102 147 52
+TEST PASSED: tb_spec_assoc (800 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 41us; walltime 2.216 s; speed 18.411 us/s
+- Verilator: cpu 2.211 s on 1 threads; allocated 16 MB

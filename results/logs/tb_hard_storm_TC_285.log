@@ -1,0 +1,18 @@
+case selected at run time: TC285
+=== TC285: true sharing: 2 lines, all ports, all kinds (cycle 25) ===
+progress: TC285 cycle 5000, 1434 sent, 1422 answered, requests outstanding
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC285 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 1440 requests (LD 722, ST 245, LR 0, SC 0, AMO 114), 1440 answered; max latency per port: P0 98 P1 99 P2 104 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 1072 9 0
+VPU: 198 vector loads, 161 vector stores, 359 answered; latency max 107, mean 40, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_storm (1440 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 66us; walltime 5.005 s; speed 13.098 us/s
+- Verilator: cpu 5.000 s on 1 threads; allocated 18 MB

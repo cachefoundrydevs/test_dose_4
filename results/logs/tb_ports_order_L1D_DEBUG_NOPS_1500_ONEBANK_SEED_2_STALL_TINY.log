@@ -1,0 +1,19 @@
+=== D1 (CC-4): a store waits in its port line, a younger load of the same bytes on another port ===
+  ok: D1 the younger load (P1) returns the store data of P2
+=== D2 (CC-5): a load waits, a younger store to the same bytes on another port ===
+  ok: D2 the older load (P1) returns the OLD data, not the younger store's
+  ok: D2 a later load sees the store
+=== D3: byte stores of different sizes to one word from the store port P2, one after the other ===
+  ok: D3 the bytes are merged in send order (CCCCDDDD AAAA BB 44)
+SLOW 72965000: port 2 idx 4 kind 1 @0000000000000172 took 415 cycles (sent at cycle 6881)
+random part done: 1514 requests
+memory matches the reference after clean
+memory matches the reference after flush
+coverage: read-after-write across ports 1446, write-after-read 1366, write-after-write 0, seated from a line 1907
+stats: 2514 requests (LD 1704, ST 810, LR 0, SC 0, AMO 0), 2514 answered; max latency per port: P0 321 P1 349 P2 415 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 91 21 36 24 46 430 1786 80
+TEST PASSED: tb_ports_order (2514 requests, seed 2)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 226us; walltime 7.507 s; speed 30.044 us/s
+- Verilator: cpu 7.498 s on 1 threads; allocated 14 MB

@@ -1,0 +1,19 @@
+case selected at run time: TC131
+=== TC131: snoop swept over the refill that pushes the same line into the VC (cycle 25) ===
+progress: TC131 cycle 5000, 225 sent, 224 answered, requests outstanding
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+progress: TC131 cycle 10000, 360 sent, 360 answered, idle
+  ok: memory equals the reference: after the final flush
+CASE TC131 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 360 requests (LD 200, ST 160, LR 0, SC 0, AMO 0), 360 answered; max latency per port: P0 48 P1 110 P2 74 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 82 37 37 14 7 181 2 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_snoop (360 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 104us; walltime 6.396 s; speed 16.196 us/s
+- Verilator: cpu 6.388 s on 1 threads; allocated 16 MB

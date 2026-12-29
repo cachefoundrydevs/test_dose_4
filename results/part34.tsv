@@ -1,0 +1,31 @@
+PASS	0	tb_s0_replay -d NCYC=600 -d SEED=21 -d TINY	ok
+PASS	1	tb_evict -d L1D_SINGLE_PORT_TOP	ok
+PASS	1	tb_l1d_atomic -d L1D_DEBUG	ok
+PASS	1	tb_ports_vpu -d L1D_DEBUG -d NOPS=2000 -d SEED=3 -d TINY	ok
+PASS	13	tb_s0_stress -d SEED=1 -d TINY	ok
+PASS	2	tb_hard_mix +TC=687	ok
+PASS	2	tb_hard_mix +TC=688	ok
+PASS	2	tb_hard_mix +TC=691	ok
+PASS	2	tb_l1d_coh -d NOPS=2000 -d SEED=2 -d TINY	ok
+PASS	2	tb_s0_replay -d NCYC=1200 -d SEED=4	ok
+PASS	2	tb_s0_sameset	ok
+PASS	23	tb_l1d_random -d L1D_SINGLE_PORT_TOP -d NOPS=10000 -d SEED=8	ok
+PASS	3	tb_hard_mix +TC=673	ok
+PASS	3	tb_hard_mix +TC=675	ok
+PASS	3	tb_hard_mix +TC=679	ok
+PASS	3	tb_hard_mix +TC=681	ok
+PASS	3	tb_hard_mix +TC=682	ok
+PASS	3	tb_hard_mix +TC=685	ok
+PASS	4	tb_hard_mix +TC=684	ok
+PASS	4	tb_hard_mix +TC=689	ok
+PASS	4	tb_hard_mix +TC=690	ok
+PASS	4	tb_hard_mix +TC=692	ok
+PASS	5	tb_hard_mix +TC=676	ok
+PASS	5	tb_hard_mix +TC=677	ok
+PASS	5	tb_hard_mix +TC=678	ok
+PASS	6	tb_hard_mix +TC=683	ok
+PASS	6	tb_hard_mix +TC=686	ok
+PASS	7	tb_hard_mix +TC=674	ok
+PASS	7	tb_hard_mix +TC=680	ok
+PASS	7	tb_ports -d L1D_DEBUG -d NOPS=100 -d SEED=5	ok
+PASS	7	tb_s0_credit -d PHASE=2000 -d SEED=99	ok

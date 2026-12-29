@@ -1,0 +1,20 @@
+case selected at run time: TC279
+=== TC279: one vector store fails in every bank, vector traffic goes on (cycle 25) ===
+  ok: no slot is lost
+SLOW 7075000: port 1 idx 7 kind 0 @00000000000186c8 took 466 cycles (sent at cycle 241)
+SLOW 8615000: VPU idx 5 store @000000000000c640 took 621 cycles
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC279 PASS
+  ok: the injected bus error set mem_err
+spec cases: 1 run, 1 passed, 0 failed
+stats: 694 requests (LD 362, ST 159, LR 0, SC 0, AMO 22), 694 answered; max latency per port: P0 360 P1 466 P2 351 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 83 32 14 45 109 180 60 20
+VPU: 26 vector loads, 125 vector stores, 151 answered; latency max 621, mean 50, 18 answers in exactly 4 cycles
+TEST PASSED: tb_hard_buserr (694 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 34us; walltime 3.248 s; speed 10.448 us/s
+- Verilator: cpu 3.233 s on 1 threads; allocated 17 MB

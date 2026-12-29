@@ -1,0 +1,14 @@
+case selected at run time: TC98
+=== TC98: all four ports on one bank: none starved (cycle 25) ===
+  answers: P0 51, P1 50, P2 50, vector 50
+  ok: TC98: every port got at least 10 answers
+CASE TC98 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 205 requests (LD 105, ST 50, LR 0, SC 0, AMO 0), 205 answered; max latency per port: P0 44 P1 61 P2 90 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 1 0 1 84 7 55 7 0
+VPU: 50 vector loads, 0 vector stores, 50 answered; latency max 48, mean 10, 0 answers in exactly 4 cycles
+TEST PASSED: tb_spec_vpu (205 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 7us; walltime 0.378 s; speed 18.471 us/s
+- Verilator: cpu 0.377 s on 1 threads; allocated 16 MB

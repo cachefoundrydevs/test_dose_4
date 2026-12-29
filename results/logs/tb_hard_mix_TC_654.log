@@ -1,0 +1,20 @@
+case selected at run time: TC654
+=== TC654: random mix 3, seed 5179026 (cycle 25) ===
+SLOW 10685000: port 2 idx 5 kind 1 @000000000000aaf0 took 408 cycles (sent at cycle 660)
+SLOW 10785000: VPU idx 4  load @000000000000aac0 took 416 cycles
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+progress: TC654 cycle 5000, 844 sent, 844 answered, idle
+  ok: memory equals the reference: after the final flush
+CASE TC654 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 844 requests (LD 429, ST 161, LR 0, SC 0, AMO 46), 844 answered; max latency per port: P0 316 P1 362 P2 408 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 42 9 3 43 106 229 180 24
+VPU: 116 vector loads, 92 vector stores, 208 answered; latency max 416, mean 64, 39 answers in exactly 4 cycles
+TEST PASSED: tb_hard_mix (844 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 55us; walltime 4.805 s; speed 11.529 us/s
+- Verilator: cpu 4.691 s on 1 threads; allocated 16 MB

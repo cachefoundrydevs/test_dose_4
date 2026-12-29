@@ -1,0 +1,15 @@
+case selected at run time: TC55
+=== TC55: LR A, LR B: SC B succeeds, SC A fails (cycle 25) ===
+  SC succeeded: TC55: SC B (the newest LR) succeeds
+  ok: TC55: SC B (the newest LR) succeeds
+  SC failed: TC55: SC A (reservation moved) fails
+  ok: TC55: SC A (reservation moved) fails
+CASE TC55 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 6 requests (LD 2, ST 0, LR 2, SC 2, AMO 0), 6 answered; max latency per port: P0 34 P1 4 P2 4 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 4 0 0 0 0 2 0 0
+TEST PASSED: tb_spec_atomic (6 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 1us; walltime 0.090 s; speed 12.500 us/s
+- Verilator: cpu 0.089 s on 1 threads; allocated 16 MB

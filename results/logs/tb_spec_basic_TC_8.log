@@ -1,0 +1,20 @@
+case selected at run time: TC8
+=== TC8: store, then loads of its bytes 1, 2, 3 cycles on (cycle 25) ===
+  gap 1: store 4, loads 9 and 8 cycles
+  ok: TC8: both loads return the stored value
+  ok: TC8: same line answered in arrival order
+  gap 2: store 4, loads 9 and 7 cycles
+  ok: TC8: both loads return the stored value
+  ok: TC8: same line answered in arrival order
+  gap 3: store 4, loads 9 and 6 cycles
+  ok: TC8: both loads return the stored value
+  ok: TC8: same line answered in arrival order
+CASE TC8 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 10 requests (LD 7, ST 3, LR 0, SC 0, AMO 0), 10 answered; max latency per port: P0 34 P1 8 P2 4 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 3 0 2 4 0 1 0 0
+TEST PASSED: tb_spec_basic (10 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 2us; walltime 0.137 s; speed 15.361 us/s
+- Verilator: cpu 0.136 s on 1 threads; allocated 16 MB

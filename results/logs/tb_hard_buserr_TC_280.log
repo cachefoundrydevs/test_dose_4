@@ -1,0 +1,38 @@
+case selected at run time: TC280
+=== TC280: random traffic in which 4 read-only lines always fail (cycle 25) ===
+SLOW 4745000: VPU idx 0  load @0000000000014800 took 428 cycles
+SLOW 5055000: port 0 idx 6 kind 0 @0000000000004882 took 465 cycles (sent at cycle 40)
+SLOW 5235000: port 0 idx 4 kind 0 @00000000000188ae took 429 cycles (sent at cycle 94)
+SLOW 5515000: VPU idx 2  load @000000000001c940 took 483 cycles
+SLOW 5995000: port 2 idx 1 kind 1 @00000000000109b9 took 469 cycles (sent at cycle 130)
+SLOW 6165000: port 1 idx 2 kind 0 @00000000000189c8 took 585 cycles (sent at cycle 31)
+SLOW 6265000: VPU idx 4  load @00000000000189c0 took 547 cycles
+SLOW 6705000: port 0 idx 1 kind 0 @0000000000024900 took 644 cycles (sent at cycle 26)
+SLOW 6895000: port 0 idx 3 kind 0 @00000000000a0820 took 412 cycles (sent at cycle 277)
+SLOW 7125000: port 0 idx 0 kind 0 @0000000000008870 took 406 cycles (sent at cycle 306)
+SLOW 7465000: port 1 idx 0 kind 0 @000000000001880c took 541 cycles (sent at cycle 205)
+SLOW 7725000: VPU idx 6  load @000000000001c9c0 took 683 cycles
+SLOW 8025000: port 0 idx 5 kind 0 @000000000002482c took 430 cycles (sent at cycle 372)
+SLOW 8205000: port 0 idx 7 kind 0 @0000000000014986 took 779 cycles (sent at cycle 41)
+SLOW 8965000: port 2 idx 5 kind 1 @000000000001c848 took 675 cycles (sent at cycle 221)
+SLOW 9865000: port 0 idx 2 kind 0 @00000000000a0ab0 took 403 cycles (sent at cycle 583)
+SLOW 10335000: VPU idx 3  load @0000000000014940 took 959 cycles
+SLOW 10705000: VPU idx 0  load @000000000000c8c0 took 583 cycles
+SLOW 10755000: VPU idx 5 store @00000000000048c0 took 524 cycles
+SLOW 10985000: port 1 idx 5 kind 0 @000000000000c884 took 1062 cycles (sent at cycle 36)
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+progress: TC280 cycle 5000, 521 sent, 521 answered, idle
+  ok: memory equals the reference: after the final flush
+CASE TC280 PASS
+  ok: the injected bus error set mem_err
+spec cases: 1 run, 1 passed, 0 failed
+stats: 521 requests (LD 263, ST 117, LR 0, SC 0, AMO 19), 521 answered; max latency per port: P0 977 P1 1062 P2 992 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 57 10 3 9 36 31 131 122
+VPU: 65 vector loads, 57 vector stores, 122 answered; latency max 959, mean 170, 25 answers in exactly 4 cycles
+TEST PASSED: tb_hard_buserr (521 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 56us; walltime 4.890 s; speed 11.394 us/s
+- Verilator: cpu 4.885 s on 1 threads; allocated 17 MB

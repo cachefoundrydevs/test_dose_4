@@ -1,0 +1,28 @@
+case selected at run time: TC95
+=== TC95: prefetch invisible: a walk with stores (cycle 25) ===
+SLOW 19335000: port 0 idx 6 kind 0 @0000000000070308 took 413 cycles (sent at cycle 1520)
+SLOW 21765000: port 1 idx 0 kind 0 @0000000000070048 took 662 cycles (sent at cycle 1514)
+SLOW 22295000: port 2 idx 4 kind 1 @00000000000704d0 took 681 cycles (sent at cycle 1548)
+SLOW 22395000: port 1 idx 7 kind 0 @00000000000704c8 took 589 cycles (sent at cycle 1650)
+SLOW 23625000: port 0 idx 6 kind 0 @0000000000070908 took 401 cycles (sent at cycle 1961)
+SLOW 23815000: port 1 idx 4 kind 0 @0000000000070248 took 863 cycles (sent at cycle 1518)
+SLOW 24715000: port 0 idx 5 kind 0 @0000000000070888 took 545 cycles (sent at cycle 1926)
+SLOW 24885000: port 1 idx 1 kind 0 @0000000000070448 took 875 cycles (sent at cycle 1613)
+SLOW 25555000: port 2 idx 0 kind 1 @00000000000709d0 took 594 cycles (sent at cycle 1961)
+SLOW 25605000: port 1 idx 5 kind 0 @00000000000709c8 took 591 cycles (sent at cycle 1969)
+SLOW 25905000: port 2 idx 1 kind 1 @0000000000070ad0 took 602 cycles (sent at cycle 1988)
+SLOW 25955000: port 1 idx 2 kind 0 @0000000000070ac8 took 549 cycles (sent at cycle 2046)
+SLOW 26015000: port 0 idx 2 kind 0 @0000000000070a08 took 613 cycles (sent at cycle 1988)
+SLOW 26405000: port 0 idx 3 kind 0 @0000000000070a88 took 613 cycles (sent at cycle 2027)
+SLOW 27065000: port 0 idx 0 kind 0 @0000000000070d08 took 458 cycles (sent at cycle 2248)
+  ok: memory equals the reference: TC95: after the flush
+CASE TC95 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 80 requests (LD 64, ST 16, LR 0, SC 0, AMO 0), 80 answered; max latency per port: P0 613 P1 875 P2 681 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 1 1 0 0 0 5 49 24
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_spec_vpu (80 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 40us; walltime 2.656 s; speed 15.106 us/s
+- Verilator: cpu 2.652 s on 1 threads; allocated 16 MB

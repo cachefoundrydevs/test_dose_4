@@ -1,0 +1,23 @@
+case selected at run time: TC24
+=== TC24: victim-cache store hit: no L2, faster than miss (cycle 25) ===
+  store 0: 14 cycles (miss 37)
+  ok: TC24: store to a cached / VC line beats a miss
+  store 1: 4 cycles (miss 37)
+  ok: TC24: store to a cached / VC line beats a miss
+  store 2: 14 cycles (miss 37)
+  ok: TC24: store to a cached / VC line beats a miss
+  store 3: 14 cycles (miss 37)
+  ok: TC24: store to a cached / VC line beats a miss
+  store 4: 14 cycles (miss 37)
+  ok: TC24: store to a cached / VC line beats a miss
+  ok: TC24: no L2 read for the five lines
+  ok: memory equals the reference: TC24: after the flush
+CASE TC24 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 11 requests (LD 6, ST 5, LR 0, SC 0, AMO 0), 11 answered; max latency per port: P0 39 P1 38 P2 14 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 1 0 0 0 4 6 0 0
+TEST PASSED: tb_spec_assoc (11 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 34us; walltime 1.886 s; speed 18.146 us/s
+- Verilator: cpu 1.878 s on 1 threads; allocated 16 MB

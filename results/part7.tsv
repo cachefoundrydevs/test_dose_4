@@ -1,0 +1,10 @@
+PASS	0	tb_vc_lookup_flags -d L1D_DEBUG -d SEED=7	ok
+PASS	1	tb_s0_replay -d NCYC=900 -d SEED=2 -d TINY	ok
+PASS	2	tb_ports_vpu -d NOPS=2000 -d SEED=12 -d SNOOP -d SNP=15 -d TINY	ok
+PASS	2	tb_s0_credit -d PHASE=900 -d SEED=7 -d TINY	ok
+PASS	2	tb_s0_sameset -d NPAIRS=128 -d SEED=111	ok
+PASS	27	tb_s0_stress -d NOPS=5500 -d SEED=77 -d TBP_SHARED=60	ok
+PASS	3	tb_ports_amo -d NLR=100 -d NOPS=1500 -d SEED=17 -d TINY	ok
+PASS	4	tb_tracker	ok
+PASS	5	tb_ports_coh -d MAINT -d MODEB -d NOPS=1000 -d SEED=23 -d TINY	ok
+PASS	71	tb_amo_stress -d STRESS_SETS=16 +LOOPS=5 +SEED=100	ok

@@ -1,0 +1,22 @@
+=== phase A: 48 directed rounds, room 1 / 2 / 3 then three arrivals in one cycle ===
+  partial allocations 27, room 1 with 2+ arrivals 22, room 2 with 3 arrivals 5
+=== phase B: random traffic to bank 2 (1000 requests) ===
+SLOW 113925000: port 2 idx 3 kind 1 @0000000000020098 took 424 cycles (sent at cycle 10968)
+SLOW 114865000: port 0 idx 5 kind 0 @0000000000018180 took 434 cycles (sent at cycle 11052)
+=== phase C: late stop, answers stalled in bursts (1000 requests) ===
+SLOW 169345000: port 0 idx 1 kind 0 @000000000001c098 took 468 cycles (sent at cycle 16466)
+memory matches the reference after flush
+coverage: skid full P0 5959 P1 5172 P2 5637, late sends 450, ring max 6, from ring 2106, replay max 8
+coverage: pipe conflicts 2, replay conflicts 1634, replay entries held 115180, replay credit stalls 22
+monitor errors: skid 0, order 0, replay 0, stage R cancel 0
+coverage bank 2: partial 28, none 22, room1+multi 22, room2+triple 6, drained 2106, drain waits 17371
+  ok: coverage: some arrivals of one cycle got an entry and the others were skidded
+  ok: coverage: two or more arrivals met a tracker with exactly 1 free entry
+  ok: coverage: a skidded request was drained into the tracker
+stats: 2272 requests (LD 1564, ST 620, LR 0, SC 0, AMO 88), 2272 answered; max latency per port: P0 468 P1 399 P2 424 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 5 1 2 22 89 349 1616 188
+TEST PASSED: tb_s0_boundary (2272 requests, seed 4)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 238us; walltime 14.115 s; speed 16.837 us/s
+- Verilator: cpu 14.109 s on 1 threads; allocated 15 MB

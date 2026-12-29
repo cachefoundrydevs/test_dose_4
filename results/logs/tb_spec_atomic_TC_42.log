@@ -1,0 +1,17 @@
+case selected at run time: TC42
+=== TC42: AMOADD.D wraps around at 64 bits (cycle 25) ===
+  ok: AMO answers the old value
+  ok: TC42: all-ones + 1 = 0
+  ok: AMO answers the old value
+  ok: TC42: 2^63 + 2^63 = 0
+  ok: AMO answers the old value
+  ok: TC42: carry from bit 31 into bit 32
+CASE TC42 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 10 requests (LD 4, ST 3, LR 0, SC 0, AMO 3), 10 answered; max latency per port: P0 34 P1 0 P2 8 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 8 0 0 1 0 1 0 0
+TEST PASSED: tb_spec_atomic (10 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 1us; walltime 0.090 s; speed 12.060 us/s
+- Verilator: cpu 0.089 s on 1 threads; allocated 16 MB

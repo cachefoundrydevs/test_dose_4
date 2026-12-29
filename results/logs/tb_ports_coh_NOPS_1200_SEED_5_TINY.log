@@ -1,0 +1,31 @@
+SLOW 4405000: port 0 idx 4 kind 0 @000000000000082c took 402 cycles (sent at cycle 38)
+SLOW 6455000: port 1 idx 4 kind 0 @0000000000001558 took 608 cycles (sent at cycle 37)
+SLOW 8775000: port 2 idx 5 kind 1 @0000000000000067 took 511 cycles (sent at cycle 366)
+SLOW 9135000: port 0 idx 5 kind 0 @000000000000184e took 420 cycles (sent at cycle 493)
+SLOW 10305000: port 1 idx 0 kind 0 @000000000000017b took 401 cycles (sent at cycle 629)
+SLOW 10375000: port 1 idx 6 kind 0 @0000000000000858 took 412 cycles (sent at cycle 625)
+SLOW 10495000: port 0 idx 3 kind 0 @0000000000000855 took 416 cycles (sent at cycle 633)
+SLOW 10645000: port 2 idx 4 kind 1 @000000000000194e took 427 cycles (sent at cycle 637)
+SLOW 14985000: port 0 idx 3 kind 0 @000000000000147c took 435 cycles (sent at cycle 1063)
+SLOW 15145000: port 2 idx 7 kind 1 @000000000000007c took 464 cycles (sent at cycle 1050)
+SLOW 16105000: port 2 idx 4 kind 1 @00000000000008ac took 472 cycles (sent at cycle 1138)
+SLOW 16205000: port 0 idx 7 kind 0 @0000000000000884 took 465 cycles (sent at cycle 1155)
+SLOW 16675000: port 2 idx 2 kind 1 @000000000000044d took 590 cycles (sent at cycle 1077)
+SLOW 16775000: port 1 idx 4 kind 0 @000000000000045c took 526 cycles (sent at cycle 1151)
+SLOW 16845000: port 2 idx 0 kind 1 @0000000000000480 took 527 cycles (sent at cycle 1157)
+SLOW 17975000: port 2 idx 3 kind 1 @0000000000000868 took 476 cycles (sent at cycle 1321)
+SLOW 18525000: port 0 idx 0 kind 0 @00000000000019c0 took 454 cycles (sent at cycle 1398)
+SLOW 18915000: port 1 idx 2 kind 0 @0000000000000c58 took 443 cycles (sent at cycle 1448)
+SLOW 22855000: port 0 idx 4 kind 0 @0000000000001443 took 465 cycles (sent at cycle 1820)
+SLOW 23265000: port 2 idx 2 kind 1 @000000000000004a took 485 cycles (sent at cycle 1841)
+random phase: 1200 requests, 0 outside writes (mode B), 0 clean / flush under load (0 started with requests outstanding)
+memory matches the reference after flush
+memory matches the reference after final flush
+snoops: 865 sent (416 invalidate), 865 answered (274 present, 87 dirty, 591 absent), 0 cancelled
+stats: 1648 requests (LD 1288, ST 335, LR 0, SC 0, AMO 25), 1648 answered; max latency per port: P0 802 P1 782 P2 656 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 113 70 63 26 70 260 629 417
+TEST PASSED: tb_ports_coh (1648 requests, seed 5)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 149us; walltime 5.782 s; speed 25.702 us/s
+- Verilator: cpu 5.779 s on 1 threads; allocated 14 MB

@@ -1,0 +1,21 @@
+case selected at run time: TC23
+=== TC23: victim-cache load hit within 7 cycles (cycle 25) ===
+  latency 4 (limit 7): TC23: line in cache or VC: <= 7
+  ok: TC23: line in cache or VC: <= 7
+  latency 4 (limit 7): TC23: line in cache or VC: <= 7
+  ok: TC23: line in cache or VC: <= 7
+  latency 4 (limit 7): TC23: line in cache or VC: <= 7
+  ok: TC23: line in cache or VC: <= 7
+  latency 4 (limit 7): TC23: line in cache or VC: <= 7
+  ok: TC23: line in cache or VC: <= 7
+  latency 4 (limit 7): TC23: line in cache or VC: <= 7
+  ok: TC23: line in cache or VC: <= 7
+CASE TC23 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 10 requests (LD 10, ST 0, LR 0, SC 0, AMO 0), 10 answered; max latency per port: P0 38 P1 39 P2 0 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 5 0 0 0 0 5 0 0
+TEST PASSED: tb_spec_assoc (10 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 29us; walltime 1.633 s; speed 17.995 us/s
+- Verilator: cpu 1.626 s on 1 threads; allocated 16 MB

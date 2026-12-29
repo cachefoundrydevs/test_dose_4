@@ -1,0 +1,16 @@
+case selected at run time: TC96
+=== TC96: prefetch helps: a 48-line walk mostly hits (cycle 25) ===
+  gap 12: 41 of 48 loads within LAT-1 (documents: 44 at gap 12)
+  ok: TC96: at least half of the walk was prefetched
+progress: TC96 cycle 5000, 84 sent, 83 answered, requests outstanding
+  gap 2: 29 of 48 loads within LAT-1 (documents: 44 at gap 12)
+CASE TC96 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 96 requests (LD 96, ST 0, LR 0, SC 0, AMO 0), 96 answered; max latency per port: P0 118 P1 0 P2 0 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 70 0 0 0 7 14 5 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_spec_vpu (96 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 52us; walltime 2.709 s; speed 19.256 us/s
+- Verilator: cpu 2.708 s on 1 threads; allocated 16 MB

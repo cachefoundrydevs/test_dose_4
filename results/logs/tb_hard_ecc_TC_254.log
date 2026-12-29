@@ -1,0 +1,14 @@
+case selected at run time: TC254
+=== TC254: tag bit of a dirty line wrong, then flush: written to the right address (cycle 25) ===
+  ok: memory equals the reference: after the final flush
+CASE TC254 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 4 requests (LD 0, ST 4, LR 0, SC 0, AMO 0), 4 answered; max latency per port: P0 0 P1 0 P2 36 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 4 0 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_ecc (4 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 17us; walltime 1.086 s; speed 15.617 us/s
+- Verilator: cpu 1.086 s on 1 threads; allocated 16 MB

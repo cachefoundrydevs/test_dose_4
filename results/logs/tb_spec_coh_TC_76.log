@@ -1,0 +1,20 @@
+case selected at run time: TC76
+=== TC76: snoops after a flush find nothing (cycle 25) ===
+  ok: memory equals the reference: TC76: after the flush
+  read snoop of 000000000001a580: present 0 dirty 0
+  ok: TC76: not present after the flush
+  invalidate snoop of 00000000000466c0: present 0 dirty 0
+  ok: TC76: not present after the flush
+  read snoop of 000000000002a400: present 0 dirty 0
+  ok: TC76: not present after the flush
+  invalidate snoop of 000000000004e540: present 0 dirty 0
+  ok: TC76: not present after the flush
+CASE TC76 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 4 requests (LD 0, ST 4, LR 0, SC 0, AMO 0), 4 answered; max latency per port: P0 0 P1 0 P2 34 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 4 0 0
+TEST PASSED: tb_spec_coh (4 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 15us; walltime 1.103 s; speed 13.569 us/s
+- Verilator: cpu 1.099 s on 1 threads; allocated 16 MB

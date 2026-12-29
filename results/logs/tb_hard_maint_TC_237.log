@@ -1,0 +1,40 @@
+case selected at run time: TC237
+=== TC237: flush asked while every miss entry waits for L2 (cycle 25) ===
+  ok: the flush waits for the misses
+SLOW 4365000: port 2 idx 2 kind 1 @0000000000018900 took 409 cycles (sent at cycle 27)
+SLOW 4555000: port 2 idx 1 kind 1 @0000000000010700 took 429 cycles (sent at cycle 26)
+SLOW 4725000: port 0 idx 1 kind 0 @000000000000c900 took 446 cycles (sent at cycle 26)
+  ok: flush_complete came
+  ok: the flush waits for the misses
+SLOW 21715000: port 2 idx 1 kind 1 @0000000000030700 took 407 cycles (sent at cycle 1764)
+SLOW 21905000: port 2 idx 3 kind 1 @0000000000040800 took 424 cycles (sent at cycle 1766)
+SLOW 22075000: port 2 idx 2 kind 1 @0000000000038900 took 442 cycles (sent at cycle 1765)
+SLOW 22255000: port 2 idx 0 kind 1 @0000000000028800 took 462 cycles (sent at cycle 1763)
+  ok: flush_complete came
+  ok: the flush waits for the misses
+SLOW 39275000: port 0 idx 3 kind 0 @000000000005c700 took 408 cycles (sent at cycle 3519)
+SLOW 39445000: port 0 idx 2 kind 0 @0000000000054800 took 426 cycles (sent at cycle 3518)
+SLOW 39625000: port 0 idx 1 kind 0 @000000000004c900 took 445 cycles (sent at cycle 3517)
+progress: TC237 cycle 5000, 24 sent, 24 answered, idle
+  ok: flush_complete came
+  ok: the flush waits for the misses
+SLOW 56655000: port 0 idx 3 kind 0 @000000000007c700 took 409 cycles (sent at cycle 5256)
+SLOW 56845000: port 2 idx 2 kind 1 @0000000000078900 took 429 cycles (sent at cycle 5255)
+SLOW 57055000: port 2 idx 3 kind 1 @0000000000080800 took 449 cycles (sent at cycle 5256)
+  ok: flush_complete came
+  ok: 4 flushes
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC237 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 32 requests (LD 16, ST 16, LR 0, SC 0, AMO 0), 32 answered; max latency per port: P0 446 P1 0 P2 462 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 0 0 32
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_maint (32 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 85us; walltime 6.270 s; speed 13.545 us/s
+- Verilator: cpu 6.266 s on 1 threads; allocated 17 MB

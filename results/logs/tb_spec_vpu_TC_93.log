@@ -1,0 +1,17 @@
+case selected at run time: TC93
+=== TC93: vector unit sees stop late: nothing lost (cycle 25) ===
+SLOW 19725000: port 1 idx 5 kind 0 @0000000000051388 took 445 cycles (sent at cycle 1527)
+SLOW 20175000: VPU idx 5  load @0000000000029780 took 436 cycles
+  26 requests, 2 vector sends in a stop cycle
+  ok: TC93: vector requests were sent while stop was 1
+  ok: memory equals the reference: TC93: after the flush
+CASE TC93 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 26 requests (LD 14, ST 6, LR 0, SC 0, AMO 0), 26 answered; max latency per port: P0 391 P1 445 P2 377 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 2 7 11
+VPU: 4 vector loads, 2 vector stores, 6 answered; latency max 436, mean 236, 0 answers in exactly 4 cycles
+TEST PASSED: tb_spec_vpu (26 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 33us; walltime 1.780 s; speed 18.581 us/s
+- Verilator: cpu 1.779 s on 1 threads; allocated 16 MB

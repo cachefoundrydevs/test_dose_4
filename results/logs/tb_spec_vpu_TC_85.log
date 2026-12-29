@@ -1,0 +1,13 @@
+case selected at run time: TC85
+=== TC85: vector store to a cold line (cycle 25) ===
+  ok: memory equals the reference: TC85: after the flush
+CASE TC85 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 9 requests (LD 8, ST 0, LR 0, SC 0, AMO 0), 9 answered; max latency per port: P0 7 P1 8 P2 0 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 1 2 4 1 0 0 0 0
+VPU: 0 vector loads, 1 vector stores, 1 answered; latency max 41, mean 41, 0 answers in exactly 4 cycles
+TEST PASSED: tb_spec_vpu (9 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 29us; walltime 1.898 s; speed 15.048 us/s
+- Verilator: cpu 1.892 s on 1 threads; allocated 16 MB

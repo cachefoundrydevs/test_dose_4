@@ -1,0 +1,33 @@
+case selected at run time: TC292
+=== TC292: vector and AMO only, 10 tags in one set of each bank (cycle 25) ===
+SLOW 44185000: VPU idx 4  load @0000000000012c80 took 414 cycles
+SLOW 45175000: VPU idx 7  load @000000000001ac80 took 484 cycles
+SLOW 45845000: port 2 idx 7 kind 4 @0000000000022c90 took 540 cycles (sent at cycle 4044)
+SLOW 45865000: VPU idx 6  load @000000000000ac80 took 466 cycles
+SLOW 46025000: port 2 idx 2 kind 4 @000000000002ac90 took 430 cycles (sent at cycle 4172)
+SLOW 46165000: VPU idx 0 store @000000000001ec80 took 403 cycles
+SLOW 47235000: VPU idx 1  load @0000000000026c80 took 409 cycles
+SLOW 47845000: port 2 idx 1 kind 4 @0000000000006c88 took 424 cycles (sent at cycle 4360)
+SLOW 48735000: VPU idx 5  load @0000000000016c80 took 452 cycles
+SLOW 48795000: port 2 idx 4 kind 4 @0000000000022cb0 took 456 cycles (sent at cycle 4423)
+progress: TC292 cycle 5000, 1116 sent, 1100 answered, requests outstanding
+SLOW 50645000: port 2 idx 6 kind 4 @000000000002acb8 took 458 cycles (sent at cycle 4606)
+SLOW 50695000: port 2 idx 7 kind 4 @000000000001ecb0 took 433 cycles (sent at cycle 4636)
+SLOW 50745000: VPU idx 7  load @000000000001ec80 took 419 cycles
+SLOW 51395000: port 2 idx 3 kind 4 @0000000000006cb8 took 413 cycles (sent at cycle 4726)
+SLOW 59725000: port 2 idx 7 kind 4 @000000000000ec14 took 448 cycles (sent at cycle 5524)
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC292 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 1224 requests (LD 0, ST 9, LR 0, SC 0, AMO 558), 1224 answered; max latency per port: P0 0 P1 0 P2 540 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 13 10 8 10 103 196 196 31
+VPU: 319 vector loads, 338 vector stores, 657 answered; latency max 484, mean 60, 28 answers in exactly 4 cycles
+TEST PASSED: tb_hard_storm (1224 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 80us; walltime 6.786 s; speed 11.759 us/s
+- Verilator: cpu 6.777 s on 1 threads; allocated 17 MB

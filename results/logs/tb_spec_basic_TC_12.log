@@ -1,0 +1,17 @@
+case selected at run time: TC12
+=== TC12: three ports, three banks, one cycle: all 4 (cycle 25) ===
+  latency 4 (expected 4): TC12: P0 to bank 0 in 4 cycles
+  ok: TC12: P0 to bank 0 in 4 cycles
+  latency 4 (expected 4): TC12: P1 to bank 1 in 4 cycles
+  ok: TC12: P1 to bank 1 in 4 cycles
+  latency 4 (expected 4): TC12: P2 to bank 2 in 4 cycles
+  ok: TC12: P2 to bank 2 in 4 cycles
+CASE TC12 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 6 requests (LD 5, ST 1, LR 0, SC 0, AMO 0), 6 answered; max latency per port: P0 34 P1 4 P2 4 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 3 0 0 0 0 3 0 0
+TEST PASSED: tb_spec_basic (6 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 3us; walltime 0.194 s; speed 17.037 us/s
+- Verilator: cpu 0.194 s on 1 threads; allocated 16 MB

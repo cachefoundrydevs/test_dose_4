@@ -1,0 +1,15 @@
+=== scenario ORDER: three ports on bank 1, late stop, 5000 cycles ===
+  largest order ring fill 6, 1914 grants taken from a ring
+memory matches the reference after flush
+coverage: skid full P0 1637 P1 1822 P2 1877, late sends 829, ring max 6, from ring 1914, replay max 8
+coverage: pipe conflicts 1, replay conflicts 1567, replay entries held 22202, replay credit stalls 79
+monitor errors: skid 0, order 0, replay 0, stage R cancel 0
+  ok: coverage: an order ring held 4 or more requests
+  ok: coverage: requests were granted from an order ring
+stats: 1954 requests (LD 1330, ST 624, LR 0, SC 0, AMO 0), 1954 answered; max latency per port: P0 118 P1 110 P2 117 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 20 1553 381 0
+TEST PASSED: tb_s0_order (1954 requests, seed 1357)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 63us; walltime 3.135 s; speed 20.206 us/s
+- Verilator: cpu 3.133 s on 1 threads; allocated 15 MB

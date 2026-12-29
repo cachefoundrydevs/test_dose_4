@@ -1,0 +1,15 @@
+case selected at run time: TC2
+=== TC2: isolated load hit on P0 and P1: 4 cycles (cycle 25) ===
+  latency 4 (expected 4): TC2: P0 load hit in 4 cycles
+  ok: TC2: P0 load hit in 4 cycles
+  latency 4 (expected 4): TC2: P1 load hit in 4 cycles
+  ok: TC2: P1 load hit in 4 cycles
+CASE TC2 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 3 requests (LD 3, ST 0, LR 0, SC 0, AMO 0), 3 answered; max latency per port: P0 34 P1 4 P2 0 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 2 0 0 0 0 1 0 0
+TEST PASSED: tb_spec_basic (3 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 3us; walltime 0.190 s; speed 16.960 us/s
+- Verilator: cpu 0.187 s on 1 threads; allocated 16 MB

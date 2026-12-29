@@ -1,0 +1,45 @@
+case selected at run time: TC100
+=== TC100: every request kind mixed, clean, flush (cycle 25) ===
+SLOW 4435000: port 1 idx 5 kind 0 @0000000000016cdc took 407 cycles (sent at cycle 36)
+SLOW 4535000: port 0 idx 6 kind 0 @0000000000016cc8 took 409 cycles (sent at cycle 44)
+SLOW 4705000: VPU idx 4  load @0000000000016d80 took 438 cycles
+SLOW 4805000: port 1 idx 7 kind 0 @0000000000006d77 took 438 cycles (sent at cycle 42)
+SLOW 5835000: VPU idx 6  load @0000000000036c00 took 546 cycles
+SLOW 5845000: port 0 idx 5 kind 0 @0000000000036c10 took 402 cycles (sent at cycle 182)
+SLOW 5915000: port 2 idx 5 kind 1 @000000000000ac80 took 559 cycles (sent at cycle 32)
+SLOW 6015000: port 2 idx 6 kind 1 @000000000000aca0 took 568 cycles (sent at cycle 33)
+SLOW 6075000: port 0 idx 4 kind 0 @000000000000acb8 took 569 cycles (sent at cycle 38)
+SLOW 6285000: port 1 idx 4 kind 0 @0000000000006c88 took 596 cycles (sent at cycle 32)
+SLOW 6495000: port 1 idx 3 kind 0 @0000000000026cf6 took 618 cycles (sent at cycle 31)
+SLOW 7145000: VPU idx 1 store @0000000000026c00 took 425 cycles
+SLOW 7425000: port 1 idx 0 kind 0 @0000000000036c40 took 416 cycles (sent at cycle 326)
+SLOW 7885000: VPU idx 2  load @0000000000006dc0 took 508 cycles
+SLOW 8005000: port 1 idx 6 kind 0 @0000000000012cc0 took 464 cycles (sent at cycle 336)
+SLOW 8315000: VPU idx 5 store @0000000000016d40 took 500 cycles
+SLOW 8415000: port 1 idx 1 kind 0 @0000000000026da8 took 599 cycles (sent at cycle 242)
+  SC succeeded: TC100: SC right after its LR succeeds
+  ok: TC100: SC right after its LR succeeds
+  SC succeeded: TC100: SC right after its LR succeeds
+  ok: TC100: SC right after its LR succeeds
+  SC succeeded: TC100: SC right after its LR succeeds
+  ok: TC100: SC right after its LR succeeds
+  SC succeeded: TC100: SC right after its LR succeeds
+  ok: TC100: SC right after its LR succeeds
+  SC succeeded: TC100: SC right after its LR succeeds
+  ok: TC100: SC right after its LR succeeds
+  SC succeeded: TC100: SC right after its LR succeeds
+  ok: TC100: SC right after its LR succeeds
+  ok: memory equals the reference: TC100: after the clean
+progress: TC100 cycle 5000, 1143 sent, 1143 answered, idle
+  ok: memory equals the reference: TC100: after the flush
+  ok: TC100: no answer appears without a request
+CASE TC100 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 1143 requests (LD 608, ST 207, LR 6, SC 6, AMO 84), 1143 answered; max latency per port: P0 569 P1 618 P2 568 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 112 49 44 74 220 304 79 29
+VPU: 128 vector loads, 104 vector stores, 232 answered; latency max 546, mean 53, 18 answers in exactly 4 cycles
+TEST PASSED: tb_spec_vpu (1143 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 57us; walltime 3.245 s; speed 17.506 us/s
+- Verilator: cpu 3.237 s on 1 threads; allocated 16 MB

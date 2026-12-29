@@ -1,0 +1,29 @@
+case selected at run time: TC651
+=== TC651: random mix 0, seed 5155269 (cycle 25) ===
+SLOW 4875000: VPU idx 4 store @000000000001a1c0 took 453 cycles
+SLOW 4985000: port 1 idx 1 kind 0 @000000000000a1e1 took 468 cycles (sent at cycle 30)
+SLOW 5085000: port 1 idx 4 kind 0 @000000000000a1f8 took 473 cycles (sent at cycle 35)
+SLOW 5095000: port 0 idx 4 kind 0 @000000000000a1f8 took 473 cycles (sent at cycle 36)
+SLOW 5245000: port 2 idx 7 kind 1 @00000000000121cc took 485 cycles (sent at cycle 39)
+SLOW 5265000: VPU idx 7  load @0000000000022180 took 486 cycles
+SLOW 5295000: port 1 idx 6 kind 0 @000000000000e1c6 took 489 cycles (sent at cycle 40)
+SLOW 8065000: port 2 idx 4 kind 1 @000000000001e1ce took 560 cycles (sent at cycle 246)
+SLOW 8115000: port 0 idx 2 kind 0 @00000000000161c4 took 509 cycles (sent at cycle 302)
+SLOW 8125000: port 1 idx 3 kind 0 @00000000000061dc took 454 cycles (sent at cycle 358)
+SLOW 9475000: port 0 idx 0 kind 0 @000000000000e149 took 416 cycles (sent at cycle 531)
+SLOW 16215000: VPU idx 2 store @0000000000012140 took 413 cycles
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC651 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 387 requests (LD 210, ST 79, LR 0, SC 0, AMO 21), 387 answered; max latency per port: P0 509 P1 489 P2 560 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 36 3 6 14 37 58 123 33
+VPU: 40 vector loads, 37 vector stores, 77 answered; latency max 486, mean 121, 4 answers in exactly 4 cycles
+TEST PASSED: tb_hard_mix (387 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 37us; walltime 2.842 s; speed 13.094 us/s
+- Verilator: cpu 2.840 s on 1 threads; allocated 16 MB

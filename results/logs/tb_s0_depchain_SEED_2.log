@@ -1,0 +1,24 @@
+=== phase 0: 32 directed same-set triples (P0 load, P1 load, P2 store / AMO in one cycle) ===
+  same-cycle dependencies so far 128
+=== phase 1: same-set storm, hits (4 tags) ===
+=== phase 2: same-set storm, misses (15 tags), answers 85 % ===
+SLOW 127465000: port 2 idx 4 kind 1 @0000000000020060 took 415 cycles (sent at cycle 12331)
+=== phase 3: same-set storm, mixed, late stop, answers 60 % ===
+SLOW 263775000: port 2 idx 3 kind 1 @0000000000008040 took 441 cycles (sent at cycle 25936)
+SLOW 289125000: port 1 idx 0 kind 0 @000000000000007c took 410 cycles (sent at cycle 28502)
+memory matches the reference after flush
+coverage: skid full P0 7826 P1 8107 P2 9237, late sends 447, ring max 6, from ring 2976, replay max 8
+coverage: pipe conflicts 2, replay conflicts 2797, replay entries held 187882, replay credit stalls 1
+monitor errors: skid 0, order 0, replay 0, stage R cancel 0
+coverage bank 1: most deps of one arrival 7, arrivals with 3+ deps 1709, same-cycle deps 136, tracker full 25471 cycles, multi-alloc 73 cycles
+  ok: coverage: an arrival depended on 3 or more older entries at once
+  ok: coverage: an arrival depended on another arrival of the same cycle
+  ok: coverage: the hot bank's tracker was full
+  ok: stage R never saw a hazard on a BOOKED request
+stats: 3200 requests (LD 2045, ST 739, LR 107, SC 0, AMO 309), 3200 answered; max latency per port: P0 391 P1 410 P2 441 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 10 13 2 26 150 1030 1712 257
+TEST PASSED: tb_s0_depchain (3200 requests, seed 2)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 337us; walltime 13.626 s; speed 24.701 us/s
+- Verilator: cpu 13.616 s on 1 threads; allocated 15 MB

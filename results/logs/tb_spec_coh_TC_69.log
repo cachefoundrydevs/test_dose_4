@@ -1,0 +1,15 @@
+case selected at run time: TC69
+=== TC69: snoop of a line not in the cache (cycle 25) ===
+  read snoop of 0000000000024fc0: present 0 dirty 0
+  ok: TC69: read snoop: not present
+  invalidate snoop of 0000000000024fc0: present 0 dirty 0
+  ok: TC69: invalidate snoop: not present
+CASE TC69 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 0 requests (LD 0, ST 0, LR 0, SC 0, AMO 0), 0 answered; max latency per port: P0 0 P1 0 P2 0 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 0 0 0
+TEST PASSED: tb_spec_coh (0 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 15us; walltime 1.102 s; speed 13.958 us/s
+- Verilator: cpu 1.098 s on 1 threads; allocated 16 MB

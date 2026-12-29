@@ -1,0 +1,21 @@
+=== sweep 1 of 4: write kind x relation x distance 0..7 x hit/miss ===
+=== sweep 2 of 4: write kind x relation x distance 0..7 x hit/miss ===
+=== sweep 3 of 4: write kind x relation x distance 0..7 x hit/miss ===
+=== sweep 4 of 4: write kind x relation x distance 0..7 x hit/miss ===
+cases run: 480
+stage R cancels per distance (store): d0 8 d1 31 d2 37 d3 18 d4 12 d5 4 d6 5 d7 2
+stage R cancels per distance (AMO):   d0 0 d1 12 d2 30 d3 32 d4 5 d5 20 d6 17 d7 15
+memory matches the reference after flush
+coverage: skid full P0 0 P1 0 P2 0, late sends 0, ring max 0, from ring 0, replay max 6
+coverage: pipe conflicts 248, replay conflicts 507, replay entries held 11636, replay credit stalls 805
+monitor errors: skid 0, order 0, replay 0, stage R cancel 0
+  ok: coverage: a fresh request was cancelled in stage R (ghost, re-issued)
+  ok: coverage: an arriving request got a dependency on an older same-set entry
+  ok: stage R never saw a hazard on a BOOKED request
+stats: 3150 requests (LD 2535, ST 307, LR 0, SC 0, AMO 308), 3150 answered; max latency per port: P0 205 P1 177 P2 97 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 569 216 166 164 95 1270 670 0
+TEST PASSED: tb_s0_distance (3150 requests, seed 65)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 644us; walltime 29.150 s; speed 22.108 us/s
+- Verilator: cpu 29.113 s on 1 threads; allocated 13 MB

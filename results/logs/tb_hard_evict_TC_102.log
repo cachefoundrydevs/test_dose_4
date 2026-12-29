@@ -1,0 +1,31 @@
+case selected at run time: TC102
+=== TC102: write answer stalled: load, store, AMO to the line being written back (cycle 25) ===
+SLOW 25445000: port 0 idx 3 kind 0 @0000000000023240 took 2001 cycles (sent at cycle 543)
+SLOW 25465000: port 0 idx 4 kind 0 @000000000002b240 took 2002 cycles (sent at cycle 544)
+SLOW 25475000: port 1 idx 4 kind 0 @0000000000027240 took 2003 cycles (sent at cycle 544)
+SLOW 25655000: port 0 idx 0 kind 0 @000000000000b240 took 2025 cycles (sent at cycle 540)
+SLOW 25855000: port 1 idx 1 kind 0 @000000000000f240 took 2044 cycles (sent at cycle 541)
+SLOW 26055000: port 0 idx 1 kind 0 @0000000000013240 took 2064 cycles (sent at cycle 541)
+SLOW 26235000: port 1 idx 3 kind 0 @000000000001f240 took 2080 cycles (sent at cycle 543)
+SLOW 26435000: port 1 idx 0 kind 0 @0000000000007240 took 2103 cycles (sent at cycle 540)
+SLOW 26615000: port 1 idx 2 kind 0 @0000000000017240 took 2119 cycles (sent at cycle 542)
+SLOW 26795000: port 0 idx 2 kind 0 @000000000001b240 took 2137 cycles (sent at cycle 542)
+progress: TC102 cycle 5000, 37 sent, 36 answered, requests outstanding
+SLOW 53055000: port 2 idx 0 kind 1 @000000000002b348 took 2195 cycles (sent at cycle 3110)
+SLOW 82155000: port 2 idx 0 kind 1 @0000000000023478 took 2267 cycles (sent at cycle 5948)
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+progress: TC102 cycle 10000, 81 sent, 81 answered, idle
+  ok: memory equals the reference: after the final flush
+CASE TC102 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 81 requests (LD 36, ST 42, LR 0, SC 0, AMO 3), 81 answered; max latency per port: P0 2137 P1 2119 P2 2267 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 5 6 3 44 11 12
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_evict (81 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 102us; walltime 6.672 s; speed 15.311 us/s
+- Verilator: cpu 6.642 s on 1 threads; allocated 18 MB

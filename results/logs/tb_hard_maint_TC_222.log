@@ -1,0 +1,46 @@
+case selected at run time: TC222
+=== TC222: clean of a cache in which every line is dirty: all lines still hit (cycle 25) ===
+SLOW 7015000: port 2 idx 5 kind 1 @00000000000040f8 took 567 cycles (sent at cycle 134)
+SLOW 7065000: port 2 idx 0 kind 1 @00000000000080c0 took 537 cycles (sent at cycle 169)
+SLOW 8255000: port 2 idx 3 kind 1 @000000000000c0c8 took 637 cycles (sent at cycle 188)
+SLOW 9825000: port 2 idx 6 kind 1 @00000000000100d0 took 741 cycles (sent at cycle 241)
+SLOW 14095000: port 2 idx 2 kind 1 @000000000000c248 took 742 cycles (sent at cycle 667)
+SLOW 16465000: port 2 idx 6 kind 1 @000000000000c428 took 431 cycles (sent at cycle 1215)
+SLOW 19225000: port 2 idx 2 kind 1 @00000000000104d0 took 512 cycles (sent at cycle 1410)
+SLOW 24615000: port 2 idx 3 kind 1 @000000000000c6c8 took 463 cycles (sent at cycle 1998)
+SLOW 28015000: port 2 idx 7 kind 1 @00000000000107b0 took 474 cycles (sent at cycle 2327)
+SLOW 31185000: port 2 idx 3 kind 1 @000000000000c828 took 656 cycles (sent at cycle 2462)
+SLOW 35225000: port 2 idx 4 kind 1 @00000000000108b0 took 937 cycles (sent at cycle 2585)
+SLOW 38715000: port 2 idx 6 kind 1 @0000000000008ba0 took 473 cycles (sent at cycle 3398)
+SLOW 39095000: port 2 idx 7 kind 1 @0000000000010bb0 took 440 cycles (sent at cycle 3469)
+SLOW 40965000: port 2 idx 2 kind 1 @0000000000010c30 took 456 cycles (sent at cycle 3640)
+SLOW 41675000: port 2 idx 3 kind 1 @000000000000cba8 took 703 cycles (sent at cycle 3464)
+SLOW 44735000: port 2 idx 1 kind 1 @0000000000010db0 took 429 cycles (sent at cycle 4044)
+progress: TC222 cycle 5000, 271 sent, 263 answered, requests outstanding
+SLOW 51195000: port 2 idx 2 kind 1 @0000000000005018 took 410 cycles (sent at cycle 4709)
+SLOW 51595000: port 2 idx 0 kind 1 @0000000000010fd0 took 467 cycles (sent at cycle 4692)
+SLOW 52525000: port 2 idx 5 kind 1 @0000000000010fb0 took 605 cycles (sent at cycle 4647)
+SLOW 56115000: port 2 idx 2 kind 1 @0000000000009140 took 486 cycles (sent at cycle 5125)
+progress: TC222 cycle 10000, 531 sent, 523 answered, requests outstanding
+progress: TC222 cycle 15000, 805 sent, 797 answered, requests outstanding
+progress: TC222 cycle 20000, 1024 sent, 1024 answered, idle
+progress: TC222 cycle 25000, 1024 sent, 1024 answered, idle
+  ok: memory equals the reference: clean of a full dirty cache
+  ok: no L2 read after the clean
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+progress: TC222 cycle 30000, 1171 sent, 1171 answered, idle
+progress: TC222 cycle 35000, 1171 sent, 1171 answered, idle
+  ok: memory equals the reference: after the final flush
+CASE TC222 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 1171 requests (LD 147, ST 1024, LR 0, SC 0, AMO 0), 1171 answered; max latency per port: P0 6 P1 6 P2 1269 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 299 13 58 29 8 123 437 204
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_maint (1171 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 363us; walltime 34.166 s; speed 10.614 us/s
+- Verilator: cpu 34.118 s on 1 threads; allocated 16 MB

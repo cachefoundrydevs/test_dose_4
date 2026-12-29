@@ -1,0 +1,19 @@
+case selected at run time: TC231
+=== TC231: clean, change, evict: L2 keeps the newer of two write-backs (cycle 25) ===
+progress: TC231 cycle 5000, 56 sent, 56 answered, idle
+progress: TC231 cycle 10000, 134 sent, 134 answered, idle
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC231 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 156 requests (LD 108, ST 48, LR 0, SC 0, AMO 0), 156 answered; max latency per port: P0 274 P1 287 P2 108 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 6 0 0 6 12 42 83 7
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_maint (156 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 130us; walltime 11.845 s; speed 10.967 us/s
+- Verilator: cpu 11.782 s on 1 threads; allocated 16 MB

@@ -1,0 +1,27 @@
+case selected at run time: TC303
+=== TC303: lds hit answers: load hits of P0 and stores of P2 in the same bank go on (cycle 25) ===
+  during the hold: P0 122 answers, P2 118 answers
+  ok: P0 and P2 were answered while P1 was held
+SLOW 8415000: port 1 idx 0 kind 0 @0000000000004dc0 took 607 cycles (sent at cycle 234)
+SLOW 8425000: port 1 idx 1 kind 0 @0000000000004dc8 took 607 cycles (sent at cycle 235)
+SLOW 8435000: port 1 idx 2 kind 0 @0000000000004dd0 took 607 cycles (sent at cycle 236)
+SLOW 8445000: port 1 idx 3 kind 0 @0000000000004dd8 took 607 cycles (sent at cycle 237)
+SLOW 8455000: port 1 idx 4 kind 0 @0000000000004de0 took 607 cycles (sent at cycle 238)
+SLOW 8465000: port 1 idx 5 kind 0 @0000000000004de8 took 607 cycles (sent at cycle 239)
+SLOW 8505000: port 1 idx 6 kind 0 @0000000000004df0 took 610 cycles (sent at cycle 240)
+SLOW 8515000: port 1 idx 7 kind 0 @0000000000004df8 took 610 cycles (sent at cycle 241)
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC303 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 259 requests (LD 135, ST 124, LR 0, SC 0, AMO 0), 259 answered; max latency per port: P0 36 P1 610 P2 29 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 3 0 2 119 3 124 0 8
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_ports (259 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 24us; walltime 2.346 s; speed 10.077 us/s
+- Verilator: cpu 2.334 s on 1 threads; allocated 16 MB

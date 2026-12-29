@@ -1,0 +1,15 @@
+case selected at run time: TC35
+=== TC35: a held port does not stop another bank (cycle 25) ===
+  during the hold: P0 0 answers, P1 296 answers
+  ok: TC35: P0 took no answer (held)
+  ok: TC35: P1 (other bank) kept being answered
+  ok: TC35: P0 got its 6 answers later
+CASE TC35 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 308 requests (LD 308, ST 0, LR 0, SC 0, AMO 0), 308 answered; max latency per port: P0 305 P1 4 P2 0 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 300 0 0 0 0 2 0 6
+TEST PASSED: tb_spec_assoc (308 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 6us; walltime 0.292 s; speed 20.696 us/s
+- Verilator: cpu 0.292 s on 1 threads; allocated 16 MB

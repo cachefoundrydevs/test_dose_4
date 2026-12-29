@@ -1,0 +1,49 @@
+case selected at run time: TC114
+=== TC114: one line written, pushed out to L2 and fetched again, 40 rounds (cycle 25) ===
+SLOW 33575000: port 0 idx 4 kind 0 @00000000000296c0 took 2705 cycles (sent at cycle 652)
+SLOW 33765000: port 1 idx 5 kind 0 @00000000000356c0 took 2710 cycles (sent at cycle 666)
+SLOW 33935000: port 2 idx 0 kind 1 @00000000000056d8 took 2722 cycles (sent at cycle 671)
+SLOW 34145000: port 0 idx 6 kind 0 @00000000000396c0 took 2747 cycles (sent at cycle 667)
+SLOW 34315000: port 0 idx 5 kind 0 @00000000000316c0 took 2766 cycles (sent at cycle 665)
+SLOW 34525000: port 1 idx 4 kind 0 @000000000002d6c0 took 2800 cycles (sent at cycle 652)
+progress: TC114 cycle 5000, 76 sent, 70 answered, requests outstanding
+SLOW 64745000: port 1 idx 4 kind 0 @000000000002d6c0 took 2722 cycles (sent at cycle 3752)
+SLOW 64925000: port 1 idx 5 kind 0 @00000000000356c0 took 2722 cycles (sent at cycle 3770)
+SLOW 65105000: port 0 idx 7 kind 0 @00000000000056e0 took 2737 cycles (sent at cycle 3773)
+SLOW 65245000: port 2 idx 0 kind 1 @00000000000056e8 took 2747 cycles (sent at cycle 3777)
+SLOW 65305000: port 0 idx 5 kind 0 @00000000000316c0 took 2761 cycles (sent at cycle 3769)
+SLOW 65515000: port 0 idx 6 kind 0 @00000000000396c0 took 2780 cycles (sent at cycle 3771)
+SLOW 95415000: port 1 idx 4 kind 0 @000000000002d6c0 took 2702 cycles (sent at cycle 6839)
+SLOW 95615000: port 1 idx 5 kind 0 @00000000000356c0 took 2700 cycles (sent at cycle 6861)
+SLOW 95835000: port 0 idx 5 kind 0 @00000000000316c0 took 2723 cycles (sent at cycle 6860)
+SLOW 96025000: port 2 idx 0 kind 1 @00000000000056f8 took 2732 cycles (sent at cycle 6870)
+SLOW 96205000: port 0 idx 6 kind 0 @00000000000396c0 took 2758 cycles (sent at cycle 6862)
+progress: TC114 cycle 10000, 136 sent, 124 answered, requests outstanding
+SLOW 126315000: port 1 idx 4 kind 0 @000000000002d6c0 took 2711 cycles (sent at cycle 9920)
+SLOW 126495000: port 1 idx 5 kind 0 @00000000000356c0 took 2715 cycles (sent at cycle 9934)
+SLOW 126665000: port 0 idx 6 kind 0 @00000000000396c0 took 2731 cycles (sent at cycle 9935)
+progress: TC114 cycle 15000, 166 sent, 160 answered, requests outstanding
+progress: TC114 cycle 20000, 226 sent, 220 answered, requests outstanding
+progress: TC114 cycle 25000, 256 sent, 251 answered, requests outstanding
+progress: TC114 cycle 30000, 316 sent, 310 answered, requests outstanding
+progress: TC114 cycle 35000, 376 sent, 370 answered, requests outstanding
+progress: TC114 cycle 40000, 406 sent, 400 answered, requests outstanding
+progress: TC114 cycle 45000, 466 sent, 460 answered, requests outstanding
+progress: TC114 cycle 50000, 511 sent, 502 answered, requests outstanding
+progress: TC114 cycle 55000, 556 sent, 551 answered, requests outstanding
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+progress: TC114 cycle 60000, 600 sent, 600 answered, idle
+  ok: memory equals the reference: after the final flush
+CASE TC114 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 600 requests (LD 560, ST 40, LR 0, SC 0, AMO 0), 600 answered; max latency per port: P0 2780 P1 2800 P2 2787 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 33 0 48 369 150
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_evict (600 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 609us; walltime 42.403 s; speed 14.374 us/s
+- Verilator: cpu 42.347 s on 1 threads; allocated 17 MB

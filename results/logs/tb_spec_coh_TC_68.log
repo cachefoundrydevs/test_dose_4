@@ -1,0 +1,15 @@
+case selected at run time: TC68
+=== TC68: invalidate snoop of an unchanged line (cycle 25) ===
+  invalidate snoop of 0000000000008e80: present 1 dirty 0
+  ok: TC68: present, not dirty
+  latency 33 (must be above 6): TC68: the line is gone: a miss
+  ok: TC68: the line is gone: a miss
+CASE TC68 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 2 requests (LD 2, ST 0, LR 0, SC 0, AMO 0), 2 answered; max latency per port: P0 37 P1 0 P2 0 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 2 0 0
+TEST PASSED: tb_spec_coh (2 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 18us; walltime 1.338 s; speed 13.598 us/s
+- Verilator: cpu 1.327 s on 1 threads; allocated 16 MB

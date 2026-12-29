@@ -1,0 +1,15 @@
+=== scenario SAME-SET: 600 directed pairs on bank 3 ===
+  port requests held against the pipeline 2 times
+memory matches the reference after flush
+coverage: skid full P0 0 P1 0 P2 0, late sends 0, ring max 3, from ring 1341, replay max 8
+coverage: pipe conflicts 2, replay conflicts 898, replay entries held 93207, replay credit stalls 302
+monitor errors: skid 0, order 0, replay 0, stage R cancel 0
+  ok: a fresh request was cancelled in stage R by a same-set hazard (ghost, re-issued)
+  ok: stage R never saw a hazard on a BOOKED request
+stats: 1350 requests (LD 600, ST 600, LR 0, SC 0, AMO 150), 1350 answered; max latency per port: P0 89 P1 210 P2 206 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 308 1042 0
+TEST PASSED: tb_s0_sameset (1350 requests, seed 1111)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 152us; walltime 6.076 s; speed 25.084 us/s
+- Verilator: cpu 6.072 s on 1 threads; allocated 13 MB

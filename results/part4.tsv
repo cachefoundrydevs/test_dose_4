@@ -1,0 +1,10 @@
+PASS	1	tb_keep_bit	ok
+PASS	1	tb_s0_replay -d NCYC=1800 -d SEED=45 -d TINY	ok
+PASS	1	tb_s0_sameset -d SEED=5 -d TINY	ok
+PASS	15	tb_s0_stress -d SEED=11	ok
+PASS	2	tb_s0_replay -d NCYC=800 -d SEED=12	ok
+PASS	29	tb_stress +LOOPS=2 +SEED=500 +SNOOPS=0 +PREFETCH=0 +SHARED_PCT=0 +UD_PCT=0	ok
+PASS	4	tb_ports_vpu -d NOPS=2200 -d SEED=41 -d TBP_SHARED=80	ok
+PASS	6	tb_l1d_coh -d NOPS=3000 -d SEED=13 -d SHARED=50 -d TINY	ok
+PASS	6	tb_s0_amochain	ok
+PASS	6	tb_s0_credit -d PHASE=2400 -d SEED=500 -d TINY	ok

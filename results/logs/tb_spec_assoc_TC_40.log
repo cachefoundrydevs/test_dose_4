@@ -1,0 +1,39 @@
+case selected at run time: TC40
+=== TC40: read more lines than the cache holds (cycle 25) ===
+SLOW 20175000: port 0 idx 4 kind 0 @0000000000000208 took 499 cycles (sent at cycle 1518)
+SLOW 20465000: port 0 idx 3 kind 0 @0000000000000488 took 424 cycles (sent at cycle 1622)
+SLOW 21505000: port 1 idx 6 kind 0 @0000000000000348 took 630 cycles (sent at cycle 1520)
+SLOW 21685000: port 1 idx 0 kind 0 @0000000000000048 took 654 cycles (sent at cycle 1514)
+SLOW 23615000: port 1 idx 7 kind 0 @0000000000000648 took 627 cycles (sent at cycle 1734)
+SLOW 24515000: port 0 idx 7 kind 0 @0000000000000908 took 530 cycles (sent at cycle 1921)
+SLOW 25275000: port 1 idx 3 kind 0 @0000000000000b48 took 429 cycles (sent at cycle 2098)
+SLOW 26575000: port 1 idx 4 kind 0 @0000000000000cc8 took 449 cycles (sent at cycle 2208)
+SLOW 26955000: port 0 idx 0 kind 0 @0000000000000b08 took 618 cycles (sent at cycle 2077)
+SLOW 27985000: port 0 idx 1 kind 0 @0000000000000f08 took 402 cycles (sent at cycle 2396)
+SLOW 28375000: port 1 idx 7 kind 0 @0000000000000ec8 took 475 cycles (sent at cycle 2362)
+SLOW 29055000: port 1 idx 1 kind 0 @0000000000000dc8 took 599 cycles (sent at cycle 2306)
+SLOW 29695000: port 1 idx 5 kind 0 @0000000000000fc8 took 526 cycles (sent at cycle 2443)
+SLOW 30105000: port 0 idx 6 kind 0 @0000000000001108 took 455 cycles (sent at cycle 2555)
+SLOW 30275000: port 0 idx 7 kind 0 @0000000000001008 took 575 cycles (sent at cycle 2452)
+SLOW 30795000: port 1 idx 3 kind 0 @0000000000001248 took 455 cycles (sent at cycle 2624)
+SLOW 31645000: port 0 idx 3 kind 0 @0000000000001288 took 514 cycles (sent at cycle 2650)
+SLOW 31905000: port 0 idx 2 kind 0 @0000000000000808 took 1305 cycles (sent at cycle 1885)
+SLOW 32915000: port 0 idx 0 kind 0 @0000000000001408 took 523 cycles (sent at cycle 2768)
+SLOW 34235000: port 0 idx 5 kind 0 @0000000000001388 took 684 cycles (sent at cycle 2739)
+progress: TC40 cycle 5000, 200 sent, 184 answered, requests outstanding
+progress: TC40 cycle 10000, 468 sent, 452 answered, requests outstanding
+progress: TC40 cycle 15000, 731 sent, 719 answered, requests outstanding
+progress: TC40 cycle 20000, 1001 sent, 987 answered, requests outstanding
+progress: TC40 cycle 25000, 1268 sent, 1252 answered, requests outstanding
+progress: TC40 cycle 30000, 1408 sent, 1408 answered, idle
+progress: TC40 cycle 35000, 1408 sent, 1408 answered, idle
+  ok: memory equals the reference: TC40: after the flush
+CASE TC40 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 1408 requests (LD 1344, ST 64, LR 0, SC 0, AMO 0), 1408 answered; max latency per port: P0 1501 P1 2486 P2 614 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 16 0 0 10 6 172 674 530
+TEST PASSED: tb_spec_assoc (1408 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 366us; walltime 16.216 s; speed 22.589 us/s
+- Verilator: cpu 16.210 s on 1 threads; allocated 16 MB

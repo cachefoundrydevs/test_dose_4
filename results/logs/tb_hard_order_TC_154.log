@@ -1,0 +1,50 @@
+case selected at run time: TC154
+=== TC154: 40 misses in flight on 4 ports, reads stalled in bursts (cycle 25) ===
+SLOW 25435000: port 0 idx 0 kind 0 @0000000000004e00 took 2518 cycles (sent at cycle 25)
+SLOW 25625000: port 0 idx 4 kind 0 @0000000000025100 took 2533 cycles (sent at cycle 29)
+SLOW 25815000: port 0 idx 2 kind 0 @0000000000015200 took 2554 cycles (sent at cycle 27)
+SLOW 26015000: port 1 idx 4 kind 0 @0000000000029240 took 2572 cycles (sent at cycle 29)
+SLOW 26195000: port 0 idx 1 kind 0 @000000000000d000 took 2593 cycles (sent at cycle 26)
+SLOW 26365000: port 1 idx 2 kind 0 @0000000000018e40 took 2609 cycles (sent at cycle 27)
+SLOW 26535000: port 2 idx 1 kind 1 @000000000002d140 took 2627 cycles (sent at cycle 26)
+SLOW 26705000: port 1 idx 5 kind 0 @0000000000030f40 took 2640 cycles (sent at cycle 30)
+SLOW 26885000: port 2 idx 2 kind 1 @0000000000038f00 took 2660 cycles (sent at cycle 28)
+SLOW 27095000: port 1 idx 0 kind 0 @0000000000008f40 took 2684 cycles (sent at cycle 25)
+SLOW 27365000: VPU idx 2  load @0000000000049100 took 2707 cycles
+SLOW 27485000: port 0 idx 5 kind 0 @000000000002ce00 took 2718 cycles (sent at cycle 30)
+SLOW 27655000: port 1 idx 7 kind 0 @0000000000040e40 took 2731 cycles (sent at cycle 34)
+SLOW 27845000: port 1 idx 1 kind 0 @0000000000011140 took 2758 cycles (sent at cycle 26)
+SLOW 28025000: port 2 idx 5 kind 1 @000000000005ce40 took 2767 cycles (sent at cycle 35)
+SLOW 28245000: port 2 idx 3 kind 1 @0000000000045240 took 2795 cycles (sent at cycle 29)
+SLOW 28445000: port 1 idx 3 kind 0 @0000000000021040 took 2816 cycles (sent at cycle 28)
+SLOW 28825000: port 0 idx 7 kind 0 @000000000003d200 took 2848 cycles (sent at cycle 34)
+SLOW 28995000: port 2 idx 0 kind 1 @0000000000020e00 took 2874 cycles (sent at cycle 25)
+SLOW 29175000: port 1 idx 6 kind 0 @0000000000039140 took 2885 cycles (sent at cycle 32)
+progress: TC154 cycle 5000, 42 sent, 22 answered, requests outstanding
+progress: TC154 cycle 10000, 45 sent, 27 answered, requests outstanding
+progress: TC154 cycle 15000, 51 sent, 33 answered, requests outstanding
+progress: TC154 cycle 20000, 92 sent, 73 answered, requests outstanding
+progress: TC154 cycle 25000, 101 sent, 87 answered, requests outstanding
+progress: TC154 cycle 30000, 125 sent, 112 answered, requests outstanding
+progress: TC154 cycle 35000, 149 sent, 134 answered, requests outstanding
+progress: TC154 cycle 40000, 168 sent, 157 answered, requests outstanding
+progress: TC154 cycle 45000, 177 sent, 164 answered, requests outstanding
+progress: TC154 cycle 50000, 201 sent, 187 answered, requests outstanding
+progress: TC154 cycle 55000, 225 sent, 209 answered, requests outstanding
+progress: TC154 cycle 60000, 244 sent, 224 answered, requests outstanding
+progress: TC154 cycle 65000, 253 sent, 234 answered, requests outstanding
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC154 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 254 requests (LD 160, ST 54, LR 0, SC 0, AMO 0), 254 answered; max latency per port: P0 20666 P1 23286 P2 28273 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 41 3 1 35 6 8 5 115
+VPU: 40 vector loads, 0 vector stores, 40 answered; latency max 23270, mean 5367, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_order (254 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 695us; walltime 47.824 s; speed 14.539 us/s
+- Verilator: cpu 47.553 s on 1 threads; allocated 17 MB

@@ -1,0 +1,38 @@
+case selected at run time: TC635
+=== TC635: random mix 2, seed 5028565 (cycle 25) ===
+SLOW 5595000: port 1 idx 1 kind 0 @000000000001f210 took 401 cycles (sent at cycle 158)
+SLOW 5975000: port 2 idx 6 kind 1 @000000000001f376 took 436 cycles (sent at cycle 161)
+SLOW 6165000: port 2 idx 1 kind 1 @000000000001f1d4 took 461 cycles (sent at cycle 155)
+SLOW 6265000: VPU idx 5  load @000000000001f1c0 took 458 cycles
+SLOW 6445000: VPU idx 4  load @00000000000073c0 took 477 cycles
+SLOW 6555000: port 0 idx 3 kind 0 @0000000000007270 took 493 cycles (sent at cycle 162)
+SLOW 6725000: port 2 idx 4 kind 1 @00000000000172fe took 513 cycles (sent at cycle 159)
+SLOW 6895000: port 0 idx 7 kind 0 @00000000000072e6 took 521 cycles (sent at cycle 168)
+SLOW 7075000: port 2 idx 7 kind 1 @000000000001f278 took 545 cycles (sent at cycle 162)
+SLOW 7255000: port 0 idx 0 kind 0 @000000000001f170 took 535 cycles (sent at cycle 190)
+SLOW 12825000: port 2 idx 6 kind 1 @000000000001b1ea took 412 cycles (sent at cycle 870)
+SLOW 18565000: port 2 idx 0 kind 1 @00000000000133f2 took 402 cycles (sent at cycle 1454)
+SLOW 18945000: port 2 idx 6 kind 1 @0000000000017130 took 428 cycles (sent at cycle 1466)
+SLOW 19045000: port 0 idx 3 kind 0 @0000000000017118 took 421 cycles (sent at cycle 1483)
+SLOW 19135000: port 2 idx 3 kind 1 @0000000000013190 took 453 cycles (sent at cycle 1460)
+SLOW 19615000: VPU idx 4 store @000000000001f180 took 484 cycles
+SLOW 25715000: port 2 idx 6 kind 1 @0000000000023148 took 452 cycles (sent at cycle 2119)
+SLOW 25915000: port 1 idx 1 kind 0 @00000000000132af took 479 cycles (sent at cycle 2112)
+SLOW 26015000: port 1 idx 0 kind 0 @0000000000013299 took 443 cycles (sent at cycle 2158)
+SLOW 26465000: port 2 idx 3 kind 4 @0000000000007284 took 413 cycles (sent at cycle 2233)
+progress: TC635 cycle 5000, 620 sent, 596 answered, requests outstanding
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC635 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 684 requests (LD 366, ST 110, LR 0, SC 0, AMO 38), 684 answered; max latency per port: P0 535 P1 479 P2 583 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 78 29 18 48 52 62 128 99
+VPU: 98 vector loads, 72 vector stores, 170 answered; latency max 484, mean 101, 36 answers in exactly 4 cycles
+TEST PASSED: tb_hard_mix (684 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 73us; walltime 5.194 s; speed 13.976 us/s
+- Verilator: cpu 5.171 s on 1 threads; allocated 16 MB

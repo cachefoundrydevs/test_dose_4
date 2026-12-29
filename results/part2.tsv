@@ -1,0 +1,11 @@
+PASS	0	tb_f1_snoop_deadlock -d F1_CASE=2	ok
+PASS	0	tb_s0_sameset -d NPAIRS=48 -d SEED=23 -d TINY	ok
+PASS	2	tb_s0_credit -d SEED=6	ok
+PASS	3	tb_ports_vpu -d NOPS=3000 -d SEED=91 -d SNOOP -d TBP_SHARED=40 -d TINY	ok
+PASS	3	tb_s0_sameset -d NPAIRS=256 -d SEED=2718 -d TINY	ok
+PASS	4	tb_ports_amo -d NLR=40 -d NOPS=1200 -d SEED=9	ok
+PASS	4	tb_s0_allbanks	ok
+PASS	6	tb_ports_coh -d NOPS=1200 -d SEED=5 -d TINY	ok
+PASS	6	tb_s0_stress -d NOPS=1500 -d SEED=3 -d TINY	ok
+PASS	63	tb_amo_stress +LOOPS=2 +SEED=200 +CHAIN=1000 +OPS=5000 +CORNERS=0	ok
+PASS	76	tb_amo_stress +LOOPS=5 +SEED=1	ok

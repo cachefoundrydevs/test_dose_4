@@ -1,0 +1,28 @@
+=== phase 0: 32 directed same-set triples (P0 load, P1 load, P2 store / AMO in one cycle) ===
+  same-cycle dependencies so far 128
+=== phase 1: same-set storm, hits (4 tags) ===
+=== phase 2: same-set storm, misses (15 tags), answers 85 % ===
+SLOW 398065000: port 0 idx 3 kind 0 @000000000001405c took 443 cycles (sent at cycle 39363)
+=== phase 3: same-set storm, mixed, late stop, answers 60 % ===
+SLOW 472105000: port 2 idx 7 kind 1 @0000000000004060 took 404 cycles (sent at cycle 46806)
+SLOW 520245000: port 0 idx 0 kind 0 @000000000002c074 took 439 cycles (sent at cycle 51585)
+SLOW 543625000: port 1 idx 2 kind 0 @000000000001c070 took 431 cycles (sent at cycle 53931)
+SLOW 586715000: port 2 idx 6 kind 1 @000000000003805b took 446 cycles (sent at cycle 58225)
+SLOW 587715000: port 1 idx 2 kind 0 @0000000000030074 took 545 cycles (sent at cycle 58226)
+SLOW 611625000: port 2 idx 2 kind 1 @0000000000028060 took 425 cycles (sent at cycle 60737)
+memory matches the reference after flush
+coverage: skid full P0 19583 P1 19691 P2 22176, late sends 1201, ring max 6, from ring 7975, replay max 8
+coverage: pipe conflicts 1, replay conflicts 7236, replay entries held 476366, replay credit stalls 1
+monitor errors: skid 0, order 0, replay 0, stage R cancel 0
+coverage bank 1: most deps of one arrival 7, arrivals with 3+ deps 4197, same-cycle deps 135, tracker full 65448 cycles, multi-alloc 74 cycles
+  ok: coverage: an arrival depended on 3 or more older entries at once
+  ok: coverage: an arrival depended on another arrival of the same cycle
+  ok: coverage: the hot bank's tracker was full
+  ok: stage R never saw a hazard on a BOOKED request
+stats: 8200 requests (LD 5232, ST 1947, LR 273, SC 0, AMO 748), 8200 answered; max latency per port: P0 443 P1 545 P2 446 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 13 12 16 57 434 2585 4517 566
+TEST PASSED: tb_s0_depchain (8200 requests, seed 31)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 789us; walltime 37.808 s; speed 20.859 us/s
+- Verilator: cpu 37.792 s on 1 threads; allocated 15 MB

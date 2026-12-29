@@ -1,0 +1,14 @@
+case selected at run time: TC244
+=== TC244: dirty line with one wrong bit is evicted: memory must get the right data (cycle 25) ===
+  ok: memory equals the reference: after the final flush
+CASE TC244 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 64 requests (LD 60, ST 4, LR 0, SC 0, AMO 0), 64 answered; max latency per port: P0 47 P1 0 P2 37 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 0 0 0 0 0 64 0 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_ecc (64 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 44us; walltime 3.454 s; speed 12.846 us/s
+- Verilator: cpu 3.452 s on 1 threads; allocated 17 MB

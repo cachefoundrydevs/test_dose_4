@@ -1,0 +1,209 @@
+=== 1. sequential walk of 48 lines, prefetch OFF (reference) ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+  hits 0, misses 48, wrong data 0; feedback issued 0
+  CHECK 1: every load returns the memory data: OK
+  CHECK 1: no hit without prefetch (cold lines): OK
+  CHECK 1: no prefetch issued while pf_enable = 0: OK
+=== 2. sequential walk of 48 new lines, prefetch ON ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+
+=== walk ===
+  hits 45, misses 3, wrong data 0
+  prefetch feedback: issued 49, in cache 45, in flight 0, dropped 0; demand hits on prefetched lines 45
+  CHECK 2: every load returns the memory data: OK
+  CHECK 2: prefetches were issued (MSHR entries allocated): OK
+  CHECK 2: some demand loads hit lines fetched ahead: OK
+  CHECK 2: the banks reported first-use hits on prefetched lines (training feedback): OK
+TEST PASSED: tb_prefetch
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/11_prefetch/tb_prefetch.v:340: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 29us; walltime 1.307 s; speed 22.555 us/s
+- Verilator: cpu 1.307 s on 1 threads; allocated 12 MB

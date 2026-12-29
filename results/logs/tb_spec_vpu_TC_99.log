@@ -1,0 +1,29 @@
+case selected at run time: TC99
+=== TC99: random scalar + vector traffic, back-pressure (cycle 25) ===
+SLOW 4415000: port 2 idx 7 kind 1 @00000000000169ec took 408 cycles (sent at cycle 33)
+SLOW 5125000: port 1 idx 0 kind 0 @0000000000026a7b took 486 cycles (sent at cycle 26)
+SLOW 5215000: port 2 idx 3 kind 1 @0000000000026a48 took 492 cycles (sent at cycle 29)
+SLOW 5285000: port 1 idx 3 kind 0 @0000000000026a70 took 496 cycles (sent at cycle 32)
+SLOW 5305000: port 2 idx 4 kind 1 @0000000000016a04 took 500 cycles (sent at cycle 30)
+SLOW 5565000: VPU idx 0 store @0000000000016940 took 461 cycles
+SLOW 5655000: port 1 idx 5 kind 0 @0000000000026a00 took 530 cycles (sent at cycle 35)
+SLOW 5745000: port 0 idx 7 kind 0 @0000000000026a10 took 533 cycles (sent at cycle 41)
+SLOW 5795000: VPU idx 6 store @0000000000016a00 took 528 cycles
+SLOW 5845000: port 0 idx 6 kind 0 @0000000000036a7c took 545 cycles (sent at cycle 39)
+SLOW 5855000: port 2 idx 0 kind 1 @0000000000016a28 took 525 cycles (sent at cycle 60)
+SLOW 5905000: port 0 idx 0 kind 0 @0000000000016a20 took 496 cycles (sent at cycle 94)
+SLOW 6465000: port 0 idx 4 kind 0 @0000000000006a77 took 467 cycles (sent at cycle 179)
+SLOW 7235000: port 1 idx 4 kind 0 @0000000000036954 took 468 cycles (sent at cycle 255)
+SLOW 7815000: port 0 idx 1 kind 0 @0000000000016a59 took 519 cycles (sent at cycle 262)
+SLOW 7985000: port 0 idx 2 kind 0 @000000000000a950 took 675 cycles (sent at cycle 123)
+  ok: memory equals the reference: TC99: after the flush
+CASE TC99 PASS
+spec cases: 1 run, 1 passed, 0 failed
+stats: 389 requests (LD 199, ST 99, LR 0, SC 0, AMO 0), 389 answered; max latency per port: P0 675 P1 530 P2 525 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 35 23 16 27 43 86 38 30
+VPU: 49 vector loads, 42 vector stores, 91 answered; latency max 528, mean 77, 14 answers in exactly 4 cycles
+TEST PASSED: tb_spec_vpu (389 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 27us; walltime 1.408 s; speed 19.134 us/s
+- Verilator: cpu 1.408 s on 1 threads; allocated 16 MB

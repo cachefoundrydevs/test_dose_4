@@ -1,0 +1,43 @@
+case selected at run time: TC143
+=== TC143: P3 takes no vector answers for 1500 cycles: scalars run (cycle 25) ===
+SLOW 11105000: port 1 idx 1 kind 0 @000000000000b0c0 took 404 cycles (sent at cycle 706)
+SLOW 11295000: port 0 idx 6 kind 0 @000000000000af40 took 416 cycles (sent at cycle 713)
+SLOW 11485000: port 2 idx 2 kind 1 @000000000000f140 took 441 cycles (sent at cycle 707)
+SLOW 11675000: port 2 idx 5 kind 1 @000000000001b100 took 457 cycles (sent at cycle 710)
+SLOW 11865000: port 1 idx 7 kind 0 @0000000000007040 took 474 cycles (sent at cycle 712)
+SLOW 11965000: port 1 idx 3 kind 0 @0000000000007040 took 428 cycles (sent at cycle 768)
+SLOW 12255000: port 1 idx 6 kind 0 @000000000001f000 took 514 cycles (sent at cycle 711)
+SLOW 12595000: port 1 idx 2 kind 0 @000000000000f000 took 552 cycles (sent at cycle 707)
+SLOW 13335000: port 0 idx 3 kind 0 @0000000000012f40 took 548 cycles (sent at cycle 785)
+SLOW 13525000: port 2 idx 7 kind 1 @0000000000007180 took 640 cycles (sent at cycle 712)
+SLOW 13705000: port 2 idx 1 kind 1 @000000000000b100 took 664 cycles (sent at cycle 706)
+SLOW 14065000: port 1 idx 5 kind 0 @0000000000013080 took 509 cycles (sent at cycle 897)
+SLOW 14265000: port 1 idx 4 kind 0 @00000000000170c0 took 472 cycles (sent at cycle 954)
+SLOW 16385000: port 0 idx 1 kind 0 @0000000000012fc0 took 643 cycles (sent at cycle 995)
+SLOW 16485000: port 0 idx 7 kind 0 @0000000000012fc0 took 625 cycles (sent at cycle 1023)
+SLOW 16495000: port 0 idx 2 kind 0 @0000000000012fc0 took 598 cycles (sent at cycle 1051)
+SLOW 16505000: port 0 idx 6 kind 0 @0000000000012fc0 took 515 cycles (sent at cycle 1135)
+SLOW 17765000: port 0 idx 3 kind 0 @000000000001ef80 took 442 cycles (sent at cycle 1334)
+SLOW 17905000: port 0 idx 0 kind 0 @000000000001ef80 took 428 cycles (sent at cycle 1362)
+SLOW 19085000: port 1 idx 2 kind 0 @000000000001b080 took 491 cycles (sent at cycle 1417)
+  port 0: 365 answers
+  ok: a port that is not held keeps getting answers
+  port 1: 126 answers
+  ok: a port that is not held keeps getting answers
+  port 2: 41 answers
+  ok: a port that is not held keeps getting answers
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC143 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 586 requests (LD 529, ST 49, LR 0, SC 0, AMO 0), 586 answered; max latency per port: P0 643 P1 834 P2 1256 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 140 55 47 82 105 44 59 46
+VPU: 8 vector loads, 0 vector stores, 8 answered; latency max 1501, mean 1501, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_order (586 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 43us; walltime 3.364 s; speed 12.876 us/s
+- Verilator: cpu 3.361 s on 1 threads; allocated 17 MB

@@ -1,0 +1,79 @@
+case selected at run time: TC161
+=== TC161: LR, 0 - 30 idle cycles, SC: succeeds every time (cycle 25) ===
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  SC succeeded: SC after an undisturbed LR
+  ok: SC after an undisturbed LR
+  ok: quiet: no miss entry, tracker seat or snoop entry left in use
+  ok: quiet: no vector-store slot left in use
+  ok: quiet: no double line, and the arrays agree with the reference
+  ok: memory equals the reference: after the final flush
+CASE TC161 PASS
+  ok: ecc_uncorrectable_sticky is as expected
+spec cases: 1 run, 1 passed, 0 failed
+stats: 62 requests (LD 0, ST 0, LR 31, SC 31, AMO 0), 62 answered; max latency per port: P0 35 P1 37 P2 8 P3 0
+latency histogram (cycles 4 | 5 | 6-7 | 8-11 | 12-23 | 24-63 | 64-255 | more): 27 1 2 1 0 31 0 0
+VPU: 0 vector loads, 0 vector stores, 0 answered; latency max 0, mean 0, 0 answers in exactly 4 cycles
+TEST PASSED: tb_hard_lrsc (62 requests, seed 1)
+- /home/runner/work/test_dose_4/test_dose_4/cache_v9_test_suite/common/tb/tb_ports_common.vh:725: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 32us; walltime 1.785 s; speed 17.968 us/s
+- Verilator: cpu 1.784 s on 1 threads; allocated 17 MB
