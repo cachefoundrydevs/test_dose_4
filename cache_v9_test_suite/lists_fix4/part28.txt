@@ -1,0 +1,31 @@
+tb_hard_errpair +TC=549
+tb_hard_errpair +TC=550
+tb_hard_errpair +TC=551
+tb_hard_errpair +TC=552
+tb_hard_errpair +TC=553
+tb_hard_errpair +TC=554
+tb_hard_errpair +TC=555
+tb_hard_errpair +TC=556
+tb_hard_errpair +TC=557
+tb_hard_errpair +TC=558
+tb_hard_errpair +TC=559
+tb_hard_errpair +TC=560
+tb_hard_errpair +TC=561
+tb_hard_errpair +TC=562
+tb_hard_errpair +TC=563
+tb_hard_errpair +TC=564
+tb_hard_errpair +TC=565
+tb_hard_errpair +TC=566
+tb_hard_errpair +TC=567
+tb_hard_errpair +TC=568
+tb_smoke -d L1D_DEBUG
+tb_ports -d GAP=60 -d NOPS=300 -d SEED=4
+tb_ports_order -d NOPS=1500 -d ONEBANK -d SEED=2 -d STALL -d TINY
+tb_s0_order -d NCYC=800 -d SEED=1999
+tb_ports_order -d NOPS=7500 -d ONEBANK -d SEED=202
+tb_s0_boundary -d ROUNDS=150 -d SEED=1234
+tb_s0_sameset -d NPAIRS=600 -d SEED=1111 -d TINY
+tb_s0_snoopstorm
+tb_s0_snoopstorm -d SEED=56 -d SNP=70
+tb_ports_vpu
+tb_s0_stress -d NOPS=12000 -d SEED=65535 -d TINY

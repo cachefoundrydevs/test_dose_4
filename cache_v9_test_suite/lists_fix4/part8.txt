@@ -1,0 +1,31 @@
+tb_spec_basic +TC=1
+tb_spec_basic +TC=10
+tb_spec_basic +TC=11
+tb_spec_basic +TC=12
+tb_spec_basic +TC=13
+tb_spec_basic +TC=14
+tb_spec_basic +TC=15
+tb_spec_basic +TC=16
+tb_spec_basic +TC=17
+tb_spec_basic +TC=18
+tb_spec_basic +TC=19
+tb_spec_basic +TC=2
+tb_spec_basic +TC=20
+tb_spec_basic +TC=3
+tb_spec_basic +TC=4
+tb_spec_basic +TC=5
+tb_spec_basic +TC=6
+tb_spec_basic +TC=7
+tb_spec_basic +TC=8
+tb_spec_basic +TC=9
+tb_l1d_random
+tb_l1d_random -d NOPS=9000 -d SEED=4 -d TINY
+tb_ports -d NOPS=400 -d SEED=88 -d TINY
+tb_ports_order
+tb_s0_skid -d NCYC=2500 -d SEED=88
+tb_tracker -d NOPS=11000 -d SEED=4321
+tb_s0_depchain -d NOPS=9000 -d SEED=29 -d TINY
+tb_f1_snoop_deadlock -d F1_CASE=9
+tb_l1d_coh -d NOATOM -d NOPS=3000 -d SEED=4 -d SHARED=60 -d TINY
+tb_ports_amo -d NLR=30 -d NOPS=800 -d SEED=5 -d TINY
+tb_ports_vpu -d NOPS=3500 -d SEED=31 -d SNOOP -d SNP=2

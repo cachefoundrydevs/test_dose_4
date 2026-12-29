@@ -1,0 +1,30 @@
+tb_spec_atomic +TC=41
+tb_spec_atomic +TC=42
+tb_spec_atomic +TC=43
+tb_spec_atomic +TC=44
+tb_spec_atomic +TC=45
+tb_spec_atomic +TC=46
+tb_spec_atomic +TC=47
+tb_spec_atomic +TC=48
+tb_spec_atomic +TC=49
+tb_spec_atomic +TC=50
+tb_spec_atomic +TC=51
+tb_spec_atomic +TC=52
+tb_spec_atomic +TC=53
+tb_spec_atomic +TC=54
+tb_spec_atomic +TC=55
+tb_spec_atomic +TC=56
+tb_spec_atomic +TC=57
+tb_pf3_unit +SEED=1 +NREC=4000
+tb_pf3_unit +SEED=2 +NREC=4000
+tb_l1d_random -d NOPS=4000 -d SEED=9 -d SHARED=80 -d TINY
+tb_ports -d NOPS=2000 -d SEED=2 -d TINY
+tb_s0_depchain
+tb_s0_skid -d NCYC=200 -d SEED=77 -d TINY
+tb_s0_skid -d NCYC=2200 -d SEED=4000 -d TINY
+tb_s0_depchain -d NOPS=6000 -d SEED=3 -d TINY
+tb_f1_snoop_deadlock -d F1_CASE=7
+tb_l1d_coh -d MODEB -d NOATOM -d NOPS=2500 -d SEED=6 -d TINY
+tb_ports_amo -d NLR=250 -d NOPS=2000 -d SEED=11
+tb_ports_vpu -d NOPS=2000 -d SEED=43 -d SNOOP -d TINY -d VPU=70
+tb_s0_stress -d NOPS=9000 -d SEED=271 -d TBP_SHARED=90 -d TINY

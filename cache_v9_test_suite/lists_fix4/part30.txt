@@ -1,0 +1,31 @@
+tb_hard_vpu +TC=201
+tb_hard_vpu +TC=202
+tb_hard_vpu +TC=203
+tb_hard_vpu +TC=204
+tb_hard_vpu +TC=205
+tb_hard_vpu +TC=206
+tb_hard_vpu +TC=207
+tb_hard_vpu +TC=208
+tb_hard_vpu +TC=209
+tb_hard_vpu +TC=210
+tb_hard_vpu +TC=211
+tb_hard_vpu +TC=212
+tb_hard_vpu +TC=213
+tb_hard_vpu +TC=214
+tb_hard_vpu +TC=215
+tb_hard_vpu +TC=216
+tb_hard_vpu +TC=217
+tb_hard_vpu +TC=218
+tb_hard_vpu +TC=219
+tb_hard_vpu +TC=220
+tb_l1d_random -d NOPS=12000 -d SEED=37 -d TINY
+tb_ports -d L1D_DEBUG -d NOPS=3000 -d TINY
+tb_s0_order -d SEED=4 -d TINY
+tb_s0_order -d SEED=7 -d TINY
+tb_s0_order -d NCYC=1100 -d SEED=8
+tb_s0_boundary -d SEED=4
+tb_s0_skid -d NCYC=6000 -d SEED=7777 -d TINY
+tb_s0_snoopstorm -d TINY
+tb_l1d_atomic
+tb_ports_vpu -d NOPS=2500 -d SEED=5 -d SNOOP -d TINY
+tb_s0_stress -d NOPS=4000 -d SEED=55 -d TINY

@@ -1,0 +1,31 @@
+tb_hard_portmask +TC=603
+tb_hard_portmask +TC=604
+tb_hard_portmask +TC=605
+tb_hard_portmask +TC=606
+tb_hard_portmask +TC=607
+tb_hard_portmask +TC=608
+tb_hard_portmask +TC=609
+tb_hard_portmask +TC=610
+tb_hard_portmask +TC=611
+tb_hard_portmask +TC=612
+tb_hard_portmask +TC=613
+tb_hard_portmask +TC=614
+tb_hard_portmask +TC=615
+tb_hard_portmask +TC=616
+tb_hard_portmask +TC=617
+tb_hard_portmask +TC=618
+tb_hard_portmask +TC=619
+tb_hard_portmask +TC=620
+tb_hard_portmask +TC=621
+tb_hard_portmask +TC=622
+tb_l1d_random -d L1D_SINGLE_PORT_TOP
+tb_latency
+tb_ports_stall -d SEED=271 -d TINY
+tb_s0_replay
+tb_s0_skid -d NCYC=800 -d SEED=41 -d TINY
+tb_tracker -d NOPS=500 -d SEED=222
+tb_s0_depchain -d SEED=11 -d TBP_SHARED=60 -d TINY
+tb_l1d_coh
+tb_l1d_coh -d NOPS=1500 -d SEED=10 -d SNP=60 -d TINY
+tb_ports_amo -d NLR=90 -d NOPS=2800 -d SEED=512 -d TINY
+tb_prefetch

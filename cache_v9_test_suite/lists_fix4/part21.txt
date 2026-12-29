@@ -1,0 +1,31 @@
+tb_hard_eccpair +TC=401
+tb_hard_eccpair +TC=402
+tb_hard_eccpair +TC=403
+tb_hard_eccpair +TC=404
+tb_hard_eccpair +TC=405
+tb_hard_eccpair +TC=406
+tb_hard_eccpair +TC=407
+tb_hard_eccpair +TC=408
+tb_hard_eccpair +TC=409
+tb_hard_eccpair +TC=410
+tb_hard_eccpair +TC=411
+tb_hard_eccpair +TC=412
+tb_hard_eccpair +TC=413
+tb_hard_eccpair +TC=414
+tb_hard_eccpair +TC=415
+tb_hard_eccpair +TC=416
+tb_hard_eccpair +TC=417
+tb_hard_eccpair +TC=418
+tb_hard_eccpair +TC=419
+tb_hard_eccpair +TC=420
+tb_smoke -d L1D_SINGLE_PORT_TOP
+tb_ports_stall
+tb_ports_stall -d SEED=2
+tb_ports_order -d NOPS=4000 -d ONEBANK -d SEED=47 -d STALL
+tb_ports_order -d NOPS=10000 -d SEED=12 -d TINY
+tb_s0_allbanks -d SEED=73 -d SEG=400 -d TINY
+tb_s0_distance -d SEED=9090 -d TBP_SHARED=50 -d TINY
+tb_l1d_coh -d TINY
+tb_s0_snoopstorm -d NOPS=2000 -d SEED=314 -d SNP=80 -d TINY
+tb_ecc
+tb_l1d_soc -d NOPS=4000 -d SEED=42

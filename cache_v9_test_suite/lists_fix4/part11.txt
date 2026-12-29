@@ -1,0 +1,31 @@
+tb_hard_order +TC=141
+tb_hard_order +TC=142
+tb_hard_order +TC=143
+tb_hard_order +TC=144
+tb_hard_order +TC=145
+tb_hard_order +TC=146
+tb_hard_order +TC=147
+tb_hard_order +TC=148
+tb_hard_order +TC=149
+tb_hard_order +TC=150
+tb_hard_order +TC=151
+tb_hard_order +TC=152
+tb_hard_order +TC=153
+tb_hard_order +TC=154
+tb_hard_order +TC=155
+tb_hard_order +TC=156
+tb_hard_order +TC=157
+tb_hard_order +TC=158
+tb_hard_order +TC=159
+tb_hard_order +TC=160
+tb_l1d_random -d L1D_SINGLE_PORT_TOP -d SEED=5 -d TINY
+tb_latency -d L1D_SINGLE_PORT_TOP
+tb_ports_stall -d SEED=3 -d TINY
+tb_ports_order -d L1D_DEBUG -d NOPS=1500 -d ONEBANK -d SEED=2 -d STALL -d TINY
+tb_s0_skid -d SEED=17
+tb_tracker -d NOPS=7000 -d SEED=66
+tb_s0_depchain -d SEED=2
+tb_l1d_coh -d L1D_DEBUG -d NOPS=300 -d TINY
+tb_l1d_coh -d NOPS=5000 -d SEED=9 -d SNP=2 -d TINY
+tb_s0_amochain -d BLEN=100 -d NBURST=30 -d SEED=314 -d TINY
+tb_prefetch -d BLAT=12 -d RLAT=24

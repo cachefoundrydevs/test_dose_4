@@ -1,0 +1,31 @@
+tb_spec_vpu +TC=100
+tb_spec_vpu +TC=81
+tb_spec_vpu +TC=82
+tb_spec_vpu +TC=83
+tb_spec_vpu +TC=84
+tb_spec_vpu +TC=85
+tb_spec_vpu +TC=86
+tb_spec_vpu +TC=87
+tb_spec_vpu +TC=88
+tb_spec_vpu +TC=89
+tb_spec_vpu +TC=90
+tb_spec_vpu +TC=91
+tb_spec_vpu +TC=92
+tb_spec_vpu +TC=93
+tb_spec_vpu +TC=94
+tb_spec_vpu +TC=95
+tb_spec_vpu +TC=96
+tb_spec_vpu +TC=97
+tb_spec_vpu +TC=98
+tb_spec_vpu +TC=99
+tb_l1d_random -d L1D_SINGLE_PORT_TOP -d NOPS=3000 -d SEED=17 -d TINY
+tb_ports -d L1D_DEBUG -d NOPS=3000
+tb_s0_order
+tb_s0_order -d SEED=13
+tb_ports_order -d NOPS=900 -d ONEBANK -d SEED=31 -d TINY
+tb_s0_boundary -d SEED=2024 -d TINY
+tb_s0_skid -d NCYC=5000 -d SEED=4096
+tb_ports_coh -d L1D_DEBUG -d NOPS=1200 -d SEED=2 -d TINY
+tb_s0_snoopstorm -d SEED=77 -d TBP_SHARED=50 -d TINY
+tb_ports_vpu -d NOPS=1000 -d SEED=3 -d TINY
+tb_s0_stress -d NOPS=2000 -d SEED=27 -d TINY

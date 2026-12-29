@@ -1,0 +1,31 @@
+tb_hard_eccpair +TC=481
+tb_hard_eccpair +TC=482
+tb_hard_eccpair +TC=483
+tb_hard_eccpair +TC=484
+tb_hard_eccpair +TC=485
+tb_hard_eccpair +TC=486
+tb_hard_eccpair +TC=487
+tb_hard_eccpair +TC=488
+tb_hard_eccpair +TC=489
+tb_hard_eccpair +TC=490
+tb_hard_eccpair +TC=491
+tb_hard_eccpair +TC=492
+tb_hard_eccpair +TC=493
+tb_hard_eccpair +TC=494
+tb_hard_eccpair +TC=495
+tb_hard_eccpair +TC=496
+tb_hard_eccpair +TC=497
+tb_hard_eccpair +TC=498
+tb_hard_eccpair +TC=499
+tb_hard_eccpair +TC=500
+tb_l1d_random -d NOPS=8000 -d SEED=3
+tb_ports -d GAP=6 -d NOPS=300
+tb_ports_stall -d SEED=8191 -d TINY
+tb_s0_order -d NCYC=1500 -d SEED=256
+tb_ports_order -d NOPS=2600 -d ONEBANK -d SEED=57 -d STALL -d TINY
+tb_s0_boundary -d NOPS=6000 -d SEED=88
+tb_s0_replay -d NCYC=6000 -d SEED=9753
+tb_ports_coh -d NOPS=1200 -d SEED=2 -d TINY
+tb_s0_snoopstorm -d NOPS=8000 -d SEED=9 -d TINY
+tb_ecc -d L1D_SINGLE_PORT_TOP
+tb_s0_stress -d L1D_DEBUG -d SEED=3 -d TINY

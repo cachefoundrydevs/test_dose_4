@@ -1,0 +1,31 @@
+tb_hard_eccpair +TC=461
+tb_hard_eccpair +TC=462
+tb_hard_eccpair +TC=463
+tb_hard_eccpair +TC=464
+tb_hard_eccpair +TC=465
+tb_hard_eccpair +TC=466
+tb_hard_eccpair +TC=467
+tb_hard_eccpair +TC=468
+tb_hard_eccpair +TC=469
+tb_hard_eccpair +TC=470
+tb_hard_eccpair +TC=471
+tb_hard_eccpair +TC=472
+tb_hard_eccpair +TC=473
+tb_hard_eccpair +TC=474
+tb_hard_eccpair +TC=475
+tb_hard_eccpair +TC=476
+tb_hard_eccpair +TC=477
+tb_hard_eccpair +TC=478
+tb_hard_eccpair +TC=479
+tb_hard_eccpair +TC=480
+tb_l1d_random -d NOPS=8000 -d SEED=7
+tb_ports -d GAP=200 -d NOPS=300 -d SEED=4
+tb_ports_stall -d SEED=6 -d TINY
+tb_s0_order -d NCYC=150 -d SEED=31 -d TINY
+tb_ports_order -d NOPS=2000 -d SEED=6 -d STALL
+tb_s0_boundary -d NOPS=6000 -d SEED=61 -d TINY
+tb_s0_replay -d NCYC=5000 -d SEED=31 -d TBP_SHARED=40 -d TINY
+tb_ports_coh -d MAINT -d MODEB -d NOPS=1200 -d SEED=4 -d TINY
+tb_s0_snoopstorm -d NOPS=6000 -d SEED=23 -d SNP=10 -d TINY
+tb_ecc -d BLAT=9 -d RLAT=12
+tb_s0_stress -d SEED=3 -d TINY

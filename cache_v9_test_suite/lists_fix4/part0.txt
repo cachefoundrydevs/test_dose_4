@@ -1,0 +1,11 @@
+tb_stress +LOOPS=5 +SEED=1
+tb_stress +LOOPS=2 +SEED=200 +SHARED_PCT=0
+tb_tracker -d CB7_COUNT -d NOPS=300
+tb_s0_sameset -d NPAIRS=16 -d SEED=44
+tb_s0_sameset -d NPAIRS=160 -d SEED=909 -d TINY
+tb_s0_credit -d SEED=21 -d TBP_SHARED=50 -d TINY
+tb_vc_insert_exclusion
+tb_ports_coh -d MAINT -d NOPS=1200 -d SEED=10
+tb_ports_amo -d NLR=150 -d NOPS=3000 -d SEED=303 -d TINY
+tb_ports_vpu -d NOPS=2500 -d SEED=8 -d TINY -d VPU=60
+tb_s0_stress -d NOPS=7000 -d SEED=16 -d TINY

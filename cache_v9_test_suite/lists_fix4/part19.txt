@@ -1,0 +1,31 @@
+tb_hard_ecc +TC=241
+tb_hard_ecc +TC=242
+tb_hard_ecc +TC=243
+tb_hard_ecc +TC=244
+tb_hard_ecc +TC=245
+tb_hard_ecc +TC=246
+tb_hard_ecc +TC=247
+tb_hard_ecc +TC=248
+tb_hard_ecc +TC=249
+tb_hard_ecc +TC=250
+tb_hard_ecc +TC=251
+tb_hard_ecc +TC=252
+tb_hard_ecc +TC=253
+tb_hard_ecc +TC=254
+tb_hard_ecc +TC=255
+tb_hard_ecc +TC=256
+tb_hard_ecc +TC=257
+tb_hard_ecc +TC=258
+tb_hard_ecc +TC=259
+tb_hard_ecc +TC=260
+tb_l1d_random -d TINY
+tb_ports -d NOPS=8000 -d SEED=9 -d TINY
+tb_ports_stall -d SEED=13
+tb_ports_order -d NOPS=2500 -d ONEBANK -d SEED=29 -d TINY
+tb_tracker -d NOPS=8000 -d SEED=555
+tb_s0_allbanks -d SEED=42 -d TBP_SHARED=50 -d TINY
+tb_s0_distance -d SEED=5150 -d TBP_SHARED=30
+tb_l1d_coh -d SEED=21 -d TINY
+tb_ports_coh -d NOPS=2500 -d SEED=7 -d SNP=2 -d TINY
+tb_s0_amochain -d SEED=5
+tb_l1d_soc -d NOPS=5000 -d SEED=19

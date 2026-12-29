@@ -1,0 +1,31 @@
+tb_hard_evict +TC=101
+tb_hard_evict +TC=102
+tb_hard_evict +TC=103
+tb_hard_evict +TC=104
+tb_hard_evict +TC=105
+tb_hard_evict +TC=106
+tb_hard_evict +TC=107
+tb_hard_evict +TC=108
+tb_hard_evict +TC=109
+tb_hard_evict +TC=110
+tb_hard_evict +TC=111
+tb_hard_evict +TC=112
+tb_hard_evict +TC=113
+tb_hard_evict +TC=114
+tb_hard_evict +TC=115
+tb_hard_evict +TC=116
+tb_hard_evict +TC=117
+tb_hard_evict +TC=118
+tb_hard_evict +TC=119
+tb_hard_evict +TC=120
+tb_l1d_random -d NOPS=500 -d TINY
+tb_latency -d BLAT=3 -d RLAT=5
+tb_ports_stall -d SEED=7
+tb_s0_replay -d L1D_DEBUG -d TINY
+tb_tracker -d NOPS=1000 -d SEED=3
+tb_s0_allbanks -d NSEG=32 -d SEED=17 -d SEG=200
+tb_s0_distance -d NREP=2 -d SEED=29
+tb_l1d_coh -d L1D_SINGLE_PORT_TOP -d MODEB -d SEED=3 -d TINY
+tb_ports_coh -d MAINT -d NOPS=900 -d SEED=21
+tb_s0_amochain -d BLEN=40 -d NBURST=80 -d SEED=203
+tb_prefetch -d BLAT=3

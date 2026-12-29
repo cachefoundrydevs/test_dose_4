@@ -1,0 +1,31 @@
+tb_hard_eccpair +TC=441
+tb_hard_eccpair +TC=442
+tb_hard_eccpair +TC=443
+tb_hard_eccpair +TC=444
+tb_hard_eccpair +TC=445
+tb_hard_eccpair +TC=446
+tb_hard_eccpair +TC=447
+tb_hard_eccpair +TC=448
+tb_hard_eccpair +TC=449
+tb_hard_eccpair +TC=450
+tb_hard_eccpair +TC=451
+tb_hard_eccpair +TC=452
+tb_hard_eccpair +TC=453
+tb_hard_eccpair +TC=454
+tb_hard_eccpair +TC=455
+tb_hard_eccpair +TC=456
+tb_hard_eccpair +TC=457
+tb_hard_eccpair +TC=458
+tb_hard_eccpair +TC=459
+tb_hard_eccpair +TC=460
+tb_unaligned -d PREFETCH_ON
+tb_ports -d GAP=200 -d NOPS=300
+tb_ports_stall -d SEED=500 -d TINY
+tb_s0_order -d NCYC=1000 -d SEED=99 -d TINY
+tb_ports_order -d NOPS=1800 -d ONEBANK -d SEED=8
+tb_s0_boundary -d NOPS=4000 -d ROUNDS=96 -d SEED=33
+tb_s0_order -d NCYC=6000 -d SEED=8080 -d TINY
+tb_l1d_snoop -d L1D_SINGLE_PORT_TOP
+tb_s0_snoopstorm -d NOPS=6000 -d SEED=19 -d SNP=20
+tb_ecc -d RLAT=20
+tb_s0_stress -d NOPS=5000 -d SEED=8 -d TINY

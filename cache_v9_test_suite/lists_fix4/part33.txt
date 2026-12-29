@@ -1,0 +1,31 @@
+tb_hard_mix +TC=653
+tb_hard_mix +TC=654
+tb_hard_mix +TC=655
+tb_hard_mix +TC=656
+tb_hard_mix +TC=657
+tb_hard_mix +TC=658
+tb_hard_mix +TC=659
+tb_hard_mix +TC=660
+tb_hard_mix +TC=661
+tb_hard_mix +TC=662
+tb_hard_mix +TC=663
+tb_hard_mix +TC=664
+tb_hard_mix +TC=665
+tb_hard_mix +TC=666
+tb_hard_mix +TC=667
+tb_hard_mix +TC=668
+tb_hard_mix +TC=669
+tb_hard_mix +TC=670
+tb_hard_mix +TC=671
+tb_hard_mix +TC=672
+tb_l1d_random -d NOPS=8000 -d SEED=200
+tb_ports -d L1D_DEBUG -d NOPS=100 -d SEED=17
+tb_s0_replay -d TINY
+tb_s0_replay -d NCYC=3000 -d SEED=5150 -d TINY
+tb_s0_order -d NCYC=500 -d SEED=15 -d TINY
+tb_s0_credit -d PHASE=1500 -d SEED=13 -d TINY
+tb_evict
+tb_l1d_coh -d NOATOM -d NOPS=3000 -d SEED=8 -d TINY
+tb_ports_amo -d NLR=70 -d NOPS=600 -d SEED=3 -d TINY
+tb_ports_vpu -d L1D_DEBUG -d NOPS=2000
+tb_s0_stress -d NOPS=8000 -d SEED=97

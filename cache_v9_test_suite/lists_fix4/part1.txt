@@ -1,0 +1,11 @@
+tb_stress +LOOPS=2 +SEED=300 +SHARED_PCT=60 +UD_PCT=0
+tb_stress +LOOPS=2 +SEED=400 +PREFETCH=0
+tb_tracker -d NOPS=6000 -d SEED=7
+tb_s0_sameset -d NPAIRS=200 -d SEED=808 -d TINY
+tb_s0_sameset -d NPAIRS=40 -d SEED=3
+tb_s0_credit -d SEED=3030 -d TINY
+tb_f1_snoop_deadlock -d F1_CASE=1
+tb_ports_coh -d MODEB -d NOPS=1500 -d SEED=8 -d TINY
+tb_ports_amo -d NLR=20 -d NOPS=400 -d SEED=64
+tb_ports_vpu -d NOPS=3000 -d SEED=21 -d TINY
+tb_s0_stress -d NOPS=900 -d SEED=33 -d TINY

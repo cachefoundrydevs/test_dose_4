@@ -1,0 +1,31 @@
+tb_spec_assoc +TC=21
+tb_spec_assoc +TC=22
+tb_spec_assoc +TC=23
+tb_spec_assoc +TC=24
+tb_spec_assoc +TC=25
+tb_spec_assoc +TC=26
+tb_spec_assoc +TC=27
+tb_spec_assoc +TC=28
+tb_spec_assoc +TC=29
+tb_spec_assoc +TC=30
+tb_spec_assoc +TC=31
+tb_spec_assoc +TC=32
+tb_spec_assoc +TC=33
+tb_spec_assoc +TC=34
+tb_spec_assoc +TC=35
+tb_spec_assoc +TC=36
+tb_spec_assoc +TC=37
+tb_spec_assoc +TC=38
+tb_spec_assoc +TC=39
+tb_spec_assoc +TC=40
+tb_l1d_random -d L1D_SINGLE_PORT_TOP -d SEED=7 -d SHARED=40 -d TINY
+tb_latency -d RLAT=16
+tb_ports_stall -d SEED=4096
+tb_ports_order -d L1D_DEBUG -d NOPS=3000
+tb_s0_skid -d SEED=5 -d TINY
+tb_s0_allbanks -d NSEG=100 -d SEED=5 -d SEG=50 -d TINY
+tb_s0_distance -d NREP=2 -d SEED=101 -d TINY
+tb_l1d_coh -d L1D_SINGLE_PORT_TOP
+tb_ports_coh -d MAINT -d NOPS=1400 -d SEED=27 -d TINY
+tb_s0_amochain -d BLEN=12 -d NBURST=200 -d SEED=999 -d TINY
+tb_prefetch -d RLAT=4
